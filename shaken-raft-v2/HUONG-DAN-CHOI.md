@@ -10,11 +10,11 @@ Bạn thắng khi Thuyền trưởng xanh của máy **bị ăn** hoặc **rơi 
 
 | Chế độ | Cách chơi |
 |---|---|
-| Đấu máy | Bạn cầm quân đỏ, máy cầm quân xanh. Trước nước đi đầu tiên, bấm **Đổi sang quân xanh** nếu muốn đổi bên: máy cầm quân đỏ và đi trước. Có 6 mức độ khó. |
+| Đấu máy | Bạn cầm quân đỏ, máy cầm quân xanh. Trước nước đi đầu tiên, bấm **Đổi sang quân xanh** nếu muốn đổi bên: máy cầm quân đỏ và đi trước, còn bàn cờ lật lại để quân xanh của bạn ở phía dưới. Có 6 mức độ khó. |
 | Hai người | Hai người chơi chung một thiết bị và lần lượt đi. Quân đỏ đi trước. |
 | Câu đố | Tìm cách để quân đỏ chắc chắn thắng trong 2 hoặc 3 nước. Mỗi ngày có một câu mới. |
 
-Trong hướng dẫn này, "bạn" là quân đỏ và "máy" là quân xanh (nếu bạn đổi bên thì ngược lại). Khi chơi hai người, luật giống hệt cho cả hai bên.
+Trong hướng dẫn này, "bạn" là quân đỏ và "máy" là quân xanh (nếu bạn đổi bên thì màu ngược lại, còn "bạn" vẫn ở phía dưới). Khi chơi hai người, luật giống hệt cho cả hai bên.
 
 ### Sáu mức độ khó
 
@@ -31,7 +31,7 @@ Mức "Khó" trong bản cũ mạnh bằng "Rất khó" bây giờ.
 
 ## Bắt đầu ván
 
-Bàn cờ có 7 hàng, 7 cột. Bạn cầm quân đỏ ở phía dưới và đi trước.
+Bàn cờ có 7 hàng, 7 cột. Quân của bạn luôn ở phía dưới, và quân đỏ đi trước.
 
 Mặc định, thứ tự quân được xếp ngẫu nhiên mỗi ván, hai bên luôn giống nhau. Nếu tắt trong Cài đặt, quân luôn xếp như sau:
 

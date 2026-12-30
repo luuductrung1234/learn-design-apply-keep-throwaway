@@ -32,19 +32,24 @@ const who = p => mode === 'two' ? (p > 0 ? 'Đỏ' : 'Xanh') : p * me() > 0 ? 'B
 /* ---------- Vẽ ---------- */
 $('grid').innerHTML = Array.from({ length: 49 }, (_, i) => `<button id="c${i}"${i % 2 ? ' class="dk"' : ''}></button>`).join('');
 $('lv').innerHTML = LEVELS.map((l, k) => `<button id="lv${k}">${l.name}</button>`).join('');
-const cells = [...$('grid').children], put = (e, y, x) => { e.style.transform = `translate(${x * 100}%,${y * 100}%)`; };
+// Quân bạn cầm luôn ở phía dưới: khi bạn cầm quân xanh thì lật ngược các hàng. Cột giữ nguyên nên trái, phải không đổi.
+// Chỉ phần vẽ bị lật, engine và ván đã lưu vẫn dùng toạ độ cũ. btns xếp theo màn hình, cells xếp theo engine.
+const btns = [...$('grid').children], row = y => me() < 0 ? 6 - y : y, view = i => row(i / 7 | 0) * 7 + i % 7;
+let cells = btns;
+const put = (e, y, x) => { e.style.transform = `translate(${x * 100}%,${row(y) * 100}%)`; };
 const kinds = () => { $('kinds').innerHTML = [[1, 'Đi một ô theo mọi hướng. Nặng 2. Mất quân này là thua.'], [2, 'Đi một ô theo mọi hướng. Nặng 3, làm bè chao mạnh nhất.'], [3, 'Đi thẳng tối đa ba ô, không đi chéo, không nhảy qua quân khác. Nặng 1.'], [4, 'Chỉ có trong mod. Đi ngang tối đa ba ô, hoặc lên xuống một ô. Nặng 2, không bao giờ bị trượt.']].map(([t, s]) => `<div>${art(t)}<div><h3>${NAME[t]}</h3><p>${s}</p></div></div>`).join(''); };
 
-const parts = v => ({ pU: Math.max(-v.ns, 0), pD: Math.max(v.ns, 0), pL: Math.max(-v.ew, 0), pR: Math.max(v.ew, 0) });
+const parts = v => ({ pU: Math.max(-v.ns * me(), 0), pD: Math.max(v.ns * me(), 0), pL: Math.max(-v.ew, 0), pR: Math.max(v.ew, 0) });
 function lean(v, lim, pre) {
   const now = parts(v), then = pre && parts(pre);
   for (const id in SIDES) {
     $(id).innerHTML = Array.from({ length: lim }, (_, k) => `<i class="${k < now[id] && (!pre || k < then[id]) ? 'on' : pre && k < then[id] ? 'pre' : ''}"></i>`).join('');
     $(id).classList.toggle('full', !pre && now[id] >= lim);
   }
-  if (!pre) $('raft').style.transform = `rotateX(${-v.ns * 2.6}deg) rotateY(${v.ew * 2.6}deg)`;
+  if (!pre) $('raft').style.transform = `rotateX(${-v.ns * me() * 2.6}deg) rotateY(${v.ew * 2.6}deg)`;
 }
 function build() {
+  cells = btns.map((_, i) => btns[view(i)]);
   $('men').innerHTML = ''; men = Array(49).fill(null);
   g.b.forEach((p, i) => { if (!p) return; const e = document.createElement('div'); e.className = 'man'; e.dataset.p = p; e.innerHTML = art(p); put(e, i / 7 | 0, i % 7); $('men').append(e); men[i] = e; });
   floor(g);
@@ -70,7 +75,7 @@ function paint() {
     c.classList.toggle('last', !!last && (last.from === i || last.to === i)); c.classList.toggle('sel', sel === i); c.classList.toggle('tip', tip === i);
     c.classList.toggle('go', !!m); c.classList.toggle('hit', !!(m && m.cap));
     c.classList.toggle('slip', !!(nx && nx.slide)); c.classList.toggle('doom', !!(nx && nx.over === -g.turn));
-    c.setAttribute('aria-label', `Hàng ${(i / 7 | 0) + 1}, cột ${i % 7 + 1}: ${p ? NAME[Math.abs(p)] + (p > 0 ? ' đỏ' : ' xanh') : ['trống', 'đá ngầm', 'lỗ thủng'][g.x[i]]}${g.crack.includes(i) ? ', đang nứt' : ''}${m ? ', đi được' : ''}${nx && nx.slide ? ', bè sẽ trượt' : ''}${nx && nx.over === -g.turn ? ', đi vào là thua' : ''}`);
+    c.setAttribute('aria-label', `Hàng ${row(i / 7 | 0) + 1}, cột ${i % 7 + 1}: ${p ? NAME[Math.abs(p)] + (p > 0 ? ' đỏ' : ' xanh') : ['trống', 'đá ngầm', 'lỗ thủng'][g.x[i]]}${g.crack.includes(i) ? ', đang nứt' : ''}${m ? ', đi được' : ''}${nx && nx.slide ? ', bè sẽ trượt' : ''}${nx && nx.over === -g.turn ? ', đi vào là thua' : ''}`);
   });
   lean(g, lim);
   document.body.dataset.storm = Math.max(0, 5 - lim);
@@ -94,7 +99,7 @@ const say = t => { $('say').textContent = t; };
 const prompt = () => { if (g.over !== null || (puz && puz.fail)) return say('');
   if (mode === 'puz') { const k = puz.k - hist.length; return say(`${puz.daily ? 'Câu hôm nay' : 'Câu đố'}: quân đỏ thắng trong ${k} nước.`); }
   say(mode === 'two' ? `Lượt quân ${g.turn > 0 ? 'đỏ' : 'xanh'}.` : hist.length ? 'Đến lượt bạn.' : `Chạm vào một quân ${me() > 0 ? 'đỏ' : 'xanh'} để bắt đầu.`); };
-const toward = (dr, dc) => [dr < 0 ? 'lên' : dr > 0 ? 'xuống' : '', dc < 0 ? 'trái' : dc > 0 ? 'phải' : ''].filter(Boolean).join(' ');
+const toward = (dr, dc) => [dr * me() < 0 ? 'lên' : dr * me() > 0 ? 'xuống' : '', dc < 0 ? 'trái' : dc > 0 ? 'phải' : ''].filter(Boolean).join(' ');
 const heading = m => m.dr && m.dc ? `chéo ${toward(m.dr, m.dc)}` : m.dr ? toward(m.dr, 0) : `sang ${toward(0, m.dc)}`;
 
 // Đổi giao diện chỉ thay hình và màu, không dựng lại bàn cờ, nên đổi giữa lúc quân đang đi vẫn an toàn.
@@ -123,7 +128,7 @@ async function step(m) { // trả về false nếu ván đã đổi giữa chừ
   if (nx.slide) {
     const s = nx.slide, old = men; men = Array(49).fill(null);
     for (const [i, y, x, fell] of s.path) { put(old[i], y, x); if (fell) old[i].classList.add('sink'); else men[y * 7 + x] = old[i]; }
-    const f = s.fell.map(i => s.before[i]), r = f.filter(p => p > 0).length, b = f.length - r, to = [s.dr < 0 ? 'lên' : s.dr > 0 ? 'xuống' : '', s.dc < 0 ? 'sang trái' : s.dc > 0 ? 'sang phải' : ''].filter(Boolean).join(' và ');
+    const f = s.fell.map(i => s.before[i]), r = f.filter(p => p > 0).length, b = f.length - r, to = [s.dr * me() < 0 ? 'lên' : s.dr * me() > 0 ? 'xuống' : '', s.dc < 0 ? 'sang trái' : s.dc > 0 ? 'sang phải' : ''].filter(Boolean).join(' và ');
     line.t += ` Bè trượt ${to}, ${f.length ? `rơi ${[r && `${r} quân đỏ`, b && `${b} quân xanh`].filter(Boolean).join(' và ')}` : 'không ai rơi'}.`;
     last = null; show(); await wait(800); if (id !== gen) return false;
   }
@@ -267,7 +272,7 @@ $('themes').onchange = e => { theme = e.target.value; restyle(); save(); $('setN
 $('grid').addEventListener('click', e => { const i = cells.indexOf(e.target.closest('button')); if (i >= 0) tap(i); });
 const peek = e => { if (sel === null || busy) return; const i = cells.indexOf(e.target.closest('button')), m = movesFrom(g, sel).find(m => m.to === i); lean(g, limitAt(g.n, g.r), m ? play(g, m).peak : g); };
 $('grid').addEventListener('pointerover', peek); $('grid').addEventListener('focusin', peek);
-$('grid').addEventListener('keydown', e => { const d = { ArrowUp: -7, ArrowDown: 7, ArrowLeft: -1, ArrowRight: 1 }[e.key], i = cells.indexOf(e.target); if (!d || i < 0) return; e.preventDefault(); if (Math.abs(d) === 1 && (i / 7 | 0) !== ((i + d) / 7 | 0)) return; cells[i + d]?.focus(); });
+$('grid').addEventListener('keydown', e => { const d = { ArrowUp: -7, ArrowDown: 7, ArrowLeft: -1, ArrowRight: 1 }[e.key], i = btns.indexOf(e.target); if (!d || i < 0) return; e.preventDefault(); if (Math.abs(d) === 1 && (i / 7 | 0) !== ((i + d) / 7 | 0)) return; btns[i + d]?.focus(); });
 $('mode').onclick = e => { const k = e.target.id?.slice(2); if (!['ai', 'two', 'puz'].includes(k) || k === mode) return; mode = k; puz = null; fresh(); };
 $('lv').onclick = e => { if (e.target.tagName !== 'BUTTON') return; level = +e.target.id.slice(2); paint(); };
 $('new').onclick = fresh; $('undo').onclick = undo; $('hint').onclick = hint;
