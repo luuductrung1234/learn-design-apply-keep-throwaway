@@ -21,9 +21,12 @@
 <div id="toast" hidden aria-live="polite"></div>
 <div id="end" hidden><div><h2 id="endT"></h2><p id="endP"></p><button class="btn main" id="again">Đấu trận mới</button></div></div>
 </div>
-<div class="side">
+<div class="dock" id="dock">
 <p id="say" aria-live="polite"></p>
-<div class="bar"><span data-tip="<b>Kết thúc lượt</b>Chạy các hiệu ứng cuối lượt, rồi chuyển sang đối thủ."><button class="btn main" id="done">Kết thúc lượt</button></span></div>
+<div id="acts"></div>
+<span class="fin-turn" data-tip="<b>Kết thúc lượt</b>Chạy các hiệu ứng cuối lượt, rồi chuyển sang đối thủ."><button class="btn" id="done">Kết thúc lượt</button></span>
+</div>
+<div class="side">
 <div id="info"></div>
 <ul id="log" aria-live="polite"></ul>
 <div class="seg" id="mode" role="group" aria-label="Chế độ"><button id="m-ai" data-tip="Đấu một mình với máy.">Đấu máy</button><button id="m-two" data-tip="Hai người chơi chung một màn hình.">Hai người</button></div>
@@ -62,6 +65,7 @@
 <h2>Từ khóa</h2>
 <ul class="react" id="keys"></ul>
 </div></section>
+<dialog id="sheet" aria-label="Chi tiết lá bài"><button class="x" id="sheetX" aria-label="Đóng">✕</button></dialog>
 <div id="tip" popover="manual" role="tooltip"></div>
 <dialog id="guide" aria-labelledby="guideT"><form method="dialog">
 <h2 id="guideT" tabindex="-1" autofocus>Cách đọc một lá bài</h2>

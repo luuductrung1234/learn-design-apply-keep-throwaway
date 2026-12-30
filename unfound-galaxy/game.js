@@ -1,5 +1,6 @@
 // Giao diện: bốc và giành lá, đánh bài, máy chơi, xưởng chế tạo và bảo tàng.
 {
+const phone = matchMedia('(max-width:619px)');
 const $ = id => document.getElementById(id), KEYNAME = 'thienha', wait = ms => new Promise(r => setTimeout(r, ms));
 const EC = ['#ff7d98', '#6cc4ff', '#ffe45c', '#5fe08c', '#c6d3e2']; // màu huy hiệu của năm hệ
 const svg = d => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${d}</svg>`, sv = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -72,13 +73,24 @@ function renderOffer() {
   box.className = peek ? 'peek' : '';
   box.innerHTML = `<div class="top"><span>${human(p) ? (p === g.turn ? `${who(p)} chọn trước 1 lá. ${who(1 - p)} sẽ lấy 1 trong 2 lá còn lại.` : `${who(p)} lấy 1 trong 2 lá còn lại.`) : 'Máy đang chọn.'}${g.hand[p].length >= HAND ? ' Tay đã đầy: lá được chọn sẽ bị hủy.' : ''}</span><button class="btn" id="peek">${peek ? 'Xem lá' : 'Xem bàn'}</button></div><div class="three">${g.offer.map((c, i) => big(c, { tag: 'button', attr: `data-offer="${i}" style="--d:${i * .22}s"`, cls: freshOffer ? 'new' : '', hints: hintsFor(c, p) })).join('')}</div>`; freshOffer = false;
 }
+function renderActs() { // các nút hành động, luôn nằm cạnh bàn và không đổi chỗ
+  const p = g.turn, my = g.phase === 'main' && g.over === null && human(p) && !busy, c = my && sel && sel.k === 'hand' ? g.hand[p][sel.i] : null, u = my && sel && sel.k === 'unit' ? g.field[p].find(v => v.id === sel.id) : null, ok = c && canPlay(g, p, c), few = g.hand[p].length < 2, first = 'Hãy chọn một lá trên tay trước.';
+  const btn = (id, label, on, title, text, main) => `<span ${tip(title, text)}><button class="btn ${main ? 'main' : ''}" id="${id}" ${on ? '' : 'disabled'}>${label}</button></span>`;
+  $('acts').innerHTML = (u ? btn('a-ship', 'Bắn tàu mẹ', targets(g, u).includes('ship'), 'Bắn tàu mẹ', targets(g, u).includes('ship') ? `Gây ${u.atk} sát thương thẳng vào tàu mẹ địch.` : tauntOf(g, 1 - p).length && u.hits > 0 ? 'Phải bắn hạ quân Hộ vệ trước.' : 'Quân này chưa bắn được trong lượt này.', true)
+    : btn('a-play', c ? `Xuất kích (${c.cost})` : 'Xuất kích', ok, 'Xuất kích', !c ? first : ok ? `Đưa quân ra bàn, tốn ${c.cost} năng lượng.` : 'Chưa được: ' + whyNot(p, c), true))
+    + (u && phone.matches ? btn('a-read', 'Xem lá', true, 'Xem lá', 'Đọc chi tiết quân đang chọn.') : btn('a-fuse', fusing ? 'Thôi ghép' : 'Ghép', c && !g.fused && !few, 'Ghép', !c ? first : g.fused ? 'Mỗi lượt chỉ được ghép một lần.' : few ? 'Cần có ít nhất hai lá trên tay.' : 'Gộp hai lá trên tay thành một lá mạnh hơn, thêm phản ứng của hai hệ.')
+    + btn('a-burn', 'Đốt +1', c && !g.burned, 'Đốt', !c ? first : g.burned ? 'Mỗi lượt chỉ được đốt một lá.' : 'Bỏ lá này để nhận 1 năng lượng.'))
+    + (c && !ok ? `<p class="why">Chưa xuất kích được: ${whyNot(p, c)}</p>` : '');
+  $('dock').classList.toggle('idle', !my);
+}
 function renderInfo() {
-  const box = $('info'), p = g.turn, my = g.phase === 'main' && g.over === null && human(p) && !busy; let c = null, u = null, act = '';
-  if (sel && sel.k === 'hand') { c = g.hand[p][sel.i]; if (c && my) { const ok = canPlay(g, p, c); act = `<div class="bar"><span ${tip('Xuất kích', ok ? `Đưa quân ra bàn, tốn ${c.cost} năng lượng.` : 'Chưa được: ' + whyNot(p, c))}><button class="btn main" id="a-play" ${ok ? '' : 'disabled'}>Xuất kích</button></span><span ${tip('Ghép', g.fused ? 'Mỗi lượt chỉ được ghép một lần.' : g.hand[p].length < 2 ? 'Cần có ít nhất hai lá trên tay.' : 'Gộp hai lá trên tay thành một lá mạnh hơn, thêm phản ứng của hai hệ.')}><button class="btn" id="a-fuse" ${g.fused || g.hand[p].length < 2 ? 'disabled' : ''}>${fusing ? 'Thôi ghép' : 'Ghép'}</button></span><span ${tip('Đốt', g.burned ? 'Mỗi lượt chỉ được đốt một lá.' : 'Bỏ lá này để nhận 1 năng lượng.')}><button class="btn" id="a-burn" ${g.burned ? 'disabled' : ''}>Đốt +1</button></span></div>${ok ? '' : `<p class="why">Chưa xuất kích được: ${whyNot(p, c)}</p>`}`; } }
+  renderActs(); const box = $('info'), p = g.turn; let c = null, u = null;
+  if (sel && sel.k === 'hand') c = g.hand[p][sel.i];
   else if (sel && sel.k === 'unit') { u = [...g.field[0], ...g.field[1]].find(v => v.id === sel.id); c = u && u.card; } else if (sel && sel.k === 'look') c = g.hand[sel.q][sel.i];
+  if (!c && $('sheet').open) $('sheet').close();
   if (!c) { box.innerHTML = '<p>Chạm một lá bất kỳ để đọc. Lá có quầng xanh lá là lá dùng được ngay.</p>'; info = null; return; } info = c;
   const own = u ? u.p : sel.k === 'look' ? sel.q : p;
-  box.innerHTML = big(c, { unit: u, words: true, ready: f => f.c && g.over === null ? (conditionMet(f, own, c, u) ? '<span class="ok">Đang đủ điều kiện</span>' : '<span class="no">Chưa đủ điều kiện</span>') : '' }) + act + (c.token ? '' : `<div class="bar"><button class="btn" id="a-view">Ngắm lá</button><button class="btn" id="a-keep">${museum.some(m => m.code === c.code) ? 'Đã có trong bảo tàng' : 'Cất vào bảo tàng'}</button></div>`);
+  box.innerHTML = big(c, { unit: u, words: true, ready: f => f.c && g.over === null ? (conditionMet(f, own, c, u) ? '<span class="ok">Đang đủ điều kiện</span>' : '<span class="no">Chưa đủ điều kiện</span>') : '' }) + (c.token ? '' : `<div class="bar"><button class="btn" id="a-view">Ngắm lá</button><button class="btn" id="a-keep">${museum.some(m => m.code === c.code) ? 'Đã có trong bảo tàng' : 'Cất vào bảo tàng'}</button></div>`);
 }
 function whyNot(p, c) {
   if (g.power[p] < c.cost) return `thiếu ${c.cost - g.power[p]} năng lượng.`; if (g.field[p].length >= FIELD && c.need !== 'offer') return `bàn đã đủ ${FIELD} quân.`;
@@ -135,7 +147,7 @@ async function playEvents(ev, p, source, alive) {
   }
 }
 async function perform(name, ...args) { // chạy một hành động rồi diễn lại những gì đã xảy ra
-  const id = gen, alive = () => id === gen; busy = true; $('done').disabled = true; hideTip(); const p = g.turn, source = ['deploy', 'burn'].includes(name) ? document.querySelector(`[data-hand="${p},${args[0]}"]`) : null;
+  const id = gen, alive = () => id === gen; busy = true; $('done').disabled = true; for (const b of $('acts').querySelectorAll('button')) b.disabled = true; hideTip(); const p = g.turn, source = ['deploy', 'burn'].includes(name) ? document.querySelector(`[data-hand="${p},${args[0]}"]`) : null;
   if (name === 'strike') { const a = nodeOf(args[0]), b = args[1] === 'ship' ? $('ship' + (1 - p)) : nodeOf(args[1]), u = g.field[p].find(x => x.id === args[0]); if (a && b) { const r = a.getBoundingClientRect(), q = b.getBoundingClientRect(); a.style.zIndex = 6; a.style.transform = `translate(${(q.left + q.width / 2 - r.left - r.width / 2) * .7}px,${(q.top + q.height / 2 - r.top - r.height / 2) * .7}px)`; await wait(210); a.style.transform = ''; if (!alive()) return false; } log.push({ p, t: `${u.card.name} bắn ${args[1] === 'ship' ? 'tàu mẹ' : g.field[1 - p].find(x => x.id === args[1]).card.name}.` }); }
   if (name === 'deploy') log.push({ p, t: `Xuất kích ${g.hand[p][args[0]].name}.` }); if (name === 'burn') log.push({ p, t: `Đốt ${g.hand[p][args[0]].name}.` }); if (name === 'merge') log.push({ p, t: `Ghép thành phản ứng ${reaction(g.hand[p][args[0]], g.hand[p][args[1]]).name}.` });
   g.log = []; ({ deploy, burn, merge, strike, endTurn, pick })[name](g, ...args); const ev = g.log; g.log = null; sel = null; fusing = false; if (name === 'endTurn') freshOffer = true;
@@ -175,9 +187,17 @@ $('arena').onclick = e => {
   if (b.dataset.offer !== undefined) { if (busy || !human(g.picker)) return; const i = +b.dataset.offer; log.push({ p: g.picker, t: `${who(g.picker)} lấy ${g.offer[i].name}.` }); peek = false; return perform('pick', i); }
   const my = g.phase === 'main' && g.over === null && human(p) && !busy, u = sel && sel.k === 'unit' && my ? g.field[p].find(v => v.id === sel.id) : null, aims = u ? targets(g, u) : [];
   if (b.classList.contains('ship')) { if (b.id === 'ship' + (1 - p) && aims.includes('ship')) perform('strike', u.id, 'ship'); return; }
-  if (b.dataset.unit) { const id = +b.dataset.unit; if (aims.includes(id)) return perform('strike', u.id, id); fusing = false; sel = sel && sel.id === id ? null : { k: 'unit', id }; return busy ? renderInfo() : render(); }
-  if (b.dataset.hand) { const [q, i] = b.dataset.hand.split(',').map(Number); if (my && q === p) { if (fusing && sel.i !== i) return perform('merge', sel.i, i); fusing = false; sel = sel && sel.k === 'hand' && sel.i === i ? null : { k: 'hand', i }; } else sel = { k: 'look', q, i }; return busy ? renderInfo() : render(); }
+  if (b.dataset.unit) { const id = +b.dataset.unit; if (aims.includes(id)) return perform('strike', u.id, id); fusing = false; sel = sel && sel.id === id ? null : { k: 'unit', id }; busy ? renderInfo() : render(); const v = my && sel && g.field[p].find(x => x.id === id); if (phone.matches && sel && !(v && targets(g, v).length)) openSheet(); return; } // quân sẵn sàng bắn thì ngắm luôn, không mở hộp thoại
+  if (b.dataset.hand) { const [q, i] = b.dataset.hand.split(',').map(Number); if (my && q === p) { if (fusing && sel.i !== i) return perform('merge', sel.i, i); fusing = false; sel = !phone.matches && sel && sel.k === 'hand' && sel.i === i ? null : { k: 'hand', i }; } else sel = { k: 'look', q, i }; busy ? renderInfo() : render(); if (phone.matches && sel) openSheet(); return; }
 };
+/* ---------- Điện thoại: chi tiết lá mở thành hộp thoại, kèm luôn các nút hành động ---------- */
+function place() { // trên điện thoại, khung chi tiết nằm trong hộp thoại; trên màn hình rộng, nó nằm ở cột phải
+  if (phone.matches) $('sheet').append($('info')); else { if ($('sheet').open) $('sheet').close(); document.querySelector('.side').prepend($('info')); }
+}
+function openSheet() { if ($('sheet').open) return; if (sel && sel.k === 'hand') $('sheet').append($('acts')); $('sheet').showModal(); $('info').scrollTop = 0; }
+$('sheet').addEventListener('close', () => { if ($('acts').parentNode === $('sheet')) $('say').after($('acts')); });
+$('sheet').onclick = e => { if (e.target === $('sheet')) $('sheet').close(); }; $('sheetX').onclick = () => $('sheet').close(); phone.addEventListener('change', () => { place(); render(); });
+
 /* ---------- Ngắm lá: nghiêng theo con trỏ như thẻ sưu tầm thật ---------- */
 function view(c) {
   $('stand').innerHTML = big(c); $('viewN').textContent = `${c.no ? `Lá số ${c.no.toLocaleString('vi')} của thiết bị này${c.day ? `, ra đời ngày ${c.day}` : ''}. ` : c.fused ? 'Lá ghép. ' : ''}Ấn bản ${FINISH[finishOf(c)][0]}. Mã ${c.code}`;
@@ -204,7 +224,8 @@ $('states').innerHTML = [['can', 'Quầng xanh lá', 'Dùng được ngay lúc n
 const guide = () => { $('guide').showModal(); $('guide').scrollTop = 0; }; $('help').onclick = $('help2').onclick = guide;
 $('guide').addEventListener('close', () => { try { localStorage.setItem(KEYNAME + '-guide', '1'); } catch {} });
 
-$('info').onclick = e => { const id = e.target.id; if (id === 'a-view') return info && view(info); if (id === 'a-keep') { if (info && !museum.some(m => m.code === info.code)) { museum.unshift(info); museum = museum.slice(0, 60); shelf(); save(); renderInfo(); } return; } if (busy || !sel) return; if (id === 'a-play') perform('deploy', sel.i); if (id === 'a-burn') perform('burn', sel.i); if (id === 'a-fuse') { fusing = !fusing; render(); } };
+$('info').onclick = e => { const id = e.target.id; if (id === 'a-view') return info && view(info); if (id === 'a-keep') { if (info && !museum.some(m => m.code === info.code)) { museum.unshift(info); museum = museum.slice(0, 60); shelf(); save(); renderInfo(); } return; } };
+$('acts').onclick = e => { const id = e.target.id; if (busy || !sel || !id.startsWith('a-')) return; if (id === 'a-read') return openSheet(); if ($('sheet').open) $('sheet').close(); if (id === 'a-play') perform('deploy', sel.i); if (id === 'a-burn') perform('burn', sel.i); if (id === 'a-ship') perform('strike', sel.id, 'ship'); if (id === 'a-fuse') { fusing = !fusing; render(); } };
 $('done').onclick = () => { if (!busy && g.phase === 'main' && human(g.turn)) perform('endTurn'); };
 $('new').onclick = start; $('mode').onclick = e => { const k = e.target.id?.slice(2); if ((k === 'ai' || k === 'two') && k !== mode) { mode = k; start(); } };
 $('lv').onclick = e => { if (e.target.tagName === 'BUTTON') { level = +e.target.id.slice(2); if (!busy) render(); else save(); LEVELS.forEach((_, k) => $('lv' + k).setAttribute('aria-pressed', k === level)); } };
@@ -217,6 +238,8 @@ $('react').innerHTML = Object.entries(REACT).map(([k, R]) => `<li><span class="p
 $('keys').innerHTML = Object.entries(KEY).map(([k, v]) => `<li><span class="ico">${KI[k]}</span><span><b>${v[0]}</b>${v[1].charAt(0).toUpperCase() + v[1].slice(1)}.</span></li>`).join('');
 
 document.querySelector('header').style.backgroundImage = `url(${galaxy(300, 30, 1)})`; document.querySelector('main').style.backgroundImage = `url(${galaxy(260, 190, .62, 'nen')})`;
+
+place();
 
 /* ---------- Mở trang: chơi tiếp trận đang dở ---------- */
 let old = null; try { const s = JSON.parse(localStorage.getItem(KEYNAME) || '{}'); if (s.game && s.game.over === null) { old = s.game; log = s.lines || []; } } catch {}
