@@ -26,14 +26,16 @@ let mode = 'ai', level = 2, stat = { w: 0, l: 0, d: 0 }, solved = { day: 0, stre
 let mod = { reach: 3, start: 5, crab: false, map: '0'.repeat(14) }; // bản đang chỉnh
 let live = { ...mod };                                                // bản đang chơi
 let g, hist = [], last = null, log = [], puz = null, seen = false;
+let side = 1;                                                         // màu quân bạn cầm khi đấu máy
 let sel = null, busy = false, gen = 0, men = [], tip = null;
 
 const today = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
 const streak = () => solved.day >= today() - 1 ? solved.streak : 0;
 const goodMod = m => m && [2, 3, 4].includes(m.reach) && [4, 5, 6].includes(m.start) && /^[012]{14}$/.test(m.map);
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ v: 2, stat, level, mode, solved, set, mod, live, game: { g, hist, last, log, puz } })); } catch {} };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ v: 2, stat, level, mode, side, solved, set, mod, live, game: { g, hist, last, log, puz } })); } catch {} };
 const rules = () => ({ ...live, ...set });
-const who = p => mode === 'two' ? (p > 0 ? 'Đỏ' : 'Xanh') : p > 0 ? 'Bạn' : 'Máy';
+const me = () => mode === 'ai' ? side : 1; // câu đố luôn cầm quân đỏ
+const who = p => mode === 'two' ? (p > 0 ? 'Đỏ' : 'Xanh') : p * me() > 0 ? 'Bạn' : 'Máy';
 
 /* ---------- Vẽ ---------- */
 $('grid').innerHTML = Array.from({ length: 49 }, (_, i) => `<button id="c${i}"${i % 2 ? ' class="dk"' : ''}></button>`).join('');
@@ -86,6 +88,8 @@ function paint() {
   for (const k of ['ai', 'two', 'puz']) $('m-' + k).setAttribute('aria-pressed', k === mode);
   LEVELS.forEach((_, k) => $('lv' + k).setAttribute('aria-pressed', k === level));
   $('lv').hidden = mode !== 'ai'; $('puzBar').hidden = mode !== 'puz';
+  $('side').hidden = mode !== 'ai' || !!hist.length; // chỉ đổi được trước nước đi đầu tiên của bạn
+  $('side').textContent = `Đổi sang quân ${side > 0 ? 'xanh' : 'đỏ'}`;
   $('new').textContent = mode === 'puz' ? 'Làm lại' : 'Ván mới';
   $('hint').disabled = busy || g.over !== null || !!(puz && puz.fail);
   $('undo').disabled = busy || !hist.length;
@@ -97,7 +101,7 @@ function paint() {
 const say = t => { $('say').textContent = t; };
 const prompt = () => { if (g.over !== null || (puz && puz.fail)) return say('');
   if (mode === 'puz') { const k = puz.k - hist.length; return say(`${puz.daily ? 'Câu hôm nay' : 'Câu đố'}: quân đỏ thắng trong ${k} nước.`); }
-  say(mode === 'two' ? `Lượt quân ${g.turn > 0 ? 'đỏ' : 'xanh'}.` : hist.length ? 'Đến lượt bạn.' : 'Chạm vào một quân đỏ để bắt đầu.'); };
+  say(mode === 'two' ? `Lượt quân ${g.turn > 0 ? 'đỏ' : 'xanh'}.` : hist.length ? 'Đến lượt bạn.' : `Chạm vào một quân ${me() > 0 ? 'đỏ' : 'xanh'} để bắt đầu.`); };
 const toward = (dr, dc) => [dr < 0 ? 'lên' : dr > 0 ? 'xuống' : '', dc < 0 ? 'trái' : dc > 0 ? 'phải' : ''].filter(Boolean).join(' ');
 const heading = m => m.dr && m.dc ? `chéo ${toward(m.dr, m.dc)}` : m.dr ? toward(m.dr, 0) : `sang ${toward(0, m.dc)}`;
 
@@ -148,8 +152,8 @@ function finish() {
     } else { puz.fail = true; $('endT').textContent = 'Chưa đúng'; $('endP').textContent = w === -1 ? 'Máy đã hạ Thuyền trưởng đỏ. Thử nước đầu khác nhé.' : 'Máy thoát được rồi. Thử nước khác nhé.'; $('again').textContent = 'Thử lại'; }
     return;
   }
-  if (mode === 'ai') stat[w > 0 ? 'w' : w < 0 ? 'l' : 'd']++;
-  $('endT').textContent = !w ? 'Hòa' : mode === 'two' ? `Quân ${w > 0 ? 'đỏ' : 'xanh'} thắng!` : w > 0 ? 'Bạn thắng!' : 'Máy thắng';
+  if (mode === 'ai') stat[w * side > 0 ? 'w' : w ? 'l' : 'd']++;
+  $('endT').textContent = !w ? 'Hòa' : mode === 'two' ? `Quân ${w > 0 ? 'đỏ' : 'xanh'} thắng!` : w * me() > 0 ? 'Bạn thắng!' : 'Máy thắng';
   $('endP').textContent = g.how === 'quiet' ? '40 nước liền không có quân nào bị ăn hay bị rơi.' : g.how === 'stuck' ? `Quân ${lost} không còn nước nào để đi.` : `Thuyền trưởng ${lost} đã ${g.how === 'cap' ? 'bị ăn' : 'rơi xuống biển'} sau ${n} nước.`;
   $('again').textContent = 'Chơi ván mới';
 }
@@ -169,7 +173,7 @@ async function machine() {
   paint(); prompt();
 }
 async function mine(m) {
-  hist.push({ g, last, log }); busy = true; $('undo').disabled = true;
+  hist.push({ g, last, log }); busy = true; $('undo').disabled = true; $('side').hidden = true;
   if (!await step(m)) return;
   busy = false; if (g.over !== null) { seen = false; finish(); }
   paint(); prompt();
@@ -196,10 +200,10 @@ function puzzle(daily) {
   const q = readPuzzle(PUZZLES[k]); puz = { i: k, k: q.k, first: q.first, daily, day, fail: false }; reset(q.g);
 }
 function retry() { const q = readPuzzle(PUZZLES[puz.i]); puz.fail = false; reset(q.g); }
-function fresh() { if (mode === 'puz') return puz ? retry() : puzzle(true); puz = null; reset(newGame(rules())); }
+function fresh() { if (mode === 'puz') return puz ? retry() : puzzle(true); puz = null; reset(newGame(rules())); if (mode === 'ai' && side < 0) machine(); } // đỏ đi trước, nên máy mở màn
 function undo() {
   if (busy || !hist.length) return;
-  if (g.over !== null && mode === 'ai') { const k = g.over > 0 ? 'w' : g.over < 0 ? 'l' : 'd'; stat[k] = Math.max(0, stat[k] - 1); }
+  if (g.over !== null && mode === 'ai') { const k = g.over * side > 0 ? 'w' : g.over ? 'l' : 'd'; stat[k] = Math.max(0, stat[k] - 1); }
   const h = hist.pop(); gen++; g = h.g; last = h.last; log = h.log; sel = tip = null; seen = false; if (puz) puz.fail = false; build(); paint(); prompt();
 }
 function hint() {
@@ -266,20 +270,21 @@ $('grid').addEventListener('keydown', e => { const d = { ArrowUp: -7, ArrowDown:
 $('mode').onclick = e => { const k = e.target.id?.slice(2); if (!['ai', 'two', 'puz'].includes(k) || k === mode) return; mode = k; puz = null; fresh(); };
 $('lv').onclick = e => { if (e.target.tagName !== 'BUTTON') return; level = +e.target.id.slice(2); paint(); };
 $('new').onclick = fresh; $('undo').onclick = undo; $('hint').onclick = hint;
+$('side').onclick = () => { if (mode !== 'ai' || hist.length) return; side = -side; fresh(); };
 $('daily').onclick = () => puzzle(true); $('random').onclick = () => puzzle(false);
 $('again').onclick = () => mode === 'puz' && !puz.fail ? puzzle(false) : fresh();
 $('look').onclick = () => { seen = true; $('end').hidden = true; };
 
 /* ---------- Mở trang: tiếp tục ván đang chơi nếu có ---------- */
 let s = {}; try { s = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch {}
-if (s.stat) stat = s.stat; if (LEVELS[s.level]) level = s.v ? s.level : [1, 2, 4][s.level]; // bản cũ chỉ có 3 mức
+if (s.stat) stat = s.stat; if (s.side === -1) side = -1; if (LEVELS[s.level]) level = s.v ? s.level : [1, 2, 4][s.level]; // bản cũ chỉ có 3 mức
  if (s.solved) solved = s.solved; if (s.set) set = { ...set, ...s.set };
 if (goodMod(s.mod)) mod = s.mod; if (goodMod(s.live)) live = s.live; if (['ai', 'two', 'puz'].includes(s.mode)) mode = s.mode;
 const old = s.game;
 if (old && old.g && old.g.over === null && old.hist && old.hist.length && !(old.puz && (old.puz.fail || (old.puz.daily && old.puz.day !== today())))) {
   ({ g, hist, last, log, puz } = old);
   for (const t of [g, ...hist.map(h => h.g)]) if (!t.wear) { t.wear = Array(49).fill(0); t.crack = []; t.seed = 0; } // ván lưu từ bản cũ
-  build(); paint(); prompt(); if (mode !== 'two' && g.turn < 0) machine();
+  build(); paint(); prompt(); if (mode !== 'two' && g.turn !== me()) machine();
 } else fresh();
 paintMod();
 }
