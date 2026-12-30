@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chiếc Bè</title>
+<meta name="description" content="Chiếc Bè: game cờ chiến thuật trên chiếc bè chao giữa biển. Đấu với máy, đấu hai người, giải câu đố mỗi ngày và tự chỉnh luật.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body data-storm="0">
+<header class="sky">
+<svg viewBox="0 0 1200 150" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+<circle class="sun" cx="905" cy="82" r="46" fill="var(--sun)"/>
+<path d="M620 150q10-52 38-60 26 4 34 60zM960 150q4-84 44-100 40 10 52 100z" fill="#e2a878" opacity=".75"/>
+<path d="M730 150q6-66 44-84 22 2 34 34 14-10 26 4 12 16 14 46zM1040 150q8-92 58-116 34 6 48 62 20-14 34 6 14 18 20 48z" fill="#4f8f86"/>
+<path d="M774 66q22 2 34 34 6 24 2 50h-34q14-40-2-84zM1098 34q34 6 48 62 8 28 4 54h-48q22-60-4-116z" fill="#2f6f6c"/>
+<g class="boat"><path d="M845 142h70l-10 10h-50z" fill="#5b2a1c"/><path d="M880 96v46h-32q22-18 32-46zM884 104q24 14 26 38h-26z" fill="#c8402c"/></g>
+<path class="wave" d="M0 142q30-9 60 0t60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0v10H0z" fill="var(--sea)"/>
+</svg>
+<h1>Chiếc Bè</h1><p>Mỗi nước đi làm bè chao. Đừng để rơi xuống biển.</p>
+</header>
+
+<main>
+<div class="seg" id="mode" role="group" aria-label="Chế độ chơi"><button id="m-ai">Đấu máy</button><button id="m-two">Hai người</button><button id="m-puz">Câu đố</button></div>
+<div class="play">
+<ul id="log" aria-live="polite"></ul>
+<div class="stage" id="stage">
+<div class="pips" id="pU"></div><div class="pips v" id="pL"></div>
+<div class="persp"><div class="raft" id="raft"><div class="grid" id="grid" role="group" aria-label="Bàn cờ 7 nhân 7"></div><div class="men" id="blocks" aria-hidden="true"></div><div class="men" id="men" aria-hidden="true"></div></div></div>
+<div class="pips v" id="pR"></div><div class="pips" id="pD"></div>
+<div class="end" id="end" hidden><div><h2 id="endT"></h2><p id="endP"></p><div class="bar"><button class="btn main" id="again"></button><button class="btn dark" id="look">Xem bàn cờ</button></div></div></div>
+</div>
+</div>
+<div class="side">
+<p id="say" aria-live="polite"></p>
+<div><p class="sea" id="seaT"></p><p id="brkT" aria-live="polite"></p></div>
+<div class="levels" role="group" aria-label="Độ khó của máy" id="lv"></div>
+<div class="bar" id="puzBar"><button class="btn" id="hint">Gợi ý</button><button class="btn" id="daily">Câu hôm nay</button><button class="btn" id="random">Câu ngẫu nhiên</button></div>
+<div class="bar"><button class="btn" id="undo">Đi lại</button><button class="btn" id="new"></button><button class="btn" id="open">Cài đặt</button></div>
+<p class="sea" id="stat"></p>
+</div>
+</main>
+
+<dialog id="set" aria-labelledby="setT"><form method="dialog">
+<h2 id="setT">Cài đặt</h2>
+<label class="sw"><span><b>Xếp quân ngẫu nhiên</b><small>Mỗi ván có thế khai cuộc khác nhau, hai bên luôn giống nhau.</small></span><input type="checkbox" role="switch" id="shuffle"></label>
+<label class="sw"><span><b>Siêu bão</b><small>Từ nước 33, chỉ cần 2 vạch là bè trượt. Giúp ván cờ căng thẳng hơn.</small></span><input type="checkbox" role="switch" id="superstorm"></label>
+<label class="sw"><span><b>Bè vỡ dần</b><small>Từ nước 25, các ô bắt đầu nứt rồi vỡ. Ô nào có nhiều quân đi qua thì càng dễ nứt.</small></span><input type="checkbox" role="switch" id="breaks"></label>
+<p id="setN"></p>
+<button class="btn main" id="close">Xong</button>
+</form></dialog>
+
+<section class="mods"><div>
+<h2>Tự chỉnh luật</h2>
+<div class="bar" id="presets" role="group" aria-label="Mod có sẵn"></div>
+<div class="modgrid">
+<div>
+<h3>Quân và sóng</h3>
+<label class="sw"><span><b>Thêm quân Cua</b><small>Hai Cua thay hai Vịt mỗi bên. Cua bám chặt nên không bị trượt.</small></span><input type="checkbox" role="switch" id="crab"></label>
+<div class="row"><span>Vịt đi tối đa</span><div class="seg" id="reach" role="group" aria-label="Vịt đi tối đa mấy ô"><button id="reach2">2 ô</button><button id="reach3">3 ô</button><button id="reach4">4 ô</button></div></div>
+<div class="row"><span>Bè trượt lúc đầu ván</span><div class="seg" id="begin" role="group" aria-label="Số vạch để bè trượt lúc đầu ván"><button id="begin4">4 vạch</button><button id="begin5">5 vạch</button><button id="begin6">6 vạch</button></div></div>
+</div>
+<div>
+<h3>Bản đồ</h3>
+<p>Chạm một ô để đổi: trống, đá ngầm, lỗ thủng. Hàng trên và hàng dưới tự đối xứng.</p>
+<div class="map" id="map" role="group" aria-label="Ba hàng giữa của bàn cờ"></div>
+<p id="mapN" aria-live="polite"></p>
+</div>
+</div>
+<div class="code"><label for="code">Mã mod, gửi cho bạn bè để chơi cùng luật</label><div class="bar"><input id="code" autocomplete="off" spellcheck="false"><button class="btn" id="copy">Sao chép</button><button class="btn main" id="use">Chơi với luật này</button></div><p id="codeN" aria-live="polite"></p></div>
+</div></section>
+
+<section class="rules"><div>
+<h2>Cách chơi</h2>
+<div class="kinds" id="kinds"></div>
+<ol>
+<li>Quân đỏ đi trước. Đi vào ô có quân địch thì ăn quân đó.</li>
+<li>Mỗi nước đi làm bè nghiêng về hướng đi, số vạch thêm bằng trọng lượng của quân. Phía đối diện đang có vạch thì trừ trước. Đi chéo thì tính cho cả hai hướng.</li>
+<li>Khi một phía đủ vạch, tất cả quân trượt một ô về phía đó. Quân ở mép rơi xuống biển, kể cả quân của bạn.</li>
+<li>Biển mạnh dần: cần 5 vạch lúc đầu, 4 vạch từ nước 9, 3 vạch từ nước 17. Nếu bật Siêu bão, từ nước 33 chỉ cần 2 vạch. Tính nước đi của cả hai bên.</li>
+<li>Bè vỡ dần nếu bật trong Cài đặt: từ nước 25, cứ 5 nước lại có vài ô nứt, và các ô đó vỡ thành lỗ sau 5 nước. Quân đứng trên ô vỡ sẽ rơi. Mỗi lượt quân đi qua làm ô đó dễ nứt hơn.</li>
+<li>Bạn thắng khi Thuyền trưởng địch bị ăn hoặc rơi xuống biển. Hai Thuyền trưởng cùng rơi thì bên vừa đi thua. Bên đến lượt mà hết nước đi cũng thua.</li>
+<li>Ván cờ hòa nếu 40 nước liền không có quân nào bị ăn hay bị rơi.</li>
+<li>Trong mod: đá ngầm chặn đường đi và chặn cả quân đang trượt. Không ai đi qua được lỗ thủng, và quân trượt vào lỗ thủng sẽ rơi xuống biển.</li>
+</ol>
+</div></section>
+<script src="engine.js"></script>
+<script src="puzzles.js"></script>
+<script src="game.js"></script>
+</body></html>
