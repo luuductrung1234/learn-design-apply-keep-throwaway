@@ -8,7 +8,8 @@ Game cờ chiến thuật trên trình duyệt: đấu máy, đấu hai người
 chiec-be/
 ├── public/            <- chỉ cần deploy thư mục này
 │   ├── index.html     bố cục trang và phần luật chơi
-│   ├── style.css      giao diện
+│   ├── style.css      bố cục và màu của từng giao diện
+│   ├── themes.js      hình quân cờ của từng giao diện
 │   ├── engine.js      luật chơi và AI, không phụ thuộc giao diện
 │   ├── puzzles.js     100 câu đố
 │   └── game.js        vẽ bàn cờ, chế độ chơi, cài đặt, mod

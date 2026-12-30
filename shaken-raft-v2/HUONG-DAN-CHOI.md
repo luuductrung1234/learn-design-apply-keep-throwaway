@@ -75,7 +75,7 @@ Bạn không thể đi vào ô đang có quân của mình.
 | Vòng đỏ | Ô có quân địch, đi vào là ăn |
 | ≋ | Đi vào ô này, bè sẽ trượt |
 | ✕ | Đi vào ô này, bạn thua ngay |
-| Vạch vàng quanh bè | Mức nghiêng về phía đó |
+| Vạch được tô màu quanh bè | Mức nghiêng về phía đó |
 
 ## Bè nghiêng như thế nào
 
@@ -127,7 +127,7 @@ Siêu bão có thể tắt trong Cài đặt. Khi đó, từ nước 17 trở đ
 
 **Ô nào dễ nứt?** Ô nứt được chọn ngẫu nhiên, nhưng mỗi lượt quân đi qua làm ô đó dễ nứt hơn. Ô có 4 lượt đi qua dễ nứt gấp 5 lần ô chưa ai đi qua. Đi vào, lướt qua hoặc trượt vào đều được tính. Vết xước trên mặt bè cho biết ô đã mòn nhiều hay ít. Chạm vào một ô trống để xem con số chính xác.
 
-Dòng chữ vàng cạnh bàn cờ đếm ngược số nước còn lại trước khi vỡ.
+Dòng chữ đậm cạnh bàn cờ đếm ngược số nước còn lại trước khi vỡ.
 
 Nếu bè vừa đến lúc trượt vừa đến lúc vỡ, bè trượt trước rồi mới vỡ.
 
@@ -165,7 +165,15 @@ Mỗi câu chỉ có một nước đầu đúng. Nếu đi sai, máy sẽ thoá
 
 ## Cài đặt
 
-Cả ba mục đều bật sẵn và có thể tắt. Nếu ván đang chơi dở, thay đổi áp dụng từ ván mới.
+**Giao diện:** chọn một trong ba kiểu. Đổi là thấy ngay, kể cả khi đang chơi dở, và máy nhớ lựa chọn của bạn.
+
+| Giao diện | Trông như thế nào |
+|---|---|
+| Mặc định | Biển nắng, hình màu trên đĩa đỏ và xanh |
+| Sáng | Giấy dó, quân vẽ kiểu tranh khắc gỗ |
+| Tối | Đêm trên biển, quân là đèn ống phát sáng |
+
+**Luật:** cả ba mục dưới đây đều bật sẵn và có thể tắt. Nếu ván đang chơi dở, thay đổi áp dụng từ ván mới.
 
 | Mục | Khi bật |
 |---|---|
@@ -173,7 +181,7 @@ Cả ba mục đều bật sẵn và có thể tắt. Nếu ván đang chơi d�
 | Siêu bão | Từ nước 33, chỉ cần 2 vạch là bè trượt |
 | Bè vỡ dần | Từ nước 25, các ô nứt rồi vỡ. Khi bật, ván cờ gần như không bao giờ hòa |
 
-Câu đố luôn dùng luật cố định, không bị ảnh hưởng bởi Cài đặt.
+Câu đố luôn dùng luật cố định, không bị ảnh hưởng bởi các mục luật trong Cài đặt.
 
 ## Tự chỉnh luật (mod)
 

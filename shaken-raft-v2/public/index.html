@@ -5,14 +5,15 @@
 <meta name="description" content="Chiếc Bè: game cờ chiến thuật trên chiếc bè chao giữa biển. Đấu với máy, đấu hai người, giải câu đố mỗi ngày và tự chỉnh luật.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
+<script>try{const t=JSON.parse(localStorage.getItem('chiecbe')).theme;if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
 </head><body data-storm="0">
 <header class="sky">
 <svg viewBox="0 0 1200 150" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
 <circle class="sun" cx="905" cy="82" r="46" fill="var(--sun)"/>
-<path d="M620 150q10-52 38-60 26 4 34 60zM960 150q4-84 44-100 40 10 52 100z" fill="#e2a878" opacity=".75"/>
-<path d="M730 150q6-66 44-84 22 2 34 34 14-10 26 4 12 16 14 46zM1040 150q8-92 58-116 34 6 48 62 20-14 34 6 14 18 20 48z" fill="#4f8f86"/>
-<path d="M774 66q22 2 34 34 6 24 2 50h-34q14-40-2-84zM1098 34q34 6 48 62 8 28 4 54h-48q22-60-4-116z" fill="#2f6f6c"/>
-<g class="boat"><path d="M845 142h70l-10 10h-50z" fill="#5b2a1c"/><path d="M880 96v46h-32q22-18 32-46zM884 104q24 14 26 38h-26z" fill="#c8402c"/></g>
+<path d="M620 150q10-52 38-60 26 4 34 60zM960 150q4-84 44-100 40 10 52 100z" fill="var(--hill1)" opacity=".75"/>
+<path d="M730 150q6-66 44-84 22 2 34 34 14-10 26 4 12 16 14 46zM1040 150q8-92 58-116 34 6 48 62 20-14 34 6 14 18 20 48z" fill="var(--hill2)"/>
+<path d="M774 66q22 2 34 34 6 24 2 50h-34q14-40-2-84zM1098 34q34 6 48 62 8 28 4 54h-48q22-60-4-116z" fill="var(--hill3)"/>
+<g class="boat"><path d="M845 142h70l-10 10h-50z" fill="var(--hull)"/><path d="M880 96v46h-32q22-18 32-46zM884 104q24 14 26 38h-26z" fill="var(--sail)"/></g>
 <path class="wave" d="M0 142q30-9 60 0t60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0v10H0z" fill="var(--sea)"/>
 </svg>
 <h1>Chiếc Bè</h1><p>Mỗi nước đi làm bè chao. Đừng để rơi xuống biển.</p>
@@ -42,6 +43,7 @@
 
 <dialog id="set" aria-labelledby="setT"><form method="dialog">
 <h2 id="setT">Cài đặt</h2>
+<fieldset><legend>Giao diện</legend><div class="themes" id="themes"></div></fieldset>
 <label class="sw"><span><b>Xếp quân ngẫu nhiên</b><small>Mỗi ván có thế khai cuộc khác nhau, hai bên luôn giống nhau.</small></span><input type="checkbox" role="switch" id="shuffle"></label>
 <label class="sw"><span><b>Siêu bão</b><small>Từ nước 33, chỉ cần 2 vạch là bè trượt. Giúp ván cờ căng thẳng hơn.</small></span><input type="checkbox" role="switch" id="superstorm"></label>
 <label class="sw"><span><b>Bè vỡ dần</b><small>Từ nước 25, các ô bắt đầu nứt rồi vỡ. Ô nào có nhiều quân đi qua thì càng dễ nứt.</small></span><input type="checkbox" role="switch" id="breaks"></label>
@@ -85,6 +87,7 @@
 </div></section>
 <footer class="copy">© 2026 Trung Luu. Giữ mọi quyền. Không sao chép hoặc dùng lại khi chưa được phép. <a href="https://github.com/luuductrung1234/learn-design-apply-keep-throwaway/blob/main/LICENSE">Giấy phép</a></footer>
 <script src="engine.js"></script>
+<script src="themes.js"></script>
 <script src="puzzles.js"></script>
 <script src="game.js"></script>
 </body></html>

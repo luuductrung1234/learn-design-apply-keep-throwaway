@@ -6,33 +6,25 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const NAME = ['', 'Thuyền trưởng', 'Trâu', 'Vịt', 'Cua'], SIDES = { pU: 'trên', pD: 'dưới', pL: 'trái', pR: 'phải' };
 const KEY = 'chiecbe';
 
-/* ---------- Hình vẽ ---------- */
-const FIG = ['',
-  `<path d="M17 47q2-13 15-13t15 13q-7 6-15 6t-15-6z" fill="#fff3da"/><circle cx="32" cy="30" r="10" fill="#f3c08e"/><path d="M32 40a10 10 0 0 0 10-10h-5q0 6-5 10z" fill="#d99a64"/><path d="M10 27Q24 18 32 6q8 12 22 21-22 7-44 0z" fill="#f4dc92"/><path d="M32 6q8 12 22 21-10 3-18 3.400 1-14-4-24.400z" fill="#cfa548"/><circle cx="28.500" cy="33" r="1.500" fill="#222"/><circle cx="35.500" cy="33" r="1.500" fill="#222"/><path d="M28 36.500q4 3 8 0" stroke="#7a3418" stroke-width="1.600" fill="none"/>`,
-  `<path d="M24 25Q8 27 7 11q7 9 18 7zM40 25q16 2 17-14-7 9-18 7z" fill="#fbeecb" stroke="#8a7650"/><path d="M20 26l-9 4 9 3zM44 26l9 4-9 3z" fill="#4a5058"/><path d="M20 22q12-8 24 0 1 12-4 22-8 8-16 0-5-10-4-22z" fill="#6d757f"/><path d="M32 18q6 0 12 4 1 12-4 22-4 4-8 4z" fill="#555c66"/><ellipse cx="32" cy="43" rx="9.500" ry="6.500" fill="#c9b3a6"/><circle cx="28.500" cy="43" r="1.700" fill="#3a2a26"/><circle cx="35.500" cy="43" r="1.700" fill="#3a2a26"/><circle cx="26" cy="30" r="2.300" fill="#fff"/><circle cx="38" cy="30" r="2.300" fill="#fff"/><circle cx="26" cy="30.500" r="1.300"/><circle cx="38" cy="30.500" r="1.300"/>`,
-  `<path d="M10 34q6 3 12-1 3-4 9-4h6q10 2 10 10 0 11-16 11-17 0-21-16z" fill="#fff"/><path d="M12 40q14 6 34 3-3 7-15 7-13 0-19-10z" fill="#cfd9d8"/><path d="M20 36q9-3 15 1-4 8-15-1z" fill="#dfe8e6" stroke="#a9b8b6"/><path d="M36 32q-3-6-1-11h13q2 8-3 14z" fill="#fff"/><circle cx="41" cy="19" r="9" fill="#fff"/><path d="M48 17q9 0 10 4-5 3-11 1z" fill="#ff9d1c"/><circle cx="43.500" cy="17" r="1.800"/>`,
-  `<path d="M16 38l-7 4M17 43l-6 6M48 38l7 4M47 43l6 6M22 47l-4 6M42 47l4 6" stroke="#ffb35c" stroke-width="3.500" stroke-linecap="round"/><path d="M18 31q-9-3-8-12M46 31q9-3 8-12" stroke="#ffb35c" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M10 21q-7-8 1-14 0 5 3 6 1-4 5-4 2 9-9 12zM54 21q7-8-1-14 0 5-3 6-1-4-5-4-2 9 9 12z" fill="#ffc37a"/><ellipse cx="32" cy="38" rx="17" ry="12" fill="#ffb35c"/><path d="M15 38a17 12 0 0 0 34 0q-17 9-34 0z" fill="#e58a35"/><path d="M27 28v-7M37 28v-7" stroke="#ffb35c" stroke-width="3"/><circle cx="27" cy="20" r="4" fill="#fff"/><circle cx="37" cy="20" r="4" fill="#fff"/><circle cx="27.500" cy="20.500" r="1.900"/><circle cx="36.500" cy="20.500" r="1.900"/><path d="M27 37q5 4 10 0" stroke="#7a3418" stroke-width="1.800" fill="none"/>`];
-const art = p => {
-  const t = Math.abs(p), a = p > 0 ? 'var(--red)' : 'var(--blue)', d = p > 0 ? 'var(--red2)' : 'var(--blue2)', w = WEIGHT[t];
-  const dots = Array.from({ length: w }, (_, k) => `<circle cx="${32 + (k - (w - 1) / 2) * 7}" cy="57" r="2.500" fill="#ffd23f"/>`).join('');
-  return `<svg viewBox="0 0 64 64"><ellipse cx="33" cy="36" rx="29" ry="27" fill="#0004"/><circle cx="32" cy="33" r="29" fill="${d}"/><circle cx="32" cy="32" r="26" fill="${a}"/><circle cx="32" cy="32" r="26" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.500" stroke-dasharray="4 3"/>${FIG[t]}${dots}</svg>`;
-};
+/* ---------- Hình vẽ (quân cờ nằm trong themes.js) ---------- */
+const art = (p, t = theme) => drawPiece(p, t);
 const BLOCK = ['',
-  `<svg viewBox="0 0 64 64"><ellipse cx="33" cy="52" rx="27" ry="8" fill="#0004"/><path d="M7 52q-1-14 9-20 1-16 15-23 13 4 16 19 11 6 10 24-24 8-50 0z" fill="#5f8f87"/><path d="M31 9q13 4 16 19 11 6 10 24-11 4-23 4 8-25-3-47z" fill="#34635f"/><path d="M16 32q6-2 10 4M22 22q5-2 7-6" stroke="#a9cdc2" stroke-width="2.500" fill="none" stroke-linecap="round"/></svg>`,
-  `<svg viewBox="0 0 64 64"><path d="M7 14l9-6 8 3 9-5 10 4 10-1 4 11 1 11-3 10 2 10-11 6-10-2-9 4-11-4-10 1-2-12 3-11-3-10z" fill="#6b4314"/><path d="M11 17l9-5 7 3 8-4 9 4 8-1 3 9v10l-3 9 1 7-9 4-9-2-8 3-9-3-8 1-1-10 3-9-3-9z" fill="#0a5b68"/><path d="M17 27q5-4 9 0t9 0 9 0M20 39q5-4 9 0t9 0 7-1" stroke="#a5e3dd" stroke-width="2.500" fill="none" stroke-linecap="round"/></svg>`];
+  `<svg viewBox="0 0 64 64"><ellipse cx="33" cy="52" rx="27" ry="8" fill="#0004"/><path d="M7 52q-1-14 9-20 1-16 15-23 13 4 16 19 11 6 10 24-24 8-50 0z" fill="var(--rock)"/><path d="M31 9q13 4 16 19 11 6 10 24-11 4-23 4 8-25-3-47z" fill="var(--rock2)"/><path d="M16 32q6-2 10 4M22 22q5-2 7-6" stroke="var(--rock-hi)" stroke-width="2.500" fill="none" stroke-linecap="round"/></svg>`,
+  `<svg viewBox="0 0 64 64"><path d="M7 14l9-6 8 3 9-5 10 4 10-1 4 11 1 11-3 10 2 10-11 6-10-2-9 4-11-4-10 1-2-12 3-11-3-10z" fill="var(--hole-rim)"/><path d="M11 17l9-5 7 3 8-4 9 4 8-1 3 9v10l-3 9 1 7-9 4-9-2-8 3-9-3-8 1-1-10 3-9-3-9z" fill="var(--hole)"/><path d="M17 27q5-4 9 0t9 0 9 0M20 39q5-4 9 0t9 0 7-1" stroke="#a5e3dd" stroke-width="2.500" fill="none" stroke-linecap="round"/></svg>`];
 
 /* ---------- Trạng thái ---------- */
 let mode = 'ai', level = 2, stat = { w: 0, l: 0, d: 0 }, solved = { day: 0, streak: 0 }, set = { shuffle: true, superstorm: true, breaks: true };
 let mod = { reach: 3, start: 5, crab: false, map: '0'.repeat(14) }; // bản đang chỉnh
 let live = { ...mod };                                                // bản đang chơi
 let g, hist = [], last = null, log = [], puz = null, seen = false;
+let theme = 'default';
 let side = 1;                                                         // màu quân bạn cầm khi đấu máy
 let sel = null, busy = false, gen = 0, men = [], tip = null;
 
 const today = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
 const streak = () => solved.day >= today() - 1 ? solved.streak : 0;
 const goodMod = m => m && [2, 3, 4].includes(m.reach) && [4, 5, 6].includes(m.start) && /^[012]{14}$/.test(m.map);
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ v: 2, stat, level, mode, side, solved, set, mod, live, game: { g, hist, last, log, puz } })); } catch {} };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ v: 2, stat, level, mode, side, theme, solved, set, mod, live, game: { g, hist, last, log, puz } })); } catch {} };
 const rules = () => ({ ...live, ...set });
 const me = () => mode === 'ai' ? side : 1; // câu đố luôn cầm quân đỏ
 const who = p => mode === 'two' ? (p > 0 ? 'Đỏ' : 'Xanh') : p * me() > 0 ? 'Bạn' : 'Máy';
@@ -41,7 +33,7 @@ const who = p => mode === 'two' ? (p > 0 ? 'Đỏ' : 'Xanh') : p * me() > 0 ? 'B
 $('grid').innerHTML = Array.from({ length: 49 }, (_, i) => `<button id="c${i}"${i % 2 ? ' class="dk"' : ''}></button>`).join('');
 $('lv').innerHTML = LEVELS.map((l, k) => `<button id="lv${k}">${l.name}</button>`).join('');
 const cells = [...$('grid').children], put = (e, y, x) => { e.style.transform = `translate(${x * 100}%,${y * 100}%)`; };
-$('kinds').innerHTML = [[1, 'Đi một ô theo mọi hướng. Nặng 2. Mất quân này là thua.'], [2, 'Đi một ô theo mọi hướng. Nặng 3, làm bè chao mạnh nhất.'], [3, 'Đi thẳng tối đa ba ô, không đi chéo, không nhảy qua quân khác. Nặng 1.'], [4, 'Chỉ có trong mod. Đi ngang tối đa ba ô, hoặc lên xuống một ô. Nặng 2, không bao giờ bị trượt.']].map(([t, s]) => `<div>${art(t)}<div><h3>${NAME[t]}</h3><p>${s}</p></div></div>`).join('');
+const kinds = () => { $('kinds').innerHTML = [[1, 'Đi một ô theo mọi hướng. Nặng 2. Mất quân này là thua.'], [2, 'Đi một ô theo mọi hướng. Nặng 3, làm bè chao mạnh nhất.'], [3, 'Đi thẳng tối đa ba ô, không đi chéo, không nhảy qua quân khác. Nặng 1.'], [4, 'Chỉ có trong mod. Đi ngang tối đa ba ô, hoặc lên xuống một ô. Nặng 2, không bao giờ bị trượt.']].map(([t, s]) => `<div>${art(t)}<div><h3>${NAME[t]}</h3><p>${s}</p></div></div>`).join(''); };
 
 const parts = v => ({ pU: Math.max(-v.ns, 0), pD: Math.max(v.ns, 0), pL: Math.max(-v.ew, 0), pR: Math.max(v.ew, 0) });
 function lean(v, lim, pre) {
@@ -54,17 +46,17 @@ function lean(v, lim, pre) {
 }
 function build() {
   $('men').innerHTML = ''; men = Array(49).fill(null);
-  g.b.forEach((p, i) => { if (!p) return; const e = document.createElement('div'); e.className = 'man'; e.innerHTML = art(p); put(e, i / 7 | 0, i % 7); $('men').append(e); men[i] = e; });
+  g.b.forEach((p, i) => { if (!p) return; const e = document.createElement('div'); e.className = 'man'; e.dataset.p = p; e.innerHTML = art(p); put(e, i / 7 | 0, i % 7); $('men').append(e); men[i] = e; });
   floor(g);
 }
 // Mặt bè: đá, lỗ, vết mòn và ô đang nứt
 const SCUFF = '<path d="M14 20l13 4M35 14l12 3" />', SCUFFS = [SCUFF, SCUFF + '<path d="M12 45l12-4M40 47l13-5"/>', SCUFF + '<path d="M12 45l12-4M40 47l13-5M9 32l9 1M46 31l10-2M27 54l9-3"/>'];
-const CRACK = '<svg viewBox="0 0 64 64"><g fill="none" stroke-linejoin="round"><path d="M3 5l12 9 2 10 9 5 1 9-10 7-3 14M61 4L50 15l1 9-12 5-3 10 9 7 4 15M26 29l13 0M2 40l12 5M62 38l-12 3" stroke="#fff3d0" stroke-width="6"/><path d="M3 5l12 9 2 10 9 5 1 9-10 7-3 14M61 4L50 15l1 9-12 5-3 10 9 7 4 15M26 29l13 0M2 40l12 5M62 38l-12 3" stroke="#3b1d08" stroke-width="3.500"/></g></svg>';
+const CRACK = '<svg viewBox="0 0 64 64"><g fill="none" stroke-linejoin="round"><path d="M3 5l12 9 2 10 9 5 1 9-10 7-3 14M61 4L50 15l1 9-12 5-3 10 9 7 4 15M26 29l13 0M2 40l12 5M62 38l-12 3" stroke="var(--crack-hi)" stroke-width="6"/><path d="M3 5l12 9 2 10 9 5 1 9-10 7-3 14M61 4L50 15l1 9-12 5-3 10 9 7 4 15M26 29l13 0M2 40l12 5M62 38l-12 3" stroke="var(--crack)" stroke-width="3.500"/></g></svg>';
 function floor(s) {
   $('blocks').innerHTML = '';
   for (let i = 0; i < 49; i++) {
     const w = s.r.breaks && !s.x[i] ? s.wear[i] : 0, broken = s.crack.includes(i);
-    const html = s.x[i] ? BLOCK[s.x[i]] : broken ? CRACK : w ? `<svg viewBox="0 0 64 64"><g stroke="#5b3410" stroke-width="3" stroke-linecap="round" opacity="${Math.min(.75, .3 + w * .06)}">${SCUFFS[w < 3 ? 0 : w < 6 ? 1 : 2]}</g></svg>` : '';
+    const html = s.x[i] ? BLOCK[s.x[i]] : broken ? CRACK : w ? `<svg viewBox="0 0 64 64"><g stroke="var(--scuff)" stroke-width="3" stroke-linecap="round" opacity="${Math.min(.75, .3 + w * .06)}">${SCUFFS[w < 3 ? 0 : w < 6 ? 1 : 2]}</g></svg>` : '';
     if (!html) continue;
     const e = document.createElement('div'); e.className = `man${broken ? ' crack' : ''}`; e.innerHTML = html; put(e, i / 7 | 0, i % 7); $('blocks').append(e);
   }
@@ -104,6 +96,12 @@ const prompt = () => { if (g.over !== null || (puz && puz.fail)) return say('');
   say(mode === 'two' ? `Lượt quân ${g.turn > 0 ? 'đỏ' : 'xanh'}.` : hist.length ? 'Đến lượt bạn.' : `Chạm vào một quân ${me() > 0 ? 'đỏ' : 'xanh'} để bắt đầu.`); };
 const toward = (dr, dc) => [dr < 0 ? 'lên' : dr > 0 ? 'xuống' : '', dc < 0 ? 'trái' : dc > 0 ? 'phải' : ''].filter(Boolean).join(' ');
 const heading = m => m.dr && m.dc ? `chéo ${toward(m.dr, m.dc)}` : m.dr ? toward(m.dr, 0) : `sang ${toward(0, m.dc)}`;
+
+// Đổi giao diện chỉ thay hình và màu, không dựng lại bàn cờ, nên đổi giữa lúc quân đang đi vẫn an toàn.
+function restyle() {
+  document.documentElement.dataset.theme = theme; kinds();
+  for (const e of $('men').children) e.innerHTML = art(+e.dataset.p);
+}
 
 /* ---------- Diễn một nước đi ---------- */
 function pops(diff) { // số +3 hoặc −1 hiện ngay cạnh thước nghiêng
@@ -255,12 +253,15 @@ $('use').onclick = () => {
 };
 
 /* ---------- Cài đặt ---------- */
-$('open').onclick = () => { $('shuffle').checked = set.shuffle; $('superstorm').checked = set.superstorm; $('breaks').checked = set.breaks; $('setN').textContent = ''; $('set').showModal(); };
+$('open').onclick = () => { $('shuffle').checked = set.shuffle; $('superstorm').checked = set.superstorm; $('breaks').checked = set.breaks; $('setN').textContent = ''; $('theme-' + theme).checked = true; $('set').showModal(); };
 for (const k of ['shuffle', 'superstorm', 'breaks']) $(k).onchange = e => {
   set[k] = e.target.checked;
   if (mode !== 'puz' && !hist.length && !busy) { fresh(); $('setN').textContent = 'Đã áp dụng.'; }
   else { save(); $('setN').textContent = 'Sẽ áp dụng từ ván mới.'; }
 };
+
+$('themes').innerHTML = Object.entries(THEMES).map(([k, t]) => `<label><input type="radio" name="theme" id="theme-${k}" value="${k}"><span class="swatch" data-theme="${k}">${art(1, k)}${art(-2, k)}</span>${t.name}</label>`).join('');
+$('themes').onchange = e => { theme = e.target.value; restyle(); save(); $('setN').textContent = ''; };
 
 /* ---------- Thao tác ---------- */
 $('grid').addEventListener('click', e => { const i = cells.indexOf(e.target.closest('button')); if (i >= 0) tap(i); });
@@ -277,6 +278,7 @@ $('look').onclick = () => { seen = true; $('end').hidden = true; };
 
 /* ---------- Mở trang: tiếp tục ván đang chơi nếu có ---------- */
 let s = {}; try { s = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch {}
+if (Object.hasOwn(THEMES, s.theme)) theme = s.theme; restyle();
 if (s.stat) stat = s.stat; if (s.side === -1) side = -1; if (LEVELS[s.level]) level = s.v ? s.level : [1, 2, 4][s.level]; // bản cũ chỉ có 3 mức
  if (s.solved) solved = s.solved; if (s.set) set = { ...set, ...s.set };
 if (goodMod(s.mod)) mod = s.mod; if (goodMod(s.live)) live = s.live; if (['ai', 'two', 'puz'].includes(s.mode)) mode = s.mode;
