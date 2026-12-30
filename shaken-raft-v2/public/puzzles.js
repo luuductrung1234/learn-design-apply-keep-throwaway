@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Trung Luu. All rights reserved. See LICENSE in the repository.
 // 100 câu đố, mỗi câu chỉ có một nước đầu dẫn đến chiến thắng. Định dạng: xem readPuzzle trong engine.js
 const PUZZLES = [
  "93vc1T1v5v94V1TVC7|-2|3|14|2|41|47",

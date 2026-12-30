@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Trung Luu. All rights reserved. See LICENSE in the repository.
 // Pieces: 1 captain, 2 buffalo (heavy), 3 duck (runner). Positive = player (bottom), negative = machine (top).
 const N = 7, REACH = 3, QUIET = 40, WEIGHT = [0, 2, 3, 1], VALUE = [0, 1000, 5, 4];
 const DIRS = [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];

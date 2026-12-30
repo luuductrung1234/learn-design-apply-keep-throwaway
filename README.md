@@ -25,3 +25,9 @@ Put it in its own folder with an `index.html` (directly, or in a `public/` subfo
 - Use relative paths for CSS, JS and images (`style.css`, not `/style.css`), because the site is served under the repo name.
 - Everything next to that `index.html` is published. Apps that need their own build step (React, Vite, ...) need that step added to the workflow first.
 - All apps share one origin, so give each app its own `localStorage` keys.
+
+## Copyright
+
+Copyright (c) 2026 Trung Luu. All rights reserved.
+
+This repository is public so it can be read and the apps can be played. It is **not** open source: do not copy, modify, redistribute or rehost the code, text, artwork or design, or use them to build a similar app (with or without AI tools), without written permission. See [LICENSE](LICENSE).

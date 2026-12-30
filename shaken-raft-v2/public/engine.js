@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Trung Luu. All rights reserved. See LICENSE in the repository.
 // Luật chơi và AI. Không phụ thuộc giao diện, chạy được cả trong Node.
 // Quân: 1 Thuyền trưởng, 2 Trâu, 3 Vịt, 4 Cua. Số dương = đỏ (phía dưới), số âm = xanh (phía trên).
 const N = 7, QUIET = 40, WEIGHT = [0, 2, 3, 1, 2], VALUE = [0, 1000, 5, 4, 5];

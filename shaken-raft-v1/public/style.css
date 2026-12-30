@@ -53,3 +53,4 @@ main{display:grid;gap:18px 40px;justify-content:center;padding:14px max(3vw,12px
 .kinds div{display:grid;grid-template-columns:84px 1fr;gap:14px;align-items:center}.kinds svg{width:84px}
 .kinds h3{font-size:23px}.kinds p{margin:0}
 .rules ol{margin:0;padding-left:1.3em;max-width:66ch}.rules li{margin:9px 0;padding-left:4px}
+.copy{background:var(--deep);padding:16px max(5vw,16px) 24px;text-align:center;font-size:13px;color:var(--foam,#d9f5ee)}.copy a{color:inherit}

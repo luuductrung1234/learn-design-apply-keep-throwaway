@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Trung Luu. All rights reserved. See LICENSE in the repository.
 {
 const $ = id => document.getElementById(id), NAME = ['', 'Thuyền trưởng', 'Trâu', 'Vịt'], still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const wait = ms => new Promise(r => setTimeout(r, still ? ms / 2 : ms));

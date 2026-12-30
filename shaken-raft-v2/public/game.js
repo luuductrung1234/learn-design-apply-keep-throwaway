@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Trung Luu. All rights reserved. See LICENSE in the repository.
 // Giao diện: vẽ bàn cờ, diễn nước đi, chế độ chơi, cài đặt, mod và câu đố.
 {
 const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion:reduce)').matches;

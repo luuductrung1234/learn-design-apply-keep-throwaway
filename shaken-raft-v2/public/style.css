@@ -106,3 +106,4 @@ dialog :focus-visible{outline-color:var(--ink)}
 .crack svg{position:relative;animation:shake .5s infinite alternate}
 @keyframes shake{from{translate:-1px 0}to{translate:1px 1px}}
 .raft.jolt{animation:jolt .4s}@keyframes jolt{25%{translate:-6px 3px}50%{translate:5px -3px}75%{translate:-3px 2px}}
+.copy{background:var(--deep);padding:16px max(5vw,16px) 24px;text-align:center;font-size:13px;color:var(--foam,#d9f5ee)}.copy a{color:inherit}
