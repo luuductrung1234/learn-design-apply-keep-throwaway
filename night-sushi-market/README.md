@@ -12,8 +12,9 @@ Viết bằng HTML, CSS và JavaScript thuần. Không framework, không bước
 | `public/engine.js` | Luật chơi, không đụng tới giao diện |
 | `public/ai.js` | Máy chơi, hai mức dễ và khó, không nhìn các món chưa ra |
 | `public/art.js` | Tranh pixel vẽ bằng mã |
+| `public/scene.js` | Cảnh nền chợ đêm bên bãi biển: sóng, đèn lồng, khách và chủ quán |
 | `public/fx.js` | Hiệu ứng bay, tia sáng, pháo hoa và âm thanh |
-| `public/music.js` | Nhạc nền "Phố sau mưa", tạo bằng mã |
+| `public/music.js` | Nhạc nền "Chợ bên biển", tạo bằng mã |
 | `public/tips.js` | Lời giải thích và chế độ trợ giúp |
 | `public/game.js` | Giao diện và lượt chơi |
 

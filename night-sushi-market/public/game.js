@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Trung Luu. All rights reserved. See LICENSE in the repository.
 // Giao diện và lượt chơi. Mọi luật nằm ở engine.js, ở đây chỉ hiển thị và nhận thao tác.
 (function () {
-  const D = SushiData, E = SushiEngine, AI = SushiAI, Art = SushiArt, Fx = SushiFx, Tips = SushiTips, { sum } = E, W = D.WASABI, R = D.RULES;
+  const D = SushiData, E = SushiEngine, AI = SushiAI, Art = SushiArt, Fx = SushiFx, Scene = SushiScene, Tips = SushiTips, { sum } = E, W = D.WASABI, R = D.RULES;
   const $ = id => document.getElementById(id), KEY = 'night-sushi-market:', SAVE = 2, SYM = ['●', '▲', '■'], zero = n => Array(n).fill(0);
   const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), img = (url, cls = '') => `<img src="${url}" alt="" class="${cls}">`, icon = i => img(Art.ingredient(i));
   const store = { get(k) { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch { /* trình duyệt chặn lưu thì vẫn chơi được */ } }, del(k) { try { localStorage.removeItem(KEY + k); } catch { /* như trên */ } } };
@@ -9,11 +9,11 @@
   let S = null, meta = null, view = 0, actor = 0, sel = null, locked = true, run = 0, skip = null, note = '', aim = null, dropped = null;
   let setup = { mode: 'pve', count: 2, names: ['Quán Bạn', 'Quán 2', 'Quán 3'], levels: ['easy', 'easy'], ...store.get('setup') };
   const prefs = { music: true, sound: false, still: matchMedia('(prefers-reduced-motion: reduce)').matches, ...store.get('prefs') };
-  const usePrefs = () => { GameMusic.set(prefs.music); Fx.sound = prefs.sound; Fx.still = prefs.still; document.body.classList.toggle('still', prefs.still); store.set('prefs', prefs); };
+  const usePrefs = () => { GameMusic.set(prefs.music); Fx.sound = prefs.sound; Fx.still = Scene.still = prefs.still; document.body.classList.toggle('still', prefs.still); store.set('prefs', prefs); };
   const wait = ms => new Promise(done => { const t = setTimeout(end, ms); function end() { clearTimeout(t); skip = null; done(); } skip = end; });
   const rect = q => { const e = document.querySelector(q); return e ? e.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 }; };
   let toastTimer; function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => e.classList.remove('on'), 2200); }
-  const show = id => { ['title', 'game', 'result'].forEach(x => { $(x).hidden = x !== id; }); Tips.hide(); };
+  const show = id => { ['title', 'game', 'result'].forEach(x => { $(x).hidden = x !== id; }); Scene.playing = id === 'game'; Tips.hide(); };
   const nameOf = i => esc(meta.seats[i].name), costs = (list, p) => list.map((n, i) => n ? `<span class="cost ${p && p.tok[i] < n ? 'lack' : ''}">${icon(i)}${n}</span>` : '').join('');
 
   /* ---------- Nước đi đang chọn ---------- */
@@ -187,5 +187,5 @@
   });
   document.addEventListener('input', e => { const t = e.target; if (t.dataset.name) setup.names[t.dataset.name] = t.value; if (t.dataset.pref) { prefs[t.dataset.pref] = t.checked; usePrefs(); } });
 
-  document.body.style.backgroundImage = `url(${Art.street()})`; document.querySelector('link[rel=icon]').href = Art.ingredient(1); Fx.init($('fx')); Tips.init($('tip'), tipText); usePrefs(); title();
+  document.querySelector('link[rel=icon]').href = Art.ingredient(1); Scene.init($('scene'), $('shouts')); Fx.init($('fx')); Tips.init($('tip'), tipText); usePrefs(); title();
 })();

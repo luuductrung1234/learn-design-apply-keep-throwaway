@@ -68,16 +68,5 @@
     }));
   }
 
-  // Phố chợ trong mưa: nhà, cửa sổ, đèn lồng, mặt đường ướt phản chiếu.
-  const street = () => keep('street', () => make(320, 180, ({ put, area, oval }) => {
-    let a = 77; const r = n => { a = (a * 1103515245 + 12345) % 2147483648; return Math.floor(a / 2147483648 * n); };
-    area(0, 0, 319, 179, (x, y) => ['#1b1030', '#24143c', '#321a49', '#472152'][Math.min(3, Math.floor((y + (x + y) % 2 * 6) / 34))]);
-    for (let x = -4; x < 320;) { const w = 22 + r(26), t = 30 + r(48); put(x, t, w, 140 - t, '#150c26'); for (let j = t + 6; j < 118; j += 9) for (let i = x + 4; i < x + w - 5; i += 8) if (r(5) < 2) put(i, j, 4, 5, ['#ffb347', '#ff8a4c', '#3ec9b4', '#7a4f8f'][r(4)]); x += w + 2; }
-    for (let k = 0; k < 6; k++) { const x = 6 + k * 54, c = ['#ff6b57', '#3ec9b4', '#ffb347'][k % 3]; put(x, 112, 44, 30, '#3a1f35'); put(x + 3, 122, 38, 10, '#ffcf87'); for (let i = 0; i < 44; i += 8) { put(x + i, 106, 4, 9, c); put(x + i + 4, 106, 4, 9, '#fff1d6'); } }
-    for (let x = 0; x < 320; x++) put(x, 52 + Math.round(9 * Math.sin(x / 320 * Math.PI * 4) ** 2), 1, 1, '#0d0719');
-    for (let k = 0; k < 13; k++) { const x = 12 + k * 25, y = 60 + Math.round(9 * Math.sin(x / 320 * Math.PI * 4) ** 2), c = k % 3 === 1 ? '#ffb347' : '#ff6b57'; oval(x, y, 5, 5, c); put(x - 1, y - 4, 2, 9, '#ffe1a0'); put(x - 2, y - 6, 4, 1, INK); put(x - 2, y + 5, 4, 1, INK); }
-    area(0, 142, 319, 179, (x, y) => (x + y) % 2 && y % 3 ? '#1f1233' : '#180d29'); for (let i = 0; i < 230; i++) { const x = r(320), y = 144 + r(34); put(x, y, 3 + r(9), 1, ['#ff6b57', '#ffb347', '#3ec9b4', '#5a3a6e'][r(4)]); }
-  }, null));
-
-  root.SushiArt = { PAL, ingredient, dish, visitor, street };
+  root.SushiArt = { PAL, ingredient, dish, visitor };
 })(globalThis);

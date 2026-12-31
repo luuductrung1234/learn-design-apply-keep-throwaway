@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Trung Luu. All rights reserved. See LICENSE in the repository.
-// Nhạc nền "Phố sau mưa": lo-fi chậm rãi cho chợ đêm, đàn koto và tiếng máy chơi game cũ, có mưa rất nhẹ. Bản nhạc viết riêng cho game này.
+// Nhạc nền "Chợ bên biển": lo-fi chậm rãi cho chợ đêm, đàn koto và tiếng máy chơi game cũ, có sóng vỗ rì rào. Bản nhạc viết riêng cho game này.
 (function (root) {
   const BPM = 76, BEATS = 4, BARS = 36, SWING = .1, VOLUME = .5, ROOM = 1.8;
   const CHORDS = { Bb: 'Bb2 A3 D4 F4', C: 'C3 Bb3 E4 G4', Am: 'A2 G3 C4 E4', Dm: 'D3 A3 C4 F4', F: 'F2 A3 C4 E4', Gm: 'G2 Bb3 D4 F4' };
@@ -53,7 +53,8 @@
       s.playbackRate.value = hz(m) * (n + .5) / rate; s.connect(gain(vol, to)); s.start(t);
     }
     const koto = channel(.62, .3, .18), chip = filter('lowpass', 1500, channel(.17, .35, -.2)), keys = filter('lowpass', 1800, channel(.13, .2)), bass = channel(.17, 0), drum = channel(.24, .05), airy = filter('highpass', 5000, drum);
-    hiss(ctx.currentTime, 0, filter('highpass', 900, filter('lowpass', 5200, channel(.024, 0)))); // mưa
+    const sea = filter('lowpass', 850, channel(.14, .1)), swell = gain(.55, sea); hiss(ctx.currentTime, 0, swell); // sóng vỗ rì rào, cứ khoảng 8 giây một đợt như trong cảnh nền
+    const tide = ctx.createOscillator(); tide.frequency.value = .124; tide.connect(gain(.45, swell.gain)); tide.start();
     const play = {
       koto: (t, m, len, v) => pluck(t, m, v, koto, 2.4, .4),
       chip(t, m, len, v) { const end = t + len + .4, o = osc('square', hz(m), t, end, env(t, v, .03, Math.max(.05, len - .12), .25, chip)); osc('sine', 5, t, end, gain(hz(m) * .004, o.frequency)); },

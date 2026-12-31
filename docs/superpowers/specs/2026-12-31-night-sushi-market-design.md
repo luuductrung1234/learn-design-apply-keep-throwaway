@@ -164,7 +164,7 @@ No rule is available only in a tooltip: the how-to-play page covers them all.
 
 ## 6. Look and effects
 
-- **Setting:** a rainy night market with paper lanterns, steam, wet stone and neon signs. It must look clearly different from `unfound-galaxy`.
+- **Setting:** a night market beside a beach: waves washing in, striped canopies, swaying paper lanterns, steam, customers strolling past and stall owners calling out. It is an animated canvas (`scene.js`) and holds still when reduced motion is on. It must look clearly different from `unfound-galaxy`.
 - **Art:** drawn in code on small pixel grids and scaled by whole numbers. Every ingredient has its own silhouette as well as colour. Dishes are composed from original parts: plate, rice, topping, garnish, steam. Visitors are original characters, such as a ferry captain, a night-shift nurse and a street musician.
 - **Text:** Vietnamese. A pixel font for titles and numbers, a readable font for body text. Both must cover Vietnamese marks and have fallbacks.
 - **Effects:** ingredients arc and land with a small bounce; affordable dishes glow; dishes slide down with a price-tag flip; buying gives a puff of steam and lights a lantern; visitors walk in and react; a larger finish for the winner.
