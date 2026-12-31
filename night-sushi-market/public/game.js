@@ -1,0 +1,173 @@
+// Copyright (c) 2026 Trung Luu. All rights reserved. See LICENSE in the repository.
+// Giao diện và lượt chơi. Mọi luật nằm ở engine.js, ở đây chỉ hiển thị và nhận thao tác.
+(function () {
+  const D = SushiData, E = SushiEngine, AI = SushiAI, Art = SushiArt, Fx = SushiFx, Tips = SushiTips, { sum } = E, W = D.WASABI, R = D.RULES;
+  const $ = id => document.getElementById(id), KEY = 'night-sushi-market:', SYM = ['●', '▲', '■'], zero = n => Array(n).fill(0);
+  const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), img = (url, cls = '') => `<img src="${url}" alt="" class="${cls}">`, icon = i => img(Art.ingredient(i));
+  const store = { get(k) { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch { /* trình duyệt chặn lưu thì vẫn chơi được */ } }, del(k) { try { localStorage.removeItem(KEY + k); } catch { /* như trên */ } } };
+
+  let S = null, meta = null, view = 0, actor = 0, sel = null, locked = true, run = 0, skip = null, note = '', aim = null, dropped = null;
+  let setup = { mode: 'pve', count: 2, names: ['Bạn', 'Người 2', 'Người 3'], levels: ['easy', 'easy'], ...store.get('setup') };
+  const prefs = { sound: false, still: matchMedia('(prefers-reduced-motion: reduce)').matches, ...store.get('prefs') };
+  const usePrefs = () => { Fx.sound = prefs.sound; Fx.still = prefs.still; document.body.classList.toggle('still', prefs.still); store.set('prefs', prefs); };
+  const wait = ms => new Promise(done => { const t = setTimeout(end, ms); function end() { clearTimeout(t); skip = null; done(); } skip = end; });
+  const rect = q => { const e = document.querySelector(q); return e ? e.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 }; };
+  let toastTimer; function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => e.classList.remove('on'), 2200); }
+  const show = id => { ['title', 'game', 'result'].forEach(x => { $(x).hidden = x !== id; }); Tips.hide(); };
+  const nameOf = i => esc(meta.seats[i].name), costs = (list, p) => list.map((n, i) => n ? `<span class="cost ${p && p.tok[i] < n ? 'lack' : ''}">${icon(i)}${n}</span>` : '').join('');
+
+  /* ---------- Nước đi đang chọn ---------- */
+  function over() { // số nguyên liệu phải trả lại
+    if (!sel) return 0; const have = sum(S.players[S.turn].tok);
+    return Math.max(0, sel.type === 'collect' ? have + sum(sel.take) - R.tokens : sel.type === 'dish' && sel.act === 'hold' ? have + (S.supply[W] ? 1 : 0) - R.tokens : 0);
+  }
+  const picked = () => !sel ? null : sel.type === 'held' ? S.players[S.turn].held[sel.i] : sel.type === 'dish' ? { id: S.market[sel.col][sel.row], row: sel.row } : null;
+  function payment() { const t = picked(), p = S.players[S.turn]; if (!t || !E.canBuy(p, t.id, t.row)) return null; const pay = E.autoPay(p, t.id, t.row); sel.swap.forEach((n, i) => { pay[i] -= n; pay[W] += n; }); return pay; }
+  function move() {
+    if (sel.type === 'pass') return { type: 'pass' }; const v = sel.visitor === undefined ? {} : { visitor: sel.visitor }, back = over() ? sel.back : zero(6);
+    if (sel.type === 'collect') return { type: 'collect', take: sel.take, back, ...v };
+    if (sel.type === 'dish' && sel.act === 'hold') return { type: 'hold', col: sel.col, row: sel.row, back, ...v };
+    const pay = payment(), at = sel.type === 'held' ? { from: 'held', i: sel.i } : { from: 'market', col: sel.col, row: sel.row }; return { type: 'buy', ...at, ...(pay ? { pay } : {}), ...v };
+  }
+  function status() {
+    if (locked) return { why: 'Chưa tới lượt bạn.' }; if (!sel) return { why: 'Hãy chọn nguyên liệu hoặc một món.' };
+    const m = move(), why = E.problem(S, m); if (why) return { why }; const v = E.visitorsAfter(S, m); return v.length > 1 && !v.includes(sel.visitor) ? { why: 'Hãy chọn một vị khách.', guests: v } : { m, guests: v.length > 1 ? v : null };
+  }
+
+  /* ---------- Vẽ bàn chơi ---------- */
+  function dishCard(id, row, col) {
+    const d = D.DISHES[id], p = S.players[view], price = E.priceFor(p, id, row), can = E.canBuy(p, id, row), on = sel && sel.type === 'dish' && sel.col === col && sel.row === row;
+    const drop = dropped && dropped.col === col && row <= dropped.row, aimed = aim && aim.col === col && aim.row === row;
+    return `<button class="dish ${can ? 'can' : ''} ${on ? 'sel' : ''} ${drop ? 'drop' : ''} ${aimed ? 'aim' : ''}" data-act="dish:${col}:${row}" data-tip="dish:${col}:${row}" aria-label="${d.name}, ${d.pts} điểm${can ? ', mua được' : ''}" aria-pressed="${!!on}">${img(Art.dish(id), 'art')}<span class="pts">${d.pts || ''}</span>${img(Art.ingredient(d.gives), 'gives')}<span class="price">${d.cost.map((n, i) => n ? `<span class="cost ${price[i] > p.tok[i] ? 'lack' : price[i] < n ? 'cut' : ''}">${icon(i)}${price[i]}</span>` : '').join('')}</span></button>`;
+  }
+  function render() {
+    const focus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.act : null; Tips.hide();
+    const me = S.players[view], st = status(); $('game').setAttribute('aria-busy', locked);
+    $('opps').innerHTML = S.players.map((p, i) => i === view ? '' : `<button class="opp seat${i} ${i === actor ? 'on' : ''}" data-player="${i}" data-act="opp:${i}" data-tip="opp:${i}"><b><i>${SYM[i]}</i> ${nameOf(i)}</b><span class="stat"><em>★${p.pts}</em> ${sum(p.tok)}/${R.tokens} ▯${p.held.length}</span><span class="more">${p.tok.map((n, k) => `<span>${icon(k)}${n}${k < 5 ? `<em>+${p.bonus[k]}</em>` : ''}</span>`).join('')}</span></button>`).join('');
+    $('guests').innerHTML = S.visitors.map(v => `<button class="guest" data-guest="${v}" data-act="guest:${v}" data-tip="guest:${v}" aria-label="Khách ${D.VISITORS[v].name}">${img(Art.visitor(v))}<b>★${R.visitorPoints}</b></button>`).join('') + (Tips.help ? '<div class="note help">Đang bật trợ giúp: chạm vào bất cứ thứ gì để xem giải thích. Chạm ? để tắt.</div>' : note ? `<div class="note" role="status">${note}</div>` : '');
+    let m = '<span></span>' + D.COUNTERS.map((c, i) => `<div class="counter c${i}" tabindex="0" data-tip="counter:${i}">${c.name} <span>${S.decks[i].length}</span></div>`).join('');
+    for (let row = 0; row < 3; row++) { m += `<div class="rowtag" tabindex="0" data-tip="row:${row}">${row ? '−' + row : ''}</div>`; for (let col = 0; col < 3; col++) { const id = S.market[col][row]; m += id === null ? '<div class="hole">Hết món</div>' : dishCard(id, row, col); } }
+    $('market').innerHTML = m; const take = sel && sel.type === 'collect' ? sel.take : zero(5);
+    $('supply').innerHTML = S.supply.map((n, i) => { const t = take[i] || 0; return `<button class="ing ${t ? 'sel' : ''} ${n && i < 5 ? '' : 'off'}" data-sup="${i}" data-act="ing:${i}" data-tip="ing:${i}" aria-label="${D.ING[i].name}, chợ còn ${n - t}">${icon(i)}<b>${n - t}</b>${t ? `<span class="plus">+${t}</span>` : ''}</button>`; }).join('');
+
+    const need = over(), t = picked(), gain = i => (take[i] || 0) + (i === W && sel && sel.act === 'hold' && S.supply[W] ? 1 : 0); let body, solo = 'solo';
+    if (need) body = `<p class="ask">Quá ${R.tokens} nguyên liệu: chọn ${need} cái để trả lại (${sum(sel.back)}/${need})</p><div class="has">${me.tok.map((n, i) => `<button class="cell ${sel.back[i] ? 'sel' : ''}" data-act="back:${i}" data-tip="has:${i}" aria-label="Trả lại ${D.ING[i].name}">${icon(i)}<b>${n + gain(i) - sel.back[i]}</b>${sel.back[i] ? `<span class="plus">−${sel.back[i]}</span>` : ''}</button>`).join('')}</div>`;
+    else if (st.guests) body = `<p class="ask">Có ${st.guests.length} khách muốn ghé. Chọn một người:</p><div class="who">${st.guests.map(v => `<button data-act="visitor:${v}" aria-pressed="${sel.visitor === v}">${img(Art.visitor(v))}${D.VISITORS[v].name}</button>`).join('')}</div>`;
+    else if (t) {
+      const d = D.DISHES[t.id], pay = payment(), miss = E.missing(me, t.id, t.row), full = me.held.length >= R.hold, buying = sel.type === 'held' || sel.act === 'buy';
+      const line = buying ? (pay ? `Trả: ${costs(pay) || 'miễn phí'}` : `Còn thiếu: ${costs(miss)}`) : full ? `Đã giữ đủ ${R.hold} món.` : `Giữ giá hiện tại${S.supply[W] ? ' và nhận 1 wasabi' : '. Chợ đã hết wasabi'}.`;
+      const swaps = buying && pay && me.tok[W] ? E.autoPay(me, t.id, t.row).map((n, i) => i < 5 && n ? `<button data-act="swap:${i}" data-tip="swap" aria-pressed="${sel.swap[i] > 0}" aria-label="Trả wasabi thay cho ${D.ING[i].name}">${icon(i)}→${icon(W)}</button>` : '').join('') : '';
+      body = `<div class="pick">${img(Art.dish(t.id))}<div><h3>${d.name}</h3><p class="list-line">★${d.pts} · bớt 1 ${D.ING[d.gives].name}. <span style="display:inline-flex;vertical-align:middle;gap:4px">${line}</span></p></div><div class="acts">${sel.type === 'dish' ? `<button data-act="mode:buy" data-tip="buy" aria-pressed="${sel.act === 'buy'}" class="${pay ? '' : 'faded'}">Mua</button><button data-act="mode:hold" data-tip="hold" aria-pressed="${sel.act === 'hold'}" class="${full ? 'faded' : ''}">Giữ</button>` : ''}${swaps}</div></div>`;
+    } else { solo = ''; body = `<div class="has">${me.tok.map((n, i) => `<div class="cell" tabindex="0" data-tip="has:${i}">${icon(i)}<b>${n + gain(i)}</b>${i < 5 && me.bonus[i] ? `<small>+${me.bonus[i]}</small>` : ''}${gain(i) ? `<span class="plus">+${gain(i)}</span>` : ''}</div>`).join('')}</div><div class="holds">${[0, 1, 2].map(i => { const h = me.held[i]; return h ? `<button class="heldcard ${E.canBuy(me, h.id, h.row) ? 'can' : ''}" data-act="held:${i}" data-tip="held:${i}" aria-label="Món đang giữ: ${D.DISHES[h.id].name}">${img(Art.dish(h.id))}★${D.DISHES[h.id].pts}</button>` : '<div class="heldcard none" tabindex="0" data-tip="slot">Ô giữ món</div>'; }).join('')}</div>`; }
+    const word = !sel ? 'Xác nhận' : sel.type === 'collect' ? `Lấy ${sum(sel.take)}` : sel.type === 'pass' ? 'Bỏ lượt' : sel.type === 'dish' && sel.act === 'hold' ? 'Giữ món' : 'Mua món';
+    $('panel').className = `seat${view}`; $('panel').dataset.player = view;
+    $('panel').innerHTML = `<div class="head"><i>${SYM[view]}</i><span class="name">${nameOf(view)}</span><span class="score" tabindex="0" data-tip="score">★${me.pts}/${R.target}</span>${S.last ? '<span>Vòng cuối!</span>' : ''}<span class="count" tabindex="0" data-tip="count">${sum(me.tok) + sum(take)}/${R.tokens}</span></div><div class="body ${solo}">${body}</div><div class="go"><button class="btn soft" data-act="undo" data-tip="undo" aria-disabled="${!sel || locked}">Bỏ chọn</button><button class="btn" data-act="confirm" data-tip="confirm" aria-disabled="${!st.m}">${word}</button></div>`;
+    if (focus) { const e = document.querySelector(`#game [data-act="${focus}"]`); if (e) { Tips.muted = true; e.focus({ preventScroll: true }); Tips.muted = false; } }
+  }
+
+  /* ---------- Lời giải thích ---------- */
+  function tipText(key) {
+    const [k, a, b] = key.split(':'), fixed = {
+      help: '<b>Trợ giúp</b>Bật lên rồi chạm vào bất cứ thứ gì để xem giải thích.', menu: '<b>Menu</b>Luật chơi, âm thanh, chuyển động và ván mới.', slot: `<b>Ô giữ món</b>Giữ tối đa ${R.hold} món để không ai mua mất. Mỗi lần giữ nhận 1 wasabi nếu chợ còn.`,
+      buy: '<b>Mua</b>Trả nguyên liệu để lấy món, ghi điểm và được giảm giá mãi mãi.', hold: '<b>Giữ</b>Cất món này cho riêng bạn, khóa mức giảm của hàng hiện tại, và nhận 1 wasabi nếu còn.', swap: '<b>Đổi sang wasabi</b>Trả wasabi thay cho nguyên liệu này, để dành nguyên liệu lại.', undo: '<b>Bỏ chọn</b>Xóa lựa chọn hiện tại. Lượt đã xác nhận thì không lấy lại được.' };
+    if (fixed[k]) return fixed[k]; if (!S) return ''; const me = S.players[view];
+    if (k === 'ing') return +a === W ? `<b>Wasabi</b>Thay được cho mọi nguyên liệu. Chỉ nhận khi giữ món. Chợ còn ${S.supply[W]}.` : `<b>${D.ING[a].name}</b>Chợ còn ${S.supply[a]}. Bạn có ${me.tok[a]}, được giảm ${me.bonus[a]}.<br>Mỗi lượt lấy tối đa ${R.take}, trong đó tối đa ${R.alike} cái giống nhau.`;
+    if (k === 'has') return +a === W ? `<b>Wasabi: ${me.tok[W]}</b>Mỗi cái thay cho một nguyên liệu bất kỳ.` : `<b>${D.ING[a].name}: ${me.tok[a]}</b>Các món của bạn giảm ${me.bonus[a]} ${D.ING[a].name} cho mỗi lần mua.`;
+    if (k === 'dish' || k === 'held') {
+      const t = k === 'held' ? me.held[a] : { id: S.market[a][b], row: +b }; if (!t || t.id === null) return ''; const d = D.DISHES[t.id], miss = E.missing(me, t.id, t.row), lack = Math.max(0, sum(miss) - me.tok[W]);
+      return `<b>${d.name}</b>★${d.pts} điểm. Cho giảm 1 ${D.ING[d.gives].name} mãi mãi.<br>Giá gốc: ${costs(d.cost)}<br>Giá của bạn: ${costs(E.priceFor(me, t.id, t.row)) || 'miễn phí'}<br>${lack ? `Còn thiếu: ${costs(miss)}${me.tok[W] ? `(đã có ${me.tok[W]} wasabi bù vào)` : ''}` : '<strong>Bạn mua được món này.</strong>'}${k === 'held' ? `<br>Đã khóa mức giảm ${t.row} ${D.ING[d.main].name} của hàng.` : ''}`;
+    }
+    if (k === 'row') return +a ? `<b>Bớt ${a}</b>Món ở hàng này bớt ${a} nguyên liệu chính. Món càng trượt xuống thấp càng rẻ.` : '<b>Hàng mới</b>Món vừa ra, đủ giá. Khi món bên dưới rời đi, món này trượt xuống và rẻ hơn.';
+    if (k === 'counter') return `<b>${D.COUNTERS[a].name}</b>${['Món rẻ, chủ yếu để được giảm giá.', 'Món tầm trung, 1 đến 3 điểm.', 'Món đắt, 4 đến 5 điểm.'][a]} Còn ${S.decks[a].length} món chưa ra.`;
+    if (k === 'guest') { const v = D.VISITORS[a], have = c => me.dishes.filter(d => D.DISHES[d].counter === c).length; return `<b>${v.name}: ★${R.visitorPoints}</b>Tự ghé người đầu tiên mua đủ:<br>${[...v.ing.map((n, i) => n ? `${Math.min(n, me.bonus[i])}/${n} món cho ${D.ING[i].name}` : ''), ...v.counter.map((n, c) => n ? `${Math.min(n, have(c))}/${n} món ${D.COUNTERS[c].name}` : '')].filter(Boolean).join('<br>')}`; }
+    if (k === 'opp') { const p = S.players[a]; return `<b>${nameOf(a)}</b>★${p.pts} điểm, ${sum(p.tok)}/${R.tokens} nguyên liệu, đang giữ ${p.held.length} món. Chạm để xem chi tiết.`; }
+    if (k === 'count') return `<b>Nguyên liệu: ${sum(me.tok)}/${R.tokens}</b>Cuối lượt chỉ được có tối đa ${R.tokens}, tính cả wasabi. Nếu dư, bạn chọn cái để trả lại.`;
+    if (k === 'score') return `<b>${me.pts} điểm</b>Ai đạt ${R.target} điểm thì cả bàn chơi nốt vòng đó, rồi so điểm.`;
+    if (k === 'confirm') { const st = status(); return `<b>${st.m ? 'Sẵn sàng' : 'Chưa xác nhận được'}</b>${st.why || 'Bấm để hoàn tất lượt. Sau đó không lấy lại được.'}`; }
+    return '';
+  }
+
+  /* ---------- Lượt chơi ---------- */
+  const human = i => !meta.seats[i].ai, viewer = () => meta.mode === 'pvp' ? S.turn : meta.seats.findIndex(x => !x.ai);
+  const save = () => store.set('save', { v: 1, S, meta });
+  async function turn(id) {
+    if (id !== run) return; if (S.over) return finish(); locked = true; sel = null; aim = null; dropped = null; actor = S.turn; view = viewer(); render();
+    const b = $('banner'); b.className = `seat${actor}`; b.innerHTML = `<div>${SYM[actor]} ${meta.mode === 'pve' && human(actor) ? 'Tới lượt bạn!' : `Lượt của ${nameOf(actor)}`}${S.last ? '<small>Vòng cuối cùng</small>' : ''}</div>`; b.hidden = false; Fx.chime(actor); await wait(human(actor) ? 950 : 600); b.hidden = true; if (id !== run) return;
+    if (actor === view) { $('panel').classList.remove('fresh'); void $('panel').offsetWidth; $('panel').classList.add('fresh'); }
+    if (!human(actor)) { const m = AI.choose(S, meta.seats[actor].ai); note = `${SYM[actor]} ${tell(m)}`; if (m.col !== undefined) aim = { col: m.col, row: m.row }; render(); await wait(900); if (id !== run) return; return play(m, id); }
+    locked = false; if (E.legalMoves(S)[0].type === 'pass') sel = { type: 'pass' }; render();
+  }
+  function tell(m) {
+    const p = S.players[S.turn], who = nameOf(S.turn); if (m.type === 'collect') return `${who} lấy ${m.take.map((n, i) => n ? `${n} ${D.ING[i].name}` : '').filter(Boolean).join(', ')}`;
+    if (m.type === 'pass') return `${who} bỏ lượt`; const id = m.from === 'held' ? p.held[m.i].id : S.market[m.col][m.row]; return `${who} ${m.type === 'buy' ? 'mua' : 'giữ'} ${D.DISHES[id].name}`;
+  }
+  async function play(m, id = run) {
+    locked = true; const who = S.turn, spot = m.col !== undefined ? rect(`[data-act="dish:${m.col}:${m.row}"]`) : m.from === 'held' ? rect(who === view ? `[data-act="held:${m.i}"]` : `[data-player="${who}"]`) : null;
+    if (human(who)) note = ''; const seen = Object.fromEntries(S.visitors.map(v => [v, rect(`[data-guest="${v}"]`)])), { state, events } = E.applyMove(S, m); S = state; sel = null; aim = null; const slide = events.find(e => e.type === 'slide'); dropped = slide ? { col: slide.col, row: slide.row } : null; save(); render(); dropped = null;
+    const home = rect(`[data-player="${who}"]`), shop = i => rect(`[data-sup="${i}"]`), send = (list, out) => list.forEach((n, i) => { if (n) Fx.fly(out ? home : shop(i), out ? shop(i) : home, Art.ingredient(i), n, Art.PAL[i][0]); });
+    for (const e of events) {
+      if (e.type === 'collect') { send(e.take); send(e.back, true); }
+      if (e.type === 'hold') { Fx.fly(spot, home, Art.dish(e.id), 1); if (e.wasabi) Fx.fly(shop(W), home, Art.ingredient(W), 1, Art.PAL[W][0]); send(e.back, true); }
+      if (e.type === 'buy') { send(e.pay, true); Fx.steam(spot); Fx.burst(spot, '#ffd23f', 18); Fx.fly(spot, home, Art.dish(e.id), 1); }
+    }
+    await wait(750); if (id !== run) return;
+    for (const e of events) {
+      if (e.type === 'visitor') { note = `${D.VISITORS[e.id].name} ghé quầy của ${nameOf(who)}: +${R.visitorPoints} điểm`; render(); Fx.fly(seen[e.id], home, Art.visitor(e.id), 1); Fx.fireworks(3); Fx.cheer(); await wait(1500); }
+      if (e.type === 'last') { toast(`${meta.seats[who].name} đã đạt ${R.target} điểm. Đây là vòng cuối!`); await wait(1200); } if (id !== run) return;
+    }
+    return turn(id);
+  }
+  function finish() {
+    store.del('save'); note = ''; $('toast').classList.remove('on'); const win = E.winners(S), order = S.players.map((p, i) => i).sort((a, b) => win.includes(b) - win.includes(a) || S.players[b].pts - S.players[a].pts);
+    $('result').innerHTML = `<h1>${win.length > 1 ? 'Đồng hạng!' : `${nameOf(win[0])} thắng!`}</h1><div class="card">${order.map(i => { const p = S.players[i], g = p.visitors.length * R.visitorPoints; return `<div class="rank seat${i} ${win.includes(i) ? 'win' : ''}"><i>${SYM[i]}</i><b>${nameOf(i)}</b><strong>★${p.pts}</strong><small>${p.pts - g} điểm từ ${p.dishes.length} món, ${g} điểm từ ${p.visitors.length} khách</small></div>`; }).join('')}<p style="margin:0;font-size:13px">Bằng điểm thì ai mua ít món hơn thắng, rồi tới ai có nhiều khách hơn.</p><button class="btn" data-act="again">Chơi lại</button><button class="btn soft" data-act="home">Về màn đầu</button></div>`;
+    show('result'); Fx.fireworks(12); Fx.cheer();
+  }
+  function begin() {
+    store.set('setup', setup); const clean = (t, d) => (t || '').trim().slice(0, 14) || d; let seats;
+    if (setup.mode === 'pvp') seats = Array.from({ length: setup.count }, (_, i) => ({ name: clean(setup.names[i], `Người ${i + 1}`), ai: null }));
+    else { seats = Array.from({ length: setup.count - 1 }, (_, i) => ({ name: `Máy ${i + 1}`, ai: setup.levels[i] })); seats.splice(Math.floor(Math.random() * setup.count), 0, { name: clean(setup.names[0], 'Bạn'), ai: null }); }
+    meta = { mode: setup.mode, seats }; S = E.newGame(setup.count, crypto.getRandomValues(new Uint32Array(1))[0]); note = ''; run++; show('game'); save(); turn(run);
+  }
+  function resume() {
+    try { const s = store.get('save'); if (s.v !== 1 || s.meta.seats.length !== s.S.players.length || !s.meta.seats.some(x => !x.ai)) throw 0; s.meta.seats.forEach(x => { if (typeof x.name !== 'string' || (x.ai && !AI.LEVELS[x.ai])) throw 0; }); if (!s.S.over) E.legalMoves(s.S); S = s.S; meta = s.meta; note = ''; run++; show('game'); turn(run); }
+    catch { store.del('save'); S = null; title(); toast('Ván đã lưu bị hỏng nên không mở lại được.'); }
+  }
+
+  /* ---------- Màn mở đầu và hộp thoại ---------- */
+  function title() {
+    run++; Tips.help = false; const seg = (key, list) => `<div class="seg">${list.map(([v, t]) => `<button data-act="set:${key}:${v}" aria-pressed="${String(key.startsWith('level') ? setup.levels[key[5]] : setup[key]) === String(v)}">${t}</button>`).join('')}</div>`, row = (i, mid, end = '') => `<div class="seatrow seat${i}"><i>${SYM[i]}</i>${mid}${end}</div>`, input = (i, l) => `<input data-name="${i}" maxlength="14" value="${esc(setup.names[i])}" aria-label="${l}">`;
+    $('title').innerHTML = `<div class="showcase">${[17, 36, 14].map(i => img(Art.dish(i))).join('')}</div><h1>Chợ Sushi Đêm</h1><p>Gom nguyên liệu, làm món, đón khách. Ai đạt ${R.target} điểm trước?</p><div class="card">${store.get('save') ? '<button class="btn" data-act="resume">Chơi tiếp ván trước</button>' : ''}${seg('mode', [['pve', 'Đấu với máy'], ['pvp', 'Chơi cùng bạn']])}${seg('count', [[2, '2 người'], [3, '3 người']])}${setup.mode === 'pvp' ? Array.from({ length: setup.count }, (_, i) => row(i, input(i, `Tên người ${i + 1}`))).join('') : row(0, input(0, 'Tên của bạn')) + Array.from({ length: setup.count - 1 }, (_, i) => row(i + 1, `<span>Máy ${i + 1}</span>`, seg('level' + i, [['easy', 'Dễ'], ['hard', 'Khó']]))).join('')}<button class="btn" data-act="start">Mở chợ</button><div class="links"><button class="btn soft" data-act="rules">Luật chơi</button><button class="btn soft" data-act="menu">Cài đặt</button></div></div>`; show('title');
+  }
+  const openDialog = html => { const d = $('dlg'); d.innerHTML = html + '<button class="btn" data-act="close" data-always>Đóng</button>'; if (!d.open) d.showModal(); d.scrollTop = 0; };
+  const RULES_PAGE = `<h2>Luật chơi</h2><p>Mua món để ghi điểm và được giảm giá cho những món sau. Khi có người đạt ${R.target} điểm, cả bàn chơi nốt vòng đó rồi so điểm.</p><h3>Mỗi lượt làm một việc</h3><p><b>Lấy nguyên liệu:</b> từ 1 đến ${R.take} cái, tối đa ${R.alike} cái giống nhau.</p><p><b>Giữ món:</b> cất một món cho riêng bạn và nhận 1 wasabi nếu chợ còn. Giữ tối đa ${R.hold} món.</p><p><b>Mua món:</b> từ chợ hoặc từ các món đang giữ.</p><h3>Món trượt xuống thì rẻ hơn</h3><p>Khi một món rời chợ, các món phía trên trượt xuống. Hàng giữa bớt 1, hàng dưới bớt 2 nguyên liệu chính. Giữ món thì khóa luôn mức giảm đó.</p><h3>Giảm giá và wasabi</h3><p>Mỗi món đã mua giảm mãi mãi 1 nguyên liệu, in ở góc trên bên phải. Wasabi thay được cho mọi nguyên liệu.</p><h3>Giới hạn ${R.tokens} nguyên liệu</h3><p>Nếu dư vào cuối lượt, bạn chọn cái để trả lại, nhưng không được trả loại vừa lấy.</p><h3>Khách ghé chợ</h3><p>Khách tự ghé người đầu tiên mua đủ bộ món họ thích, cho ${R.visitorPoints} điểm. Mỗi lượt tối đa một khách. Món đang giữ không tính.</p><h3>Bằng điểm</h3><p>Ai mua ít món hơn thắng, rồi tới ai có nhiều khách hơn. Vẫn bằng thì đồng hạng.</p><h3>Xem giải thích</h3><p>Rê chuột, nhấn giữ trên màn hình cảm ứng, hoặc bật nút ? rồi chạm.</p>`;
+  function menu() { openDialog(`<h2>Cài đặt</h2><label class="switch"><input type="checkbox" data-pref="sound" ${prefs.sound ? 'checked' : ''}> Âm thanh</label><label class="switch"><input type="checkbox" data-pref="still" ${prefs.still ? 'checked' : ''}> Giảm chuyển động</label>${$('game').hidden ? '' : '<button class="btn soft" data-act="rules" data-always>Luật chơi</button><button class="btn soft" data-act="home" data-always>Lưu và về màn đầu</button>'}`); }
+  function opponent(i) { const p = S.players[i], list = (ids, none) => ids.length ? `<div class="list">${ids.map(d => `<span>${img(Art.dish(d))}${D.DISHES[d].name} ★${D.DISHES[d].pts}</span>`).join('')}</div>` : `<p>${none}</p>`; openDialog(`<h2>${SYM[i]} ${nameOf(i)}: ★${p.pts}</h2><h3>Nguyên liệu và giảm giá</h3><div class="has">${p.tok.map((n, k) => `<div class="cell">${icon(k)}<b>${n}</b>${k < 5 ? `<small>+${p.bonus[k]}</small>` : ''}</div>`).join('')}</div><h3>Đang giữ</h3>${list(p.held.map(h => h.id), 'Chưa giữ món nào.')}<h3>Đã mua</h3>${list(p.dishes, 'Chưa mua món nào.')}<h3>Khách đã ghé</h3>${p.visitors.length ? `<div class="list">${p.visitors.map(v => `<span>${img(Art.visitor(v))}${D.VISITORS[v].name}</span>`).join('')}</div>` : '<p>Chưa có khách.</p>'}`); }
+
+  /* ---------- Thao tác ---------- */
+  const pick = o => { sel = { swap: zero(5), back: zero(6), ...o }; };
+  const PLAY = {
+    ing(i) {
+      if (i === W) return toast('Wasabi chỉ nhận được khi giữ món.'); if (!sel || sel.type !== 'collect') pick({ type: 'collect', take: zero(5) }); const t = sel.take;
+      if (t[i] < Math.min(R.alike, S.supply[i]) && sum(t) < R.take) t[i]++; else if (t[i]) t[i] = 0; else toast(S.supply[i] ? `Mỗi lượt chỉ lấy tối đa ${R.take} nguyên liệu.` : 'Chợ đã hết nguyên liệu này.'); sel.back = zero(6); delete sel.visitor; if (!sum(t)) sel = null;
+    },
+    dish(col, row) { if (sel && sel.type === 'dish' && sel.col === col && sel.row === row) { sel = null; return; } const p = S.players[S.turn], full = p.held.length >= R.hold || sum(p.tok) + (S.supply[W] ? 1 : 0) > R.tokens; // giữ mà phải trả lại thì để người chơi tự bấm Giữ, sau khi đã xem món
+      pick({ type: 'dish', col, row, act: full || E.canBuy(p, S.market[col][row], row) ? 'buy' : 'hold' }); },
+    held(i) { pick({ type: 'held', i }); }, mode(act) { sel.act = act; sel.back = zero(6); delete sel.visitor; }, visitor(v) { sel.visitor = v; }, undo() { sel = E.legalMoves(S)[0].type === 'pass' ? { type: 'pass' } : null; },
+    swap(i) { const p = S.players[S.turn], pay = payment(); if (pay[i] > 0 && pay[W] < p.tok[W]) sel.swap[i]++; else if (sel.swap[i]) sel.swap[i] = 0; else toast('Không đủ wasabi để đổi thêm.'); },
+    back(i) { const p = S.players[S.turn]; if (sel.type === 'collect' && sel.take[i]) return toast('Không được trả lại loại vừa lấy.'); const have = p.tok[i] + (i === W && sel.act === 'hold' && S.supply[W] ? 1 : 0); if (sum(sel.back) < over() && sel.back[i] < have) sel.back[i]++; else sel.back[i] = 0; },
+    confirm() { const st = status(); if (!st.m) return toast(st.why); play(st.m); return true; },
+  };
+  const ANY = {
+    start: begin, resume, rules: () => openDialog(RULES_PAGE), menu, close: () => $('dlg').close(), again: begin, home: () => { $('dlg').close(); title(); }, opp: opponent, guest: v => Tips.show(document.querySelector(`[data-guest="${v}"]`)),
+    help: () => { Tips.help = !Tips.help; document.querySelector('[data-act=help]').setAttribute('aria-pressed', Tips.help); render(); },
+    set: (k, v) => { if (k === 'count') setup.count = +v; else if (String(k).startsWith('level')) setup.levels[k[5]] = v; else setup[k] = v; title(); },
+  };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b || !ANY[b.dataset.act.split(':')[0]]) { if (skip && !$('game').hidden && locked) { skip(); return; } }
+    if (!b) return; const [k, ...a] = b.dataset.act.split(':'), args = a.map(x => /^\d+$/.test(x) ? +x : x);
+    if (ANY[k]) return ANY[k](...args); if (locked || !PLAY[k]) return; if (PLAY[k](...args) !== true) render();
+  });
+  document.addEventListener('input', e => { const t = e.target; if (t.dataset.name) setup.names[t.dataset.name] = t.value; if (t.dataset.pref) { prefs[t.dataset.pref] = t.checked; usePrefs(); } });
+
+  document.body.style.backgroundImage = `url(${Art.street()})`; document.querySelector('link[rel=icon]').href = Art.ingredient(1); Fx.init($('fx')); Tips.init($('tip'), tipText); usePrefs(); title();
+})();
