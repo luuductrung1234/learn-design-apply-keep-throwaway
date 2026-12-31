@@ -31,6 +31,10 @@ Khách tự ghé quán đầu tiên có đủ thực đơn họ thích và cho 3
 
 Quán nấu ít món hơn thắng, rồi tới quán có nhiều khách hơn. Vẫn bằng thì đồng hạng.
 
+## Xem lại quán của bạn
+
+Bấm nút **Thực đơn** để xem các món đã nấu, giấy phép đang giữ và khách đã ghé. Chạm vào quán khác để xem quán đó.
+
 ## Cần giải thích?
 
 Rê chuột vào, nhấn giữ trên màn hình cảm ứng, hoặc bật nút **?** rồi chạm vào bất cứ thứ gì.
