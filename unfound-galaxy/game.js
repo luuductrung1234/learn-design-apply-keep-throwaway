@@ -71,7 +71,7 @@ function render() {
 function renderOffer() {
   const box = $('offer'), p = g.picker; box.hidden = g.phase !== 'pick' || g.over !== null; if (box.hidden) return;
   box.className = peek ? 'peek' : '';
-  box.innerHTML = `<div class="top"><span>${human(p) ? (p === g.turn ? `${who(p)} chọn trước 1 lá. ${who(1 - p)} sẽ lấy 1 trong 2 lá còn lại.` : `${who(p)} lấy 1 trong 2 lá còn lại.`) : 'Máy đang chọn.'}${g.hand[p].length >= HAND ? ' Tay đã đầy: lá được chọn sẽ bị hủy.' : ''}</span><button class="btn" id="peek">${peek ? 'Xem lá' : 'Xem bàn'}</button></div><div class="three">${g.offer.map((c, i) => big(c, { tag: 'button', attr: `data-offer="${i}" style="--d:${i * .22}s"`, cls: freshOffer ? 'new' : '', hints: hintsFor(c, p) })).join('')}</div>`; freshOffer = false;
+  box.innerHTML = `<div class="top"><span>${human(p) ? (g.offer.length > 2 ? `${who(p)} lấy 2 trong 3 lá. Chọn lá thứ nhất.` : `${who(p)} chọn thêm 1 lá. Lá còn lại bị hủy.`) : `Máy đang lấy 2 trong 3 lá.`}${g.hand[p].length >= HAND ? ' Tay đã đầy: lá được chọn sẽ bị hủy.' : g.offer.length > 2 && g.hand[p].length === HAND - 1 ? ' Tay chỉ còn 1 chỗ: lá thứ hai sẽ bị hủy.' : ''}</span><button class="btn" id="peek">${peek ? 'Xem lá' : 'Xem bàn'}</button></div><div class="three">${g.offer.map((c, i) => big(c, { tag: 'button', attr: `data-offer="${i}" style="--d:${i * .22}s"`, cls: freshOffer ? 'new' : '', hints: hintsFor(c, p) })).join('')}</div>`; freshOffer = false;
 }
 function renderActs() { // các nút hành động, luôn nằm cạnh bàn và không đổi chỗ
   const p = g.turn, my = g.phase === 'main' && g.over === null && human(p) && !busy, c = my && sel && sel.k === 'hand' ? g.hand[p][sel.i] : null, u = my && sel && sel.k === 'unit' ? g.field[p].find(v => v.id === sel.id) : null, ok = c && canPlay(g, p, c), few = g.hand[p].length < 2, first = 'Hãy chọn một lá trên tay trước.';
@@ -93,8 +93,8 @@ function renderInfo() {
   box.innerHTML = big(c, { unit: u, words: true, ready: f => f.c && g.over === null ? (conditionMet(f, own, c, u) ? '<span class="ok">Đang đủ điều kiện</span>' : '<span class="no">Chưa đủ điều kiện</span>') : '' }) + (c.token ? '' : `<div class="bar"><button class="btn" id="a-view">Ngắm lá</button><button class="btn" id="a-keep">${museum.some(m => m.code === c.code) ? 'Đã có trong bảo tàng' : 'Cất vào bảo tàng'}</button></div>`);
 }
 function whyNot(p, c) {
-  if (g.power[p] < c.cost) return `thiếu ${c.cost - g.power[p]} năng lượng.`; if (g.field[p].length >= FIELD && c.need !== 'offer') return `bàn đã đủ ${FIELD} quân.`;
-  return { behind: 'tàu mẹ của bạn chưa yếu hơn địch.', fewer: 'địch chưa có nhiều quân hơn bạn.', two: 'bạn cần có từ 2 quân trên bàn.', late: 'phải đợi đến lượt 5 của bạn.', first: 'lá này phải là lá đầu tiên trong lượt.', blood: 'tàu mẹ không đủ máu để trả.', blood4: 'tàu mẹ không đủ máu để trả.', offer: 'bạn chưa có quân nào để hy sinh.', toss: 'bạn cần thêm một lá khác trên tay.' }[c.need] || '';
+  if (g.power[p] < c.cost) return `thiếu ${c.cost - g.power[p]} năng lượng.`; if (g.field[p].length >= FIELD && !VICTIM[c.need]) return `bàn đã đủ ${FIELD} quân.`;
+  return { behind: 'tàu mẹ của bạn chưa yếu hơn địch.', fewer: 'địch chưa có nhiều quân hơn bạn.', two: 'bạn cần có từ 2 quân trên bàn.', late: 'phải đợi đến lượt 5 của bạn.', first: 'lá này phải là lá đầu tiên trong lượt.', blood: 'tàu mẹ không đủ máu để trả.', blood4: 'tàu mẹ không đủ máu để trả.', blood7: 'tàu mẹ không đủ máu để trả.', offer: 'bạn chưa có quân nào để hy sinh.', top: 'bạn chưa có quân nào để hy sinh.', toss: 'bạn cần thêm một lá khác trên tay.', all: 'bạn cần thêm một lá khác trên tay.' }[c.need] || '';
 }
 function conditionMet(f, p, c, u) { // với lá còn trên tay thì xét như thể vừa được đưa ra bàn
   if (u) return holds(g, f.c, p, u, f.e); const h = copy(g); h.hand[p] = h.hand[p].slice(1); h.power[p] -= c.cost; h.played = p === g.turn ? g.played + 1 : 1; const v = { id: -1, p, card: c, atk: c.atk, def: c.def, max: c.def, keys: [], hits: 0 }; h.field[p].push(v); return holds(h, f.c, p, v, f.e);
@@ -174,7 +174,7 @@ document.addEventListener('click', e => { if (held) { held = false; e.preventDef
 
 async function drive() { // cho máy đi khi đến lượt máy
   if (g.over !== null || busy) return; const id = gen, p = g.phase === 'pick' ? g.picker : g.turn; if (human(p)) return; busy = true; render();
-  if (g.phase === 'pick') { await wait(p === g.turn ? 2300 : 700); if (id !== gen) return; const i = draft(g, LEVELS[level]); peek = false; renderOffer(); document.querySelector(`[data-offer="${i}"]`)?.classList.add('taken'); log.push({ p, t: `Máy lấy ${g.offer[i].name}.` }); await wait(1000); if (id !== gen) return; return perform('pick', i); }
+  if (g.phase === 'pick') { await wait(g.offer.length > 2 ? 2300 : 700); if (id !== gen) return; const i = draft(g, LEVELS[level]); peek = false; renderOffer(); document.querySelector(`[data-offer="${i}"]`)?.classList.add('taken'); log.push({ p, t: `Máy lấy ${g.offer[i].name}.` }); await wait(1000); if (id !== gen) return; return perform('pick', i); }
   await wait(650); if (id !== gen) return; const a = plan(g, LEVELS[level]); perform(...(a || ['endTurn']));
 }
 function start() { gen++; log = []; sel = null; fusing = busy = peek = false; $('toast').hidden = true; g = newGame(forge); g.log = null; freshOffer = true; render(); drive(); }
@@ -217,7 +217,7 @@ $('legend').innerHTML = [
   [num('def', 5), 'Thủ', 'Lượng máu của quân này. Về 0 là nổ tung. Số màu đỏ nghĩa là đang bị thương.'],
   [elIcon(1), 'Hệ', 'Dùng để cộng hưởng và ghép phản ứng. Có năm hệ, mỗi hệ một màu.'],
   [`<span class="ico">${KI.guard}</span>`, 'Từ khóa', 'Khả năng luôn có. Ví dụ Hộ vệ: địch phải bắn quân này trước.'],
-  ['<span class="red">Chữ đỏ</span>', 'Điều kiện xuất kích', 'Việc phải làm thêm khi ra quân. Đổi lại, lá mạnh hơn so với giá.'],
+  ['<span class="red">Chữ đỏ</span>', 'Cái giá phải trả', 'Việc phải làm thêm khi ra quân. Mọi lá từ giá 5 đều có, từ giá 7 thì rất đắt.'],
   ['<span class="blk">Chữ đen</span>', 'Hiệu ứng', 'Trước dấu hai chấm là lúc nào xảy ra, sau dấu hai chấm là điều xảy ra.'],
   ['<span class="stars">★★★</span>', 'Độ hiếm', 'Từ 1 đến 4 sao: Thường, Hiếm, Sử thi, Đột biến. Màu viền cũng đổi theo.']].map(([i, t, s]) => `<li><span class="sym">${i}</span><span><b>${t}</b>${s}</span></li>`).join('');
 $('states').innerHTML = [['can', 'Quầng xanh lá', 'Dùng được ngay lúc này'], ['tired', 'Tối màu', 'Phải đợi lượt sau mới bắn được'], ['aim', 'Quầng đỏ', 'Có thể bắn mục tiêu này'], ['bub', 'Vòng tròn', 'Đang có Khiên, chặn đòn đầu tiên'], ['ice', 'Phủ băng', 'Bị đóng băng, mất một lượt bắn']].map(([k, t, s]) => `<li>${mini(SAMPLE, { atk: 3, def: 5, max: 5, keys: ['guard'] }, k).replace('<button', '<span').replace('</button>', '</span>')}<b>${t}</b><span>${s}.</span></li>`).join('');

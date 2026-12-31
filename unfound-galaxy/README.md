@@ -19,7 +19,7 @@ Viết bằng HTML, CSS và JavaScript thuần. Không framework, không thư vi
 
 1. **Bốc số ngẫu nhiên.** `newCode()` lấy số ngẫu nhiên từ trình duyệt (`crypto.getRandomValues`) để tạo mã 12 ký tự, tức 2^60 khả năng. Cùng một mã luôn cho ra cùng một lá.
 2. **Ghép hiệu ứng.** Mỗi hiệu ứng là một câu: khi nào, điều kiện, làm gì, với ai, bao nhiêu. Câu vô nghĩa bị loại bởi `makesSense()`.
-3. **Cân bằng.** Mỗi phần có điểm giá trị. Lá giá `c` có tổng điểm `points(c)`. Phần điểm còn lại sau hiệu ứng và từ khóa được chia cho công và thủ. Điều kiện khó khi xuất kích thì được cộng thêm điểm.
+3. **Cân bằng.** Mỗi phần có điểm giá trị. Lá giá `c` có tổng điểm `points(c)`. Phần điểm còn lại sau hiệu ứng và từ khóa được chia cho công và thủ. Lá dưới giá 5 có điều kiện khó khi xuất kích thì được cộng thêm điểm. Lá từ giá 5, kể cả lá ghép, luôn phải trả giá đắt ngoài năng lượng và có tổng công thủ ít nhất bằng 1,5 lần giá. Hiệu ứng cực mạnh (từ 5 điểm) chỉ có ở các lá này, và chỉ khi đó phần trả giá mới được bù thêm điểm.
 4. **Vẽ tranh.** Hệ quyết định màu, hiệu ứng quyết định bộ phận (khiên, nòng pháo, băng, nanh vuốt). Hình khối được tô lên lưới 84 x 70 điểm ảnh, phồng lên như vật thật rồi chiếu sáng từ góc trên trái, thêm viền, tinh vân và quầng sáng.
 5. **Chống trùng.** Trình duyệt nhớ dấu vân tay của 20.000 lá gần nhất. Nếu lá mới trùng cả chỉ số lẫn hiệu ứng, thuật toán tạo lá khác.
 
@@ -31,6 +31,8 @@ Viết bằng HTML, CSS và JavaScript thuần. Không framework, không thư vi
 | Thêm điều kiện | `IF` trong `cards.js` và `holds` trong `engine.js` |
 | Đổi phản ứng khi ghép | `REACT` trong `cards.js` |
 | Tỉ lệ lá hiếm | dòng `rare = r.weigh(...)` trong `makeCard` |
+| Cái giá phải trả của lá mạnh | `NEED`, `HEAVY` (giá 5 đến 6) và `DIRE` (từ giá 7) trong `cards.js`; `canPlay` và `deploy` trong `engine.js` |
+| Công thủ tối thiểu của lá mạnh | `FLOOR` trong `cards.js` |
 | Lá mạnh hay yếu hơn theo giá | `points` trong `cards.js` |
 | Máu, số lá trên tay, số quân, bão mặt trời | dòng đầu của `engine.js` |
 | Tỉ lệ các ấn bản sưu tầm | `FINISH` trong `cards.js` |
