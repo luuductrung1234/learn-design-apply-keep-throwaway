@@ -1,5 +1,5 @@
 // Luật đấu và máy. Bên 0 (dưới, đi trước) và bên 1 (trên).
-let HP = 30, HAND = 4, FIELD = 4, MAXPOWER = 9, STORM = 12; // từ lượt STORM của mỗi bên, bão mặt trời bào mòn tàu mẹ
+let HP = 40, HAND = 4, FIELD = 4, MAXPOWER = 9, STORM = 12; // từ lượt STORM của mỗi bên, bão mặt trời bào mòn tàu mẹ
 let LATE = { hp: 0, card: 0, power: [1, 1, 1] }; // bù cho bên đi sau: thêm 1 năng lượng trong 3 lượt đầu
 let unitId = 1;
 const roll = g => { g.s = g.s + 0x6D2B79F5 | 0; let t = Math.imul(g.s ^ g.s >>> 15, 1 | g.s); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -39,8 +39,9 @@ function hit(g, v, n) { // trả về sát thương thật
   v.def -= n; note(g, { k: 'pop', id: v.id, t: '−' + n, bad: 1, ...now(v) }); if (v.def > 0) v.sore = true; return n;
 }
 const say = (g, v, t, bad) => note(g, { k: 'pop', id: v.id, t, bad, ...now(v) });
+const room = (g, p) => FIELD - g.field[p].length - (g.keep === p ? 1 : 0); // keep: bên đang giữ chỗ cho quân vừa trả giá bằng hy sinh
 function land(g, p, card, extra = {}) { // đưa một quân vào bàn
-  if (g.field[p].length >= FIELD) return null;
+  if (room(g, p) < 1) return null;
   const u = { id: unitId++, p, card, atk: card.atk, def: card.def, max: card.def, keys: [...card.keys], hits: card.keys.includes('rush') ? (card.keys.includes('twin') ? 2 : 1) : 0, ice: 0, mute: false, ...extra }; g.field[p].push(u); note(g, { k: 'land', id: u.id, p, u: { ...u, keys: [...u.keys] } }); return u;
 }
 const DRONE = n => ({ name: `Drone ${n}/${n}`, els: [2], cost: n, atk: n, def: n, keys: [], fx: [], need: null, rarity: 'common', token: true, look: { plan: 'drone', hue: 175, hue2: 20, tone: .5, size: .8, head: 0, wing: 3, scene: 'planet', parts: [], spiky: false, seed: n } });
@@ -84,7 +85,7 @@ function mutate(g, m, p, u) {
     case 'warp': g.extra[p]++; break; // dùng khi bên p kết thúc lượt kế tiếp
     case 'double': for (const v of g.field[p]) if (v !== u && v.def > 0) { v.atk *= 2; v.def *= 2; v.max = v.def; say(g, v, '×2'); } break;
     case 'duck': if (top) Object.assign(top, { card: DUCK, atk: 1, def: 1, max: 1, keys: [], mute: false }), say(g, top, 'Quạc!', 1); break;
-    case 'traitor': if (foes.length && g.field[p].filter(v => v.def > 0).length < FIELD) { const v = foes.reduce((a, b) => force(b) < force(a) ? b : a); g.field[o].splice(g.field[o].indexOf(v), 1); v.p = p; v.hits = 0; g.field[p].push(v); say(g, v, 'Đổi phe!'); } break;
+    case 'traitor': if (foes.length && g.field[p].filter(v => v.def > 0).length < FIELD - (g.keep === p ? 1 : 0)) { const v = foes.reduce((a, b) => force(b) < force(a) ? b : a); g.field[o].splice(g.field[o].indexOf(v), 1); v.p = p; v.hits = 0; g.field[p].push(v); say(g, v, 'Đổi phe!'); } break;
     case 'twinself': if (u) land(g, p, u.card, { atk: u.atk, def: Math.max(1, u.def), max: u.max }); break;
     case 'halve': for (const q of [0, 1]) { const w = Math.ceil(g.hp[q] / 2); note(g, { k: 'ship', p: q, n: w - g.hp[q], hp: w }); g.hp[q] = w; } break;
     case 'mirror': if (top && u) { u.atk = top.atk; u.def = u.max = top.def; say(g, u, 'Sao chép'); } break;
@@ -114,22 +115,24 @@ function beginTurn(g) {
   everyone(g, 'start', p); settle(g); if (g.over !== null) return;
   g.phase = 'pick'; g.picker = p; g.offer = g.dream ? [] : [g.make(), g.make(), g.make()];
 }
-function pick(g, i) { // người đi chọn trước, đối thủ chọn sau, lá cuối bị hủy
+function pick(g, i) { // người đi lấy 2 trong 3 lá, lá cuối bị hủy
   const p = g.picker, c = g.offer.splice(i, 1)[0]; g.chain = 0;
   if (g.hand[p].length < HAND) g.hand[p].push(c); else note(g, { k: 'say', t: 'Tay đã đầy, lá bị hủy' });
   everyone(g, 'pick', p); settle(g); if (g.over !== null) return;
-  if (p === g.turn) g.picker = 1 - p; else { g.offer = []; g.phase = 'main'; }
+  if (g.offer.length < 2) { g.offer = []; g.phase = 'main'; }
 }
+const VICTIM = { offer: (a, b) => force(b) < force(a) ? b : a, top: (a, b) => force(b) > force(a) ? b : a }; // giá hy sinh: quân yếu nhất hoặc mạnh nhất
 function canPlay(g, p, c) {
-  if (g.power[p] < c.cost || (g.field[p].length >= FIELD && c.need !== 'offer')) return false;
-  switch (c.need) { case 'behind': return g.hp[p] < g.hp[1 - p]; case 'fewer': return g.field[1 - p].length > g.field[p].length; case 'two': return g.field[p].length >= 2; case 'late': return g.turns[p] >= 5; case 'first': return g.played === 0; case 'blood': return g.hp[p] > 2; case 'blood4': return g.hp[p] > 4; case 'offer': return g.field[p].length > 0; case 'toss': return g.hand[p].length > 1; }
+  if (g.power[p] < c.cost || (g.field[p].length >= FIELD && !VICTIM[c.need])) return false;
+  switch (c.need) { case 'behind': return g.hp[p] < g.hp[1 - p]; case 'fewer': return g.field[1 - p].length > g.field[p].length; case 'two': return g.field[p].length >= 2; case 'late': return g.turns[p] >= 5; case 'first': return g.played === 0; case 'blood': return g.hp[p] > 2; case 'blood4': return g.hp[p] > 4; case 'blood7': return g.hp[p] > 7; case 'offer': case 'top': return g.field[p].length > 0; case 'toss': case 'all': return g.hand[p].length > 1; }
   return true;
 }
 function deploy(g, i) {
   const p = g.turn, c = g.hand[p].splice(i, 1)[0]; g.power[p] -= c.cost; g.played++; g.chain = 0; if (c.cost) note(g, { k: 'power', p, n: -c.cost });
-  if (c.need === 'blood') hurtShip(g, p, 2); if (c.need === 'blood4') hurtShip(g, p, 4);
-  if (c.need === 'offer') { g.field[p].reduce((a, b) => force(b) < force(a) ? b : a).def = 0; settle(g); }
-  if (c.need === 'toss') { const h = g.hand[p]; h.splice(h.indexOf(h.reduce((a, b) => b.cost < a.cost ? b : a)), 1); }
+  if (c.need === 'blood') hurtShip(g, p, 2); if (c.need === 'blood4') hurtShip(g, p, 4); if (c.need === 'blood7') hurtShip(g, p, 7);
+  if (VICTIM[c.need]) { const v = g.field[p].reduce(VICTIM[c.need]); v.def = 0; say(g, v, 'Hy sinh', 1); g.keep = p; settle(g); g.keep = null; }
+  if (c.need === 'toss') { const h = g.hand[p], x = h.splice(h.indexOf(h.reduce((a, b) => b.cost < a.cost ? b : a)), 1)[0]; note(g, { k: 'say', t: `Hủy ${x.name}` }); }
+  if (c.need === 'all') { note(g, { k: 'say', t: `Hủy ${g.hand[p].length} lá trên tay` }); g.hand[p] = []; }
   const u = land(g, p, c); if (u && g.field[p].some(v => v !== u && u.card.els.some(e => isEl(v, e)))) { const pal = g.field[p].find(v => v !== u && u.card.els.some(e => isEl(v, e))); note(g, { k: 'fx', id: pal.id, p, name: pal.card.name, el: pal.card.els.find(e => isEl(u, e)), text: `Cộng hưởng cùng hệ ${EL[pal.card.els.find(e => isEl(u, e))].name}: +1 công và +1 thủ cho ${u.card.name}.`, reso: true }); u.atk++; u.def++; u.max++; say(g, u, '+1/+1'); } // cùng hệ thì cộng hưởng
   fire(g, 'play', p, u); everyone(g, 'ally', p, u); for (const v of [...g.field[p]]) if (v !== u) fire(g, 'kin', p, v, c.els); everyone(g, 'foe', 1 - p); settle(g);
 }
@@ -187,6 +190,5 @@ function cardWorth(g, p, c) { // lá này đáng giá bao nhiêu với bên p l�
 }
 function draft(g, lv) {
   const p = g.picker, n = g.offer.length; if (lv.slip && Math.random() < lv.slip) return Math.floor(Math.random() * n);
-  const v = g.offer.map(c => cardWorth(g, p, c) + (Math.random() - .5) * lv.noise); if (!lv.wise || n < 3) return v.indexOf(Math.max(...v));
-  const w = g.offer.map(c => cardWorth(g, 1 - p, c)), s = v.map((x, i) => x - .6 * Math.max(...w.filter((_, j) => j !== i))); return s.indexOf(Math.max(...s)); // tính cả việc không nhường lá hay
+  const v = g.offer.map(c => cardWorth(g, p, c) + (Math.random() - .5) * lv.noise); return v.indexOf(Math.max(...v));
 }

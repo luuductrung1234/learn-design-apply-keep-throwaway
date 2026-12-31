@@ -69,7 +69,11 @@ const IF = { // điều kiện để hiệu ứng chạy
   late: ['nếu đã từ lượt 6 của bạn', .65], low: ['nếu tàu mẹ bạn còn tối đa 10', .5], strong: ['nếu nó có từ 5 công', .55], first: ['nếu đây là lá đầu tiên trong lượt', .7], rich: ['nếu tay địch nhiều lá hơn tay bạn', .55], kin: ['nếu bạn có quân hệ § khác', .65], foekin: ['nếu địch có quân hệ §', .5] };
 const NEED = { // điều kiện để được ra quân, đổi lại lá mạnh hơn
   behind: ['Chỉ xuất kích được khi tàu mẹ bạn yếu hơn', 2.2], fewer: ['Chỉ xuất kích được khi địch có nhiều quân hơn', 2.2], two: ['Chỉ xuất kích được khi bạn có từ 2 quân', .6], late: ['Chỉ xuất kích được từ lượt 5 của bạn', 1],
-  first: ['Chỉ xuất kích được nếu là lá đầu tiên trong lượt', .8], blood: ['Xuất kích tốn thêm 2 máu tàu mẹ', .9], blood4: ['Xuất kích tốn thêm 4 máu tàu mẹ', 1.7], offer: ['Phải hy sinh đồng minh yếu nhất', 1.9], toss: ['Phải hủy lá rẻ nhất khác trên tay', 1.8] };
+  first: ['Chỉ xuất kích được nếu là lá đầu tiên trong lượt', .8], blood: ['Xuất kích tốn thêm 2 máu tàu mẹ', .9], blood4: ['Xuất kích tốn thêm 4 máu tàu mẹ', 1.7], offer: ['Phải hy sinh đồng minh yếu nhất', 1.9], toss: ['Phải hủy lá rẻ nhất khác trên tay', 1.8],
+  blood7: ['Xuất kích tốn thêm 7 máu tàu mẹ', 3.4], top: ['Phải hy sinh đồng minh mạnh nhất', 3.4], all: ['Phải hủy mọi lá khác trên tay (ít nhất 1 lá)', 3.4] };
+// Lá từ giá 5 luôn phải trả giá đắt ngoài năng lượng, kể cả lá ghép. Đổi lại, công cộng thủ không bao giờ thấp hơn FLOOR lần giá.
+const FLOOR = 1.5, LIGHT = ['behind', 'fewer', 'two', 'late', 'first', 'blood', 'blood4', 'offer', 'toss'], HEAVY = ['blood4', 'offer', 'toss'], DIRE = ['blood7', 'top', 'all'];
+const pricesOf = cost => cost >= 7 ? DIRE : cost >= 5 ? HEAVY : null, floorOf = cost => cost >= 5 ? Math.ceil(cost * FLOOR) : 0;
 const KEY = { rush: ['Tốc kích', 'đánh được ngay khi xuất kích', 1.5], guard: ['Hộ vệ', 'địch phải đánh nó trước', .6], drain: ['Hấp thụ', 'gây bao nhiêu sát thương, tàu mẹ hồi bấy nhiêu', 1.2], shield: ['Khiên', 'chặn đòn đầu tiên', 1.8], twin: ['Song pháo', 'tấn công 2 lần mỗi lượt', 2], acid: ['Axit', 'phá hủy mọi quân nó đánh trúng', 1.9] };
 const MUTANT = { // hiệu ứng phá luật, chỉ có ở lá Đột biến
   swap: ['tráo máu của hai tàu mẹ', 3.2], nova: ['phá hủy mọi quân khác trên bàn', 4.6], raid: ['cướp lá đắt nhất trên tay địch', 3], flip: ['tráo công với thủ của mọi quân', 1.3], warp: ['bạn được đi thêm một lượt', 9], double: ['nhân đôi công và thủ của mọi đồng minh', 6.8],
@@ -117,9 +121,10 @@ function makeCard(code = newCode(), force) {
     if (kind === 'mutant') fx.push(rollFx(r, el, true));
     while (fx.length < nFx) { const f = rollFx(r, el); if (!fx.some(o => o.t === f.t && o.a === f.a)) fx.push(f); }
     while (keys.length < nKey) { const k = r.of(Object.keys(KEY)); if (!keys.includes(k)) keys.push(k); }
-    const plain = kind === 'common' && !nKey && !fx[0].c, need = r() < (plain ? .85 : .25) ? r.of(Object.keys(NEED)) : null; // lá nào cũng có ít nhất hai nét riêng
-    const left = points(cost) + (need ? NEED[need][1] : 0) - fx.reduce((s, f) => s + fxValue(f), 0) - keys.reduce((s, k) => s + KEY[k][2] * (.55 + .13 * cost), 0);
-    if (left < 1 || left < cost * .55 || (kind !== 'mutant' && fx.some(f => fxValue(f) < .25))) continue;
+    const plain = kind === 'common' && !nKey && !fx[0].c, need = pricesOf(cost) ? r.of(pricesOf(cost)) : r() < (plain ? .85 : .25) ? r.of(LIGHT) : null; // lá nào cũng có ít nhất hai nét riêng
+    const strong = fx.some(f => fxValue(f) >= 5), relief = !need ? 0 : NEED[need][1] * (strong ? 2 : cost < 5 ? 1 : 0); // từ giá 5, trả giá là bắt buộc nên không được bù điểm, trừ khi lá có hiệu ứng cực mạnh
+    const left = points(cost) + relief - fx.reduce((s, f) => s + fxValue(f), 0) - keys.reduce((s, k) => s + KEY[k][2] * (.55 + .13 * cost), 0);
+    if (left < 1 || left < cost * .55 || left < floorOf(cost) || (kind !== 'mutant' && fx.some(f => fxValue(f) < .25)) || (cost < 5 && strong)) continue; // hiệu ứng cực mạnh chỉ có ở lá phải trả giá đắt
     const sum = Math.max(1, Math.round(left)), atk = Math.max(0, Math.min(sum - 1, Math.round(sum * (.22 + r() * .5)))), def = sum - atk;
     if (atk === 0 && (keys.includes('twin') || keys.includes('acid') || keys.includes('drain') || keys.includes('rush'))) continue;
     const look = traits(r, { el, fx, keys, atk, def, cost, rarity: kind });
@@ -127,13 +132,15 @@ function makeCard(code = newCode(), force) {
     return { code, name: words.join(' '), words, els: [el], rarity: kind, cost, atk, def, keys, fx, need, look };
   }
 }
-// Ghép hai lá: cộng chỉ số, giữ tối đa 2 hiệu ứng, hình lai từ cả hai, và thêm phản ứng của cặp hệ. Rẻ hơn 1 năng lượng.
+// Ghép hai lá: cộng chỉ số, giữ tối đa 2 hiệu ứng, hình lai từ cả hai, và thêm phản ứng của cặp hệ. Rẻ hơn 1 năng lượng, nhưng từ giá 5 thì phải trả giá đắt như mọi lá khác.
 function fuse(a, b) {
   const R = reaction(a, b), best = [...a.fx, ...b.fx].sort((x, y) => (y.m ? 9 : fxValue(y)) - (x.m ? 9 : fxValue(x))), fx = best.slice(0, 2), keys = [...new Set([...(R.key ? [R.key] : []), ...a.keys, ...b.keys])].slice(0, 3);
   if (R.fx) fx.push(R.fx);
   const order = Object.keys(RARITY), rarity = order[Math.max(order.indexOf(a.rarity), order.indexOf(b.rarity))], words = [(a.words || ['?'])[0], R.name, (b.words || ['?']).at(-1)];
   const look = { ...a.look, head: b.look.head, wing: b.look.wing, hue2: b.look.hue, gray2: b.look.gray, scene: b.look.scene, size: 1, parts: [...new Set([...a.look.parts, ...b.look.parts, ...(R.key ? [PART[R.key]] : []), ...(R.fx ? [PART[R.fx.a]] : [])])].slice(0, 6), seed: a.look.seed + b.look.seed };
-  return { code: `${a.code.slice(0, 4)}+${b.code.slice(0, 4)}`, name: words.join(' '), words, els: [...new Set([a.els[0], b.els[0]])], react: R.name, rarity, fused: true, cost: Math.max(0, Math.min(10, a.cost + b.cost - 1)), atk: a.atk + b.atk + (R.atk || 0), def: a.def + b.def + (R.def || 0), keys, fx, need: a.need && b.need ? a.need : null, look };
+  const cost = Math.max(0, Math.min(10, a.cost + b.cost - 1)), atk = a.atk + b.atk + (R.atk || 0), def = Math.max(a.def + b.def + (R.def || 0), floorOf(cost) - atk);
+  const need = pricesOf(cost) ? dice(a.code + b.code).of(pricesOf(cost)) : a.need && b.need ? a.need : null;
+  return { code: `${a.code.slice(0, 4)}+${b.code.slice(0, 4)}`, name: words.join(' '), words, els: [...new Set([a.els[0], b.els[0]])], react: R.name, rarity, fused: true, cost, atk, def, keys, fx, need, look };
 }
 // Ấn bản: vẻ lấp lánh để sưu tầm, không ảnh hưởng sức mạnh. Suy ra từ mã lá nên không đổi được.
 const FINISH = [['Tiêu chuẩn', 58], ['Ánh Sao', 22], ['Cực Quang', 11], ['Pha Lê', 6], ['Lăng Kính', 3]];
