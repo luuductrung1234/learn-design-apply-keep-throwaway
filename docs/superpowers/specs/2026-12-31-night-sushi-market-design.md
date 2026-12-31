@@ -116,6 +116,8 @@ Everything players own is visible, including held dishes. An opponent's held dis
 
 The current player's panel also has a menu button with the number of dishes cooked. It opens that shop's dishes, held licenses, ingredients and visitors, and works during other players' turns.
 
+Each visitor's box always shows their requirement: a small ingredient icon, or a square in the counter's colour, with the number of cooked dishes needed. Numbers the current player already meets are green.
+
 ### Laptop and iPad landscape
 Opponents on the left, market in the centre, supply and visitors on the right, current player's panel along the bottom. Everything stays upright.
 

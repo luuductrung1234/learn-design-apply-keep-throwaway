@@ -27,6 +27,8 @@ Cuối lượt có tối đa 10 nguyên liệu, tính cả wasabi. Nếu dư, b�
 
 Khách tự ghé quán đầu tiên có đủ thực đơn họ thích và cho 3 điểm. Mỗi lượt tối đa một khách. Giấy phép đang giữ không tính.
 
+Biểu tượng nhỏ cạnh khách là số món đã nấu mà họ cần. Hình nguyên liệu là món giúp bếp quen tay loại đó, ô vuông là món của quầy cùng màu. Số màu xanh là quán bạn đã đủ.
+
 ## Bằng điểm
 
 Quán nấu ít món hơn thắng, rồi tới quán có nhiều khách hơn. Vẫn bằng thì đồng hạng.
