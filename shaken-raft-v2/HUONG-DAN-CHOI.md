@@ -165,13 +165,16 @@ Mỗi câu chỉ có một nước đầu đúng. Nếu đi sai, máy sẽ thoá
 
 ## Cài đặt
 
-**Giao diện:** chọn một trong ba kiểu. Đổi là thấy ngay, kể cả khi đang chơi dở, và máy nhớ lựa chọn của bạn.
+**Giao diện:** chọn một trong bốn kiểu. Đổi là thấy ngay, kể cả khi đang chơi dở, và máy nhớ lựa chọn của bạn.
 
 | Giao diện | Trông như thế nào |
 |---|---|
 | Mặc định | Biển nắng, hình màu trên đĩa đỏ và xanh |
 | Sáng | Giấy dó, quân vẽ kiểu tranh khắc gỗ |
 | Tối | Đêm trên biển, quân là đèn ống phát sáng |
+| La Mã | Boong chiến thuyền La Mã cổ, quân là lính La Mã trên khiên tròn |
+
+Giao diện La Mã đổi tên quân trên bàn cờ: Thuyền trưởng là **Đô đốc**, Trâu là **Lính khiên**, Vịt là **Lính thương**, Cua là **Tay chèo**. Luật đi và trọng lượng giữ nguyên.
 
 **Nhạc nền:** bật sẵn và bắt đầu từ lần chạm đầu tiên. Tắt hay bật là có tác dụng ngay, không ảnh hưởng ván đang chơi.
 

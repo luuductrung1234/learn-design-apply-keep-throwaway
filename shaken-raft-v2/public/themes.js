@@ -23,6 +23,14 @@ const NEON = ['',
   `<path d="M34 26c1 6-2 8-8 8-6 0-10-1-16-5 1 13 10 20 23 20 13 0 22-6 20-15-2-4-6-5-10-4M34 26c-6-8-2-17 7-17s12 9 7 17M48 16l9 4-9 3M22 39q9-4 17 1-8 8-17-1M42 17h.100"/>`,
   `<path d="M20 31C9 29 8 20 12 13l3 8 6-7c4 7 4 12-1 17M44 31c11-2 12-11 8-18l-3 8-6-7c-4 7-4 12 1 17M17 37l-7 3M18 43l-6 6M47 37l7 3M46 43l6 6M27 27v-7M37 27v-7M27 19h.100M37 19h.100M27 40q5 4 10 0"/><ellipse cx="32" cy="38" rx="15" ry="11"/>`];
 
+/* ---------- La Mã: chiến thuyền cổ, quân trên khiên tròn viền đồng, C là màu phe ---------- */
+// 1 Đô đốc: mũ có bờm, cầm gươm. 2 Lính khiên: khiên chữ nhật cong, kiếm ngắn. 3 Lính thương. 4 Tay chèo.
+const LEGION = ['',
+  `<path d="M14 50q2-11 9-13h10q7 2 9 13z" fill="C"/><path d="M21 50q-1-8 3-12h8q4 4 3 12z" fill="#d8a347"/><path d="M24 44q4 2 8 0" fill="none"/><path d="M14 23q14-26 28 0q-14-6-28 0z" fill="C"/><path d="M19 18l-2-3M24 15l-1-4M28 14v-4.500M32 15l1-4M37 18l2-3" fill="none" stroke="#fff3da" stroke-width="1.300"/><circle cx="28" cy="30" r="7" fill="#eab98c"/><path d="M20 31q0-10 8-10t8 10h-2.500q-1-5-5.500-5t-5.500 5z" fill="#d8a347"/><path d="M25.500 31.500h.1M30.500 31.500h.1" fill="none" stroke-width="2.600"/><path d="M26.500 35h3" fill="none"/><path d="M46 12l2 3v22h-4v-22z" fill="#d5dbe1"/><path d="M41 37h10v3h-10z" fill="#d8a347"/><path d="M44.500 40h3v6h-3z" fill="#6b3f1f"/><circle cx="46" cy="42.500" r="3" fill="#eab98c"/><circle cx="46" cy="48" r="2" fill="#d8a347"/>`,
+  `<path d="M45 31l8-11 2.500 2-8 11z" fill="#d5dbe1"/><path d="M43 30l5 4" fill="none" stroke="#b8842f" stroke-width="3.500"/><circle cx="32" cy="18" r="6.500" fill="#eab98c"/><path d="M25 18q0-9 7-9t7 9h-2q-1-4-5-4t-5 4z" fill="#9aa4ae"/><path d="M31 9.500v-3h2v3z" fill="#9aa4ae"/><path d="M29.500 19h.1M34.500 19h.1" fill="none" stroke-width="2.600"/><path d="M18 26q14-4 28 0v22q-14 4-28 0z" fill="C"/><path d="M21 28.500q11-3 22 0v17q-11 3-22 0zM32 27v22M25 33l4 4-4 4M39 33l-4 4 4 4" fill="none" stroke="#e3b456" stroke-width="1.600"/><circle cx="32" cy="37" r="4.500" fill="#d8a347"/>`,
+  `<path d="M14 50q1-11 9-13h9q7 2 8 7l-1 6z" fill="C"/><path d="M17 45q10 2 21 0" fill="none" stroke="#d8a347" stroke-width="2.200"/><path d="M41.500 18h3v34h-3z" fill="#8a5a2b"/><path d="M43 9q4 5 0 10q-4-5 0-10z" fill="#d5dbe1"/><circle cx="43" cy="38" r="3" fill="#eab98c"/><circle cx="27" cy="29" r="7" fill="#eab98c"/><path d="M19 30q0-11 8-11t8 11h-2.500q-1-5-5.500-5t-5.500 5z" fill="#d8a347"/><path d="M25.500 19.500l1.500-4 1.500 4z" fill="#d8a347"/><path d="M24.500 30.500h.1M29.500 30.500h.1" fill="none" stroke-width="2.600"/><path d="M25.500 34h3" fill="none"/>`,
+  `<path d="M15 50q0-13 9-17h8q8 3 10 13l-2 4z" fill="C"/><circle cx="27" cy="23" r="7" fill="#eab98c"/><path d="M20 22q0-9 7-9t7 9q-3-3.500-7-3.500t-7 3.500z" fill="#5a3418"/><path d="M20 19.500q7-3.500 14 0v2.500q-7-3.500-14 0z" fill="#f3e7c9"/><path d="M24.500 24h.1M29.500 24h.1" fill="none" stroke-width="2.600"/><path d="M25.500 27.500h3" fill="none"/><path d="M17.100 49.100l-2.200-2.200 26-26 2.200 2.200z" fill="#8a5a2b"/><ellipse cx="43" cy="21" rx="3.600" ry="10" transform="rotate(45 43 21)" fill="#a8743f"/><path d="M39 25l8-8" fill="none" stroke="#7a4f24" stroke-width="1.200"/><circle cx="24" cy="40" r="3" fill="#eab98c"/><circle cx="33" cy="31" r="3" fill="#eab98c"/>`];
+
 /* ---------- Đĩa quân: trọng lượng luôn hiện bằng số chấm ở mép dưới ---------- */
 const dots = (w, fill, more = '') => Array.from({ length: w }, (_, k) => `<circle cx="${32 + (k - (w - 1) / 2) * 7}" cy="57" r="2.500" fill="${fill}" ${more}/>`).join('');
 const disc = (cy, r, more) => `<circle cx="32" cy="${cy}" r="${r}" ${more}/>`;
@@ -40,6 +48,11 @@ const THEMES = {
     const c = red ? '#ff6a7f' : '#55d4ff', bg = red ? '#35101f' : '#0a2644';
     const glow = (w, o) => `<g fill="none" stroke="${c}" stroke-width="${w}" stroke-opacity="${o}" stroke-linejoin="round" stroke-linecap="round">${NEON[t]}</g>`;
     return SHADOW + disc(32, 29, `fill="${bg}" stroke="${c}" stroke-width="3"`) + glow(6, .25) + glow(2.6, 1) + dots(WEIGHT[t], '#ffd23f');
+  } },
+  // names: tên quân riêng của giao diện, thay cho tên mặc định trong lời nhắc và nhật ký nước đi.
+  roman: { name: 'La Mã', names: ['', 'Đô đốc', 'Lính khiên', 'Lính thương', 'Tay chèo'], piece(t, red) {
+    const c = red ? '#b3262a' : '#27509a';
+    return SHADOW + disc(32, 29.5, `fill="${c}"`) + disc(32, 25.5, 'fill="#f3e3bd" stroke="#c99a45" stroke-width="2"') + `<g stroke="#2a1a0e" stroke-width="1.700" stroke-linejoin="round" stroke-linecap="round">${LEGION[t].replaceAll('fill="C"', `fill="${c}"`)}</g>` + dots(WEIGHT[t], '#ffd23f', 'stroke="#2a1a0e" stroke-width="1.200"');
   } }
 };
 const drawPiece = (p, theme) => `<svg viewBox="0 0 64 64">${THEMES[theme].piece(Math.abs(p), p > 0)}</svg>`;

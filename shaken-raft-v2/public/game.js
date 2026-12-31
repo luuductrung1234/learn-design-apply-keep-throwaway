@@ -3,8 +3,9 @@
 {
 const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const wait = ms => new Promise(r => setTimeout(r, ms));
-const NAME = ['', 'Thuyền trưởng', 'Trâu', 'Vịt', 'Cua'], SIDES = { pU: 'trên', pD: 'dưới', pL: 'trái', pR: 'phải' };
+const NAMES = ['', 'Thuyền trưởng', 'Trâu', 'Vịt', 'Cua'], SIDES = { pU: 'trên', pD: 'dưới', pL: 'trái', pR: 'phải' };
 const KEY = 'chiecbe';
+let NAME = NAMES; // tên quân theo giao diện đang chọn, xem restyle()
 
 /* ---------- Hình vẽ (quân cờ nằm trong themes.js) ---------- */
 const art = (p, t = theme) => drawPiece(p, t);
@@ -104,7 +105,7 @@ const heading = m => m.dr && m.dc ? `chéo ${toward(m.dr, m.dc)}` : m.dr ? towar
 
 // Đổi giao diện chỉ thay hình và màu, không dựng lại bàn cờ, nên đổi giữa lúc quân đang đi vẫn an toàn.
 function restyle() {
-  document.documentElement.dataset.theme = theme; kinds();
+  document.documentElement.dataset.theme = theme; NAME = THEMES[theme].names || NAMES; kinds();
   for (const e of $('men').children) e.innerHTML = art(+e.dataset.p);
 }
 
@@ -151,13 +152,13 @@ function finish() {
       let extra = '';
       if (puz.daily && solved.day !== puz.day && puz.day === today()) { solved = { day: puz.day, streak: solved.day === puz.day - 1 ? solved.streak + 1 : 1 }; }
       if (puz.daily) extra = ` Chuỗi hiện tại: ${streak()} ngày. Mai có câu mới.`;
-      $('endT').textContent = 'Giải xong!'; $('endP').textContent = `Thuyền trưởng xanh đã ${g.how === 'cap' ? 'bị ăn' : 'rơi xuống biển'}.${extra}`; $('again').textContent = 'Câu ngẫu nhiên';
-    } else { puz.fail = true; $('endT').textContent = 'Chưa đúng'; $('endP').textContent = w === -1 ? 'Máy đã hạ Thuyền trưởng đỏ. Thử nước đầu khác nhé.' : 'Máy thoát được rồi. Thử nước khác nhé.'; $('again').textContent = 'Thử lại'; }
+      $('endT').textContent = 'Giải xong!'; $('endP').textContent = `${NAME[1]} xanh đã ${g.how === 'cap' ? 'bị ăn' : 'rơi xuống biển'}.${extra}`; $('again').textContent = 'Câu ngẫu nhiên';
+    } else { puz.fail = true; $('endT').textContent = 'Chưa đúng'; $('endP').textContent = w === -1 ? `Máy đã hạ ${NAME[1]} đỏ. Thử nước đầu khác nhé.` : 'Máy thoát được rồi. Thử nước khác nhé.'; $('again').textContent = 'Thử lại'; }
     return;
   }
   if (mode === 'ai') stat[w * side > 0 ? 'w' : w ? 'l' : 'd']++;
   $('endT').textContent = !w ? 'Hòa' : mode === 'two' ? `Quân ${w > 0 ? 'đỏ' : 'xanh'} thắng!` : w * me() > 0 ? 'Bạn thắng!' : 'Máy thắng';
-  $('endP').textContent = g.how === 'quiet' ? '40 nước liền không có quân nào bị ăn hay bị rơi.' : g.how === 'stuck' ? `Quân ${lost} không còn nước nào để đi.` : `Thuyền trưởng ${lost} đã ${g.how === 'cap' ? 'bị ăn' : 'rơi xuống biển'} sau ${n} nước.`;
+  $('endP').textContent = g.how === 'quiet' ? '40 nước liền không có quân nào bị ăn hay bị rơi.' : g.how === 'stuck' ? `Quân ${lost} không còn nước nào để đi.` : `${NAME[1]} ${lost} đã ${g.how === 'cap' ? 'bị ăn' : 'rơi xuống biển'} sau ${n} nước.`;
   $('again').textContent = 'Chơi ván mới';
 }
 async function think(id) { // nghĩ từng chút để trang không bị đứng
