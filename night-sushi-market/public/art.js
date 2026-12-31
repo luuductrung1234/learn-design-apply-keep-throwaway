@@ -30,7 +30,7 @@
   const ingredient = i => keep('i' + i, () => make(16, 16, INGREDIENT[i]));
 
   // Mỗi món một kiểu bày: O cơm nắm, N nigiri, M cuộn, B tô, T xếp tầng, G xiên, C nón, S thuyền.
-  const FORM = ['OOTNBMTBT', 'NNMBTMNST', 'NGMGMBTSS', 'NTBGBTBBB', 'MTMBCMSMB'], PLATE = [['#c98d5a', '#e8b67c'], ['#5a7fb8', '#9fc3ec'], ['#8c3b52', '#e0b04f']];
+  const FORM = ['OOTNOGBTBMTBMBBTSB', 'NNMBGCTOTMNBGMSTNT', 'NGMGCOBTMBTNGMSSTB', 'NTBGOMCBBTBGMNBBST', 'MTMBOGNCCMSBMTMBST'], PLATE = [['#c98d5a', '#e8b67c'], ['#5a7fb8', '#9fc3ec'], ['#8c3b52', '#e0b04f']];
   const DRAW = {
     O: (g, p) => [12, 31].forEach((c, k) => { g.area(c - 9, 6, c + 9, 23, (x, y) => { const h = Math.min(8.5, 2 + (y - 6) * .6); return Math.abs(x - c) > h ? null : x - c > h - 2 ? PAL[0][2] : PAL[0][0]; }); g.put(c - 3, 17, 7, 7, PAL[4][0]); g.oval(c, 12, 2, 2, k ? p[2] : '#e2504a'); }),
     N: (g, p) => [11, 32].forEach(c => { g.oval(c, 19, 9, 5, (x, y) => y > 21 ? PAL[0][2] : PAL[0][0]); g.oval(c, 14.5, 10, 4, (x, y) => (x + y) % 5 === 0 ? p[1] : y > 16 ? p[2] : p[0]); }),
@@ -41,10 +41,12 @@
     C: (g, p) => { [[16, 8], [22, 5], [28, 8], [22, 10]].forEach(([x, y], k) => g.oval(x, y, 4, 4, k % 2 ? PAL[0][0] : k ? p[1] : '#ff8a4c')); g.area(10, 9, 34, 26, (x, y) => Math.abs(x - 22) > 12 - (y - 9) * .7 ? null : (x + y) % 6 === 0 ? PAL[4][1] : x > 25 ? PAL[4][2] : PAL[4][0]); },
     S: (g, p) => { g.put(33, 3, 1, 15, '#7a4a2c'); g.area(26, 3, 32, 11, (x, y) => x >= 32 - (y - 3) ? '#ff6b57' : null); [9, 16, 23].forEach(x => { g.oval(x + 2, 16, 4.5, 3, PAL[0][0]); g.oval(x + 2, 13.5, 4.8, 2.6, (i, j) => (i + j) % 4 === 0 ? p[1] : p[0]); }); g.area(2, 18, 41, 25, (x, y) => x < 2 + (y - 18) || x > 41 - (y - 18) ? null : y === 18 ? '#e8b67c' : y % 3 === 0 ? '#8a5430' : '#b57444'); },
   };
+  // Đồ trang trí trên đĩa, đổi theo công thức để hai món không bao giờ giống hệt nhau.
+  const GARNISH = [g => { g.put(38, 24, 3, 2, PAL[5][0]); g.put(39, 23, 1, 1, PAL[5][1]); }, g => { g.put(37, 24, 4, 2, '#ff9fb0'); g.put(38, 23, 2, 1, '#ffd0d8'); }, g => { g.put(2, 23, 4, 3, '#ffd23f'); g.put(3, 24, 2, 1, '#fff6c2'); }, g => { g.put(1, 24, 5, 2, '#3f8f5f'); g.put(3, 23, 2, 1, '#6cc48d'); }, g => { g.put(38, 24, 3, 2, PAL[5][0]); g.put(2, 24, 4, 2, '#ff9fb0'); }, g => [[36, 24], [39, 25], [39, 23]].forEach(([x, y]) => g.put(x, y, 2, 2, '#ff6b57'))];
   function dish(id) {
     return keep('d' + id, () => { const d = DISHES[id], step = Math.floor(id / 5), plate = PLATE[d.counter]; return make(44, 32, g => {
       g.oval(21.5, 26, 20, 4, plate[0]); g.oval(21.5, 25, 17, 2.6, plate[1]); DRAW[FORM[d.gives][step]](g, PAL[d.gives], d.counter);
-      g.put(38, 24, 3, 2, PAL[5][0]); g.put(39, 23, 1, 1, PAL[5][1]); if (d.counter === 2) [[4, 9], [8, 4], [2, 16]].forEach(([x, y]) => { g.put(x, y - 1, 1, 3, '#ffd23f'); g.put(x - 1, y, 3, 1, '#ffd23f'); });
+      GARNISH[step % 6](g); if (d.counter === 2) [[4, 9], [8, 4], [2, 16]].forEach(([x, y]) => { g.put(x, y - 1, 1, 3, '#ffd23f'); g.put(x - 1, y, 3, 1, '#ffd23f'); });
     }); });
   }
 

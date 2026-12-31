@@ -46,7 +46,7 @@ All numbers are starting values, to be tuned by the simulations in section 9.
 ### Pieces
 - **Five ingredients:** rice, salmon, shrimp, egg, nori. Supply of each: 5 with 2 players, 6 with 3 players.
 - **Wasabi:** 4 wild tokens. Each pays for any one ingredient. Gained only by holding a dish.
-- **Dishes:** 45 cards. Each has a counter, a price, 0 or more points, and a permanent discount of 1 on one ingredient.
+- **Dishes:** 90 cards, all designed for this game. Each has a counter, a price, 0 or more points, and a permanent discount of 1 on one ingredient.
 - **Visitors:** 8 characters worth 3 points each. Show 3 with 2 players, 4 with 3 players.
 
 ### The market
@@ -54,9 +54,9 @@ The 3×3 market has one column per counter, each with its own shuffled deck:
 
 | Column | Role | Deck | Points per dish |
 |---|---|---|---|
-| Street Cart | Cheap, builds discounts | 20 | 0-1 |
-| Sushi Bar | Middle | 15 | 1-3 |
-| Chef's Table | Expensive, scores | 10 | 4-5 |
+| Sơ Cấp (light green) | Cheap, builds discounts | 40 | 0-1 |
+| Trung Cấp (light yellow) | Middle | 30 | 1-3 |
+| Cao Cấp (light blue) | Expensive, scores | 20 | 4-5 |
 
 - New dishes enter at the top. When a dish leaves, those above it slide down and one is dealt at the top.
 - Every price has a **main ingredient**. The top row pays full price, the middle row pays 1 less of it, and the bottom row pays 2 less. Every main-ingredient cost is at least 2.
@@ -103,7 +103,7 @@ Everything players own is visible, including held dishes. An opponent's held dis
 │ P2 ★7 ▯1  P3 ★4 ▯0  │  each shop: count of every ingredient,
 │ ●2●0●1●3  ●1●1●0●2  │  tap to open details
 │ ☺  ☺  ☺  ☺     ? ≡  │  visitors: tap for what they want
-│ [20]   [15]   [10]  │  counters and dishes left
+│ [40]   [30]   [20]  │  counters and dishes left
 │ [  ]   [  ]   [  ]  │  full price
 │ [  ]   [  ]   [  ]  │  -1
 │ [  ]   [  ]   [  ]  │  -2

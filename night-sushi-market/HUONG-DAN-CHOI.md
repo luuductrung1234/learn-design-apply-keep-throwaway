@@ -12,6 +12,14 @@ Khi có quán đạt **20 điểm**, cả bàn chơi nốt vòng đó rồi so �
 
 Chọn xong thì bấm nút xác nhận. **Bỏ chọn** để làm lại. Lượt đã xác nhận thì không lấy lại được.
 
+## Ba cấp món
+
+| Cấp | Màu | Số món | Điểm |
+|---|---|---|---|
+| Sơ Cấp | Xanh lá | 40 | 0 đến 1 |
+| Trung Cấp | Vàng | 30 | 1 đến 3 |
+| Cao Cấp | Xanh dương | 20 | 4 đến 5 |
+
 ## Nguyên liệu cần cho mỗi món
 
 - Món mới ra ở hàng trên và cần đủ nguyên liệu. Khi một món rời chợ, các món phía trên trượt xuống.
@@ -27,7 +35,7 @@ Cuối lượt có tối đa 10 nguyên liệu, tính cả wasabi. Nếu dư, b�
 
 Khách tự ghé quán đầu tiên có đủ thực đơn họ thích và cho 3 điểm. Mỗi lượt tối đa một khách. Giấy phép đang giữ không tính.
 
-Biểu tượng nhỏ cạnh khách là số món đã nấu mà họ cần. Hình nguyên liệu là món giúp bếp quen tay loại đó, ô vuông là món của quầy cùng màu. Số màu xanh là quán bạn đã đủ.
+Biểu tượng nhỏ cạnh khách là số món đã nấu mà họ cần. Hình nguyên liệu là món giúp bếp quen tay loại đó, ô vuông là món thuộc cấp cùng màu. Số màu xanh là quán bạn đã đủ.
 
 ## Bằng điểm
 

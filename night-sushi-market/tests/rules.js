@@ -3,8 +3,8 @@ const assert = require('node:assert/strict'), D = require('../public/data.js'), 
 let n = 0; const test = (name, fn) => { try { fn(); n++; } catch (e) { console.error(`HỎNG: ${name}\n${e.stack}`); process.exitCode = 1; } };
 const go = (s, m) => E.applyMove(s, m).state, fresh = (c = 2) => E.newGame(c, 7), none = [0, 0, 0, 0, 0, 0];
 
-test('dữ liệu: 45 món, tên không trùng, nguyên liệu chính ít nhất 2', () => {
-  assert.equal(D.DISHES.length, 45); assert.equal(new Set(D.DISHES.map(d => d.name)).size, 45); assert.ok(D.DISHES.every(d => d.cost[d.main] >= 2));
+test('dữ liệu: 90 món (40, 30, 20), tên không trùng, nguyên liệu chính ít nhất 2', () => {
+  assert.deepEqual([0, 1, 2].map(c => D.DISHES.filter(d => d.counter === c).length), [40, 30, 20]); assert.ok(D.DISHES.every(d => d.name)); assert.equal(new Set(D.DISHES.map(d => d.name)).size, 90); assert.ok(D.DISHES.every(d => d.cost[d.main] >= 2));
 });
 test('cùng seed cho cùng ván', () => assert.deepEqual(E.newGame(3, 42), E.newGame(3, 42)));
 test('lấy nguyên liệu: hợp lệ và không hợp lệ', () => {
