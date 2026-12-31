@@ -42,6 +42,9 @@
   // Mỗi lượt lấy các loại khác nhau, hoặc chỉ một cặp cùng loại. Không được lấy một cặp kèm loại khác.
   const mixedPair = take => take.some(n => n > 1) && take.filter(n => n).length > 1;
 
+  // Chợ có đủ cho lần lấy này không. Lấy một cặp cùng loại thì chợ phải còn ít nhất RULES.alikeFrom cái loại đó.
+  const inStock = (s, take) => take.every((n, i) => n <= s.supply[i] && (n < 2 || s.supply[i] >= RULES.alikeFrom));
+
   // Trả về lý do không hợp lệ, hoặc null nếu đi được.
   function problem(s, m) {
     if (s.over) return 'Ván đã kết thúc.';
@@ -58,6 +61,7 @@
       if (m.take.some(n => n > RULES.alike)) return `Chỉ lấy tối đa ${RULES.alike} nguyên liệu giống nhau.`;
       if (mixedPair(m.take)) return `Đã lấy ${RULES.alike} cái cùng loại thì không lấy thêm loại khác.`;
       if (m.take.some((n, i) => n > s.supply[i])) return 'Chợ không còn đủ nguyên liệu này.';
+      if (!inStock(s, m.take)) return `Chợ phải còn ít nhất ${RULES.alikeFrom} cái thì mới được lấy ${RULES.alike} cái cùng loại.`;
       if (m.take.some((n, i) => n && back[i])) return 'Không được trả lại loại vừa lấy.';
       return checkBack(p.tok.map((n, i) => n + (m.take[i] || 0)));
     }
@@ -127,7 +131,7 @@
   function backs(tok, extra, banned) { const out = []; (function go(i, left, b) { if (i === 6) { if (!left) out.push(b); return; } for (let n = 0; n <= (banned && banned[i] ? 0 : Math.min(left, tok[i])); n++) go(i + 1, left - n, [...b, n]); })(0, extra, []); return out; }
   function actions(s) { // mọi nước đi, trừ bỏ lượt
     const p = s.players[s.turn], out = []; if (s.over) return out;
-    for (const take of TAKES) if (take.every((n, i) => n <= s.supply[i])) { const tok = p.tok.map((n, i) => n + (take[i] || 0)); for (const back of backs(tok, Math.max(0, sum(tok) - RULES.tokens), take)) out.push({ type: 'collect', take, back }); }
+    for (const take of TAKES) if (inStock(s, take)) { const tok = p.tok.map((n, i) => n + (take[i] || 0)); for (const back of backs(tok, Math.max(0, sum(tok) - RULES.tokens), take)) out.push({ type: 'collect', take, back }); }
     s.market.forEach((col, c) => col.forEach((id, row) => { if (id === null) return;
       if (canBuy(p, id, row)) out.push({ type: 'buy', from: 'market', col: c, row });
       if (p.held.length < RULES.hold) { const tok = [...p.tok]; if (s.supply[WASABI]) tok[WASABI]++; for (const back of backs(tok, Math.max(0, sum(tok) - RULES.tokens))) out.push({ type: 'hold', col: c, row, back }); }
@@ -140,7 +144,7 @@
     return list.flatMap(m => { const v = visitorsAfter(s, m); return v.length > 1 ? v.map(visitor => ({ ...m, visitor })) : [m]; });
   }
 
-  const api = { dice, newGame, priceFor, missing, canBuy, autoPay, problem, visitorsAfter, applyMove, legalMoves, winners, meets, TAKES, sum };
+  const api = { dice, newGame, priceFor, missing, canBuy, autoPay, problem, visitorsAfter, applyMove, legalMoves, winners, meets, inStock, TAKES, sum };
   root.SushiEngine = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(globalThis);

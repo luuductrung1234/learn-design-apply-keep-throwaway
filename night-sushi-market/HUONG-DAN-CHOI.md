@@ -6,7 +6,7 @@ Khi có quán đạt **20 điểm**, cả bàn chơi nốt vòng đó rồi so �
 
 ## Mỗi lượt làm một việc
 
-- **Lấy nguyên liệu:** tối đa 3 loại khác nhau, mỗi loại 1 cái, hoặc chỉ lấy 2 cái cùng loại.
+- **Lấy nguyên liệu:** tối đa 3 loại khác nhau, mỗi loại 1 cái, hoặc chỉ lấy 2 cái cùng loại, khi chợ còn ít nhất 4 cái loại đó.
 - **Giữ giấy phép:** giữ trước giấy phép của một món để quán khác không giành mất, và nhận 1 wasabi nếu chợ còn. Giữ tối đa 3 giấy phép.
 - **Nấu món:** nộp đủ nguyên liệu để được cấp phép. Món có thể ở chợ hoặc trong các giấy phép đang giữ.
 

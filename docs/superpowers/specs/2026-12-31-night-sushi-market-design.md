@@ -65,11 +65,11 @@ The 3×3 market has one column per counter, each with its own shuffled deck:
 This is the core tension: buying a dish makes the ones above it cheaper for the next player.
 
 ### A turn: do one action
-1. **Collect:** take up to 3 different ingredients, one of each, or 2 of the same and nothing else (changed by the owner after playing).
+1. **Collect:** take up to 3 different ingredients, one of each, or 2 of the same and nothing else. A pair is allowed only if the supply has at least 4 of that ingredient before taking (both changed by the owner after playing).
 2. **Hold:** move a market dish to your hold area and take 1 wasabi if any remain. Limit: 3 held dishes.
 3. **Buy:** pay for a market dish or one of your held dishes.
 
-Passing is a safety rule, allowed only when no other action is legal. If every player passes in a row, no move can ever become legal again, so the game ends and the usual scoring applies **(call)**. With 25 or 30 tokens this happened in about 0.3% of simulated games.
+Passing is a safety rule, allowed only when no other action is legal. If every player passes in a row, no move can ever become legal again, so the game ends and the usual scoring applies **(call)**. With 25 or 30 tokens this happened in about 0.15% of simulated games (6 of 4,000).
 
 ### Paying
 Price, minus the row reduction, minus your discounts, never below 0 for any ingredient. A held dish locks the row reduction it had when held; your current discounts still apply when you buy it. Ingredients are spent first and wasabi fills the gaps. The player may swap in wasabi before confirming. Payment returns to the supply.

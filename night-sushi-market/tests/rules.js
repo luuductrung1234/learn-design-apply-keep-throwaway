@@ -14,6 +14,11 @@ test('lấy nguyên liệu: hợp lệ và không hợp lệ', () => {
   for (const take of [[3, 0, 0, 0, 0], [2, 2, 0, 0, 0], [2, 1, 0, 0, 0], [0, 1, 0, 0, 2], [1, 1, 1, 1, 0], none.slice(1), [-1, 1, 1, 0, 0]]) assert.ok(E.problem(s, { type: 'collect', take }), String(take));
   s.supply[0] = 1; assert.ok(E.problem(s, { type: 'collect', take: [2, 0, 0, 0, 0] }));
 });
+test('lấy một cặp chỉ khi chợ còn ít nhất 4', () => {
+  const two = [2, 0, 0, 0, 0], one = [1, 0, 0, 0, 0], pairs = s => E.legalMoves(s).some(m => m.type === 'collect' && m.take[0] === 2);
+  for (const c of [2, 3]) for (const [left, ok] of [[5, true], [4, true], [3, false], [2, false]]) { const s = fresh(c); s.supply[0] = left; assert.equal(!E.problem(s, { type: 'collect', take: two }), ok); assert.equal(pairs(s), ok); assert.equal(E.problem(s, { type: 'collect', take: one }), null); }
+  let s = go(fresh(2), { type: 'collect', take: two }); assert.ok(E.problem(s, { type: 'collect', take: two })); s = go(fresh(3), { type: 'collect', take: one }); assert.equal(E.problem(s, { type: 'collect', take: two }), null);
+});
 test('giới hạn 10 và trả lại', () => {
   const s = fresh(); s.players[0].tok = [3, 3, 3, 0, 0, 0]; const take = [0, 0, 0, 1, 1];
   assert.ok(E.problem(s, { type: 'collect', take })); assert.ok(E.problem(s, { type: 'collect', take, back: [0, 0, 0, 1, 0, 0] }));
