@@ -173,6 +173,8 @@ Mỗi câu chỉ có một nước đầu đúng. Nếu đi sai, máy sẽ thoá
 | Sáng | Giấy dó, quân vẽ kiểu tranh khắc gỗ |
 | Tối | Đêm trên biển, quân là đèn ống phát sáng |
 
+**Nhạc nền:** bật sẵn và bắt đầu từ lần chạm đầu tiên. Tắt hay bật là có tác dụng ngay, không ảnh hưởng ván đang chơi.
+
 **Luật:** cả ba mục dưới đây đều bật sẵn và có thể tắt. Nếu ván đang chơi dở, thay đổi áp dụng từ ván mới.
 
 | Mục | Khi bật |
@@ -210,7 +212,7 @@ Bấm **Chơi với luật này** để bắt đầu. Bấm **Sao chép** để 
 - **Tập chơi đến Cao thủ:** mức chơi của máy. Người mới nên bắt đầu ở mức Tập chơi.
 - **Đi lại:** quay về trước nước đi gần nhất của bạn. Khi chơi hai người, mỗi lần bấm lùi một nước. Dùng được nhiều lần.
 - **Ván mới:** chơi lại từ đầu.
-- **Cài đặt:** bật hoặc tắt Xếp quân ngẫu nhiên, Siêu bão và Bè vỡ dần.
+- **Cài đặt:** đổi giao diện, bật hoặc tắt nhạc nền, Xếp quân ngẫu nhiên, Siêu bão và Bè vỡ dần.
 
 Ván đang chơi được lưu trong trình duyệt, nên bạn có thể đóng trang rồi quay lại chơi tiếp.
 

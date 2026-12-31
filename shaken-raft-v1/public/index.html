@@ -30,10 +30,16 @@
 <p id="say" aria-live="polite"></p>
 <p class="sea" id="seaT"></p>
 <div class="seg" role="group" aria-label="Độ khó của máy" id="lv"><button id="lv0">Dễ</button><button id="lv1">Vừa</button><button id="lv2">Khó</button></div>
-<div class="bar"><button class="btn" id="undo">Đi lại</button><button class="btn" id="new">Ván mới</button></div>
+<div class="bar"><button class="btn" id="undo">Đi lại</button><button class="btn" id="new">Ván mới</button><button class="btn" id="open">Cài đặt</button></div>
 <p class="sea" id="stat"></p>
 </div>
 </main>
+
+<dialog id="set" aria-labelledby="setT"><form method="dialog">
+<h2 id="setT">Cài đặt</h2>
+<label class="sw"><span><b>Nhạc nền</b><small>Điệu ru trên sóng với đàn tranh và sáo trúc.</small></span><input type="checkbox" role="switch" id="music"></label>
+<button class="btn main">Xong</button>
+</form></dialog>
 
 <section class="rules"><div>
 <h2>Cách chơi</h2>
@@ -50,6 +56,7 @@
 
 <footer class="copy">© 2026 Trung Luu. Giữ mọi quyền. Không sao chép hoặc dùng lại khi chưa được phép. <a href="https://github.com/luuductrung1234/learn-design-apply-keep-throwaway/blob/main/LICENSE">Giấy phép</a></footer>
 <script src="engine.js"></script>
+<script src="music.js"></script>
 <script src="game.js"></script>
 </body></html>
 

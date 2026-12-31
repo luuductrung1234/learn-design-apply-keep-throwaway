@@ -10,6 +10,7 @@ chiec-be/
 │   ├── index.html     bố cục trang và phần luật chơi
 │   ├── style.css      giao diện
 │   ├── engine.js      luật chơi và AI, không phụ thuộc giao diện
+│   ├── music.js       nhạc nền "Ru bè", tạo bằng mã
 │   └── game.js        vẽ bàn cờ, hiệu ứng, xử lý thao tác
 ├── tests/balance.js   cho máy tự đấu để kiểm tra cân bằng
 ├── HUONG-DAN-CHOI.md

@@ -11,9 +11,9 @@ const art = p => {
   const dots = Array.from({ length: WEIGHT[t] }, (_, k) => `<circle cx="${32 + (k - (WEIGHT[t] - 1) / 2) * 7}" cy="57" r="2.500" fill="#ffd23f"/>`).join('');
   return `<svg viewBox="0 0 64 64"><ellipse cx="33" cy="36" rx="29" ry="27" fill="#0004"/><circle cx="32" cy="33" r="29" fill="${d}"/><circle cx="32" cy="32" r="26" fill="${a}"/><circle cx="32" cy="32" r="26" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.500" stroke-dasharray="4 3"/>${fig}${dots}</svg>`;
 };
-let g, hist, level = 1, sel = null, busy = false, gen = 0, last = null, men = [], stat = { w: 0, l: 0, d: 0 };
-try { const s = JSON.parse(localStorage.getItem('chiecbe-v1') || '{}'); if (s.stat) stat = s.stat; if (LEVELS[s.level]) level = s.level; } catch {}
-const save = () => { try { localStorage.setItem('chiecbe-v1', JSON.stringify({ stat, level })); } catch {} };
+let g, hist, level = 1, sel = null, busy = false, gen = 0, last = null, men = [], stat = { w: 0, l: 0, d: 0 }, music = true;
+try { const s = JSON.parse(localStorage.getItem('chiecbe-v1') || '{}'); if (s.stat) stat = s.stat; if (LEVELS[s.level]) level = s.level; if (s.music === false) music = false; } catch {}
+const save = () => { try { localStorage.setItem('chiecbe-v1', JSON.stringify({ stat, level, music })); } catch {} };
 
 $('grid').innerHTML = Array.from({ length: 49 }, (_, i) => `<button id="c${i}"${i % 2 ? ' class="dk"' : ''}></button>`).join('');
 $('kinds').innerHTML = [[1, 'Đi một ô theo mọi hướng. Nặng 2. Mất quân này là thua.'], [2, 'Đi một ô theo mọi hướng. Nặng 3, làm bè chao mạnh nhất.'], [3, 'Đi thẳng tối đa ba ô, không đi chéo, không nhảy qua quân khác. Nặng 1.']].map(([t, s]) => `<div>${art(t)}<div style="display:block"><h3>${NAME[t]}</h3><p>${s}</p></div></div>`).join('');
@@ -105,5 +105,8 @@ $('grid').addEventListener('keydown', e => { const d = { ArrowUp: -7, ArrowDown:
 $('new').onclick = $('again').onclick = fresh; $('undo').onclick = undo;
 $('lv').onclick = e => { const k = +e.target.id?.slice(2); if (e.target.tagName === 'BUTTON') { level = k; save(); paint(); say(`Máy chơi ở mức ${e.target.textContent}.`); } };
 
-fresh();
+$('open').onclick = () => { $('music').checked = music; $('set').showModal(); };
+$('music').onchange = e => { music = e.target.checked; GameMusic.set(music); save(); };
+
+GameMusic.set(music); fresh();
 }

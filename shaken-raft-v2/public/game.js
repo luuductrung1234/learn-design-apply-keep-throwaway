@@ -17,14 +17,14 @@ let mode = 'ai', level = 2, stat = { w: 0, l: 0, d: 0 }, solved = { day: 0, stre
 let mod = { reach: 3, start: 5, crab: false, map: '0'.repeat(14) }; // bản đang chỉnh
 let live = { ...mod };                                                // bản đang chơi
 let g, hist = [], last = null, log = [], puz = null, seen = false;
-let theme = 'default';
+let theme = 'default', music = true;
 let side = 1;                                                         // màu quân bạn cầm khi đấu máy
 let sel = null, busy = false, gen = 0, men = [], tip = null;
 
 const today = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
 const streak = () => solved.day >= today() - 1 ? solved.streak : 0;
 const goodMod = m => m && [2, 3, 4].includes(m.reach) && [4, 5, 6].includes(m.start) && /^[012]{14}$/.test(m.map);
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ v: 2, stat, level, mode, side, theme, solved, set, mod, live, game: { g, hist, last, log, puz } })); } catch {} };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ v: 2, stat, level, mode, side, theme, music, solved, set, mod, live, game: { g, hist, last, log, puz } })); } catch {} };
 const rules = () => ({ ...live, ...set });
 const me = () => mode === 'ai' ? side : 1; // câu đố luôn cầm quân đỏ
 const who = p => mode === 'two' ? (p > 0 ? 'Đỏ' : 'Xanh') : p * me() > 0 ? 'Bạn' : 'Máy';
@@ -258,7 +258,7 @@ $('use').onclick = () => {
 };
 
 /* ---------- Cài đặt ---------- */
-$('open').onclick = () => { $('shuffle').checked = set.shuffle; $('superstorm').checked = set.superstorm; $('breaks').checked = set.breaks; $('setN').textContent = ''; $('theme-' + theme).checked = true; $('set').showModal(); };
+$('open').onclick = () => { $('music').checked = music; $('shuffle').checked = set.shuffle; $('superstorm').checked = set.superstorm; $('breaks').checked = set.breaks; $('setN').textContent = ''; $('theme-' + theme).checked = true; $('set').showModal(); };
 for (const k of ['shuffle', 'superstorm', 'breaks']) $(k).onchange = e => {
   set[k] = e.target.checked;
   if (mode !== 'puz' && !hist.length && !busy) { fresh(); $('setN').textContent = 'Đã áp dụng.'; }
@@ -267,6 +267,7 @@ for (const k of ['shuffle', 'superstorm', 'breaks']) $(k).onchange = e => {
 
 $('themes').innerHTML = Object.entries(THEMES).map(([k, t]) => `<label><input type="radio" name="theme" id="theme-${k}" value="${k}"><span class="swatch" data-theme="${k}">${art(1, k)}${art(-2, k)}</span>${t.name}</label>`).join('');
 $('themes').onchange = e => { theme = e.target.value; restyle(); save(); $('setN').textContent = ''; };
+$('music').onchange = e => { music = e.target.checked; GameMusic.set(music); save(); $('setN').textContent = ''; };
 
 /* ---------- Thao tác ---------- */
 $('grid').addEventListener('click', e => { const i = cells.indexOf(e.target.closest('button')); if (i >= 0) tap(i); });
@@ -283,7 +284,7 @@ $('look').onclick = () => { seen = true; $('end').hidden = true; };
 
 /* ---------- Mở trang: tiếp tục ván đang chơi nếu có ---------- */
 let s = {}; try { s = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch {}
-if (Object.hasOwn(THEMES, s.theme)) theme = s.theme; restyle();
+if (Object.hasOwn(THEMES, s.theme)) theme = s.theme; restyle(); if (s.music === false) music = false; GameMusic.set(music);
 if (s.stat) stat = s.stat; if (s.side === -1) side = -1; if (LEVELS[s.level]) level = s.v ? s.level : [1, 2, 4][s.level]; // bản cũ chỉ có 3 mức
  if (s.solved) solved = s.solved; if (s.set) set = { ...set, ...s.set };
 if (goodMod(s.mod)) mod = s.mod; if (goodMod(s.live)) live = s.live; if (['ai', 'two', 'puz'].includes(s.mode)) mode = s.mode;

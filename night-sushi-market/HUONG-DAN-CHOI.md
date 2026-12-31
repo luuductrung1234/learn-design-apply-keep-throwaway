@@ -60,6 +60,10 @@ Khi chơi cùng bạn, mọi quán có ô giống nhau và đứng yên một ch
 
 Trên ô của mỗi quán, số trắng là nguyên liệu đang có, số xanh là phần bếp quen tay được bớt mãi mãi.
 
+## Cài đặt
+
+Bấm nút **≡** khi đang chơi, hoặc nút **Cài đặt** ở màn đầu, để bật hoặc tắt nhạc nền, hiệu ứng âm thanh và giảm chuyển động. Nhạc nền bật sẵn và bắt đầu từ lần chạm đầu tiên.
+
 ## Cần giải thích?
 
 Rê chuột vào, nhấn giữ trên màn hình cảm ứng, hoặc bật nút **?** rồi chạm vào bất cứ thứ gì.

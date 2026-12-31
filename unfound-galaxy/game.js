@@ -9,9 +9,9 @@ const KI = { rush: sv('<path d="M4 5l7 7-7 7M12 5l7 7-7 7"/>'), guard: svg('<pat
 const POWER = svg('<path d="M14 1L4 14h6l-2 9L20 9h-7z"/>');
 
 /* ---------- Trạng thái và chống trùng ---------- */
-let mode = 'ai', level = 1, stat = { w: 0, l: 0 }, museum = [], made = 0, g, sel = null, info = null, fusing = false, busy = false, gen = 0, log = [], peek = false, freshOffer = false;
+let mode = 'ai', level = 1, stat = { w: 0, l: 0 }, museum = [], made = 0, music = true, g, sel = null, info = null, fusing = false, busy = false, gen = 0, log = [], peek = false, freshOffer = false;
 let seen = new Set(), dirty = false;
-try { const s = JSON.parse(localStorage.getItem(KEYNAME) || '{}'); if (s.stat) stat = s.stat; if (LEVELS[s.level]) level = s.level; if (s.mode === 'two') mode = 'two'; if (Array.isArray(s.museum)) museum = s.museum; made = s.made || 0; seen = new Set((localStorage.getItem(KEYNAME + '-seen') || '').split(' ').filter(Boolean)); } catch {}
+try { const s = JSON.parse(localStorage.getItem(KEYNAME) || '{}'); if (s.stat) stat = s.stat; if (LEVELS[s.level]) level = s.level; if (s.mode === 'two') mode = 'two'; if (Array.isArray(s.museum)) museum = s.museum; made = s.made || 0; if (s.music === false) music = false; seen = new Set((localStorage.getItem(KEYNAME + '-seen') || '').split(' ').filter(Boolean)); } catch {}
 function stamp(c) { const t = signature(c); let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < t.length; i++) { a = Math.imul(a ^ t.charCodeAt(i), 2654435761); b = Math.imul(b ^ t.charCodeAt(i), 1597334677); } return ((a >>> 0) * 2097152 + (b >>> 11)).toString(36); }
 let dry = 0; // số lá liên tiếp chưa gặp Đột biến
 function forge() { // tạo một lá ngay bây giờ. Nếu trùng chỉ số và hiệu ứng với lá từng thấy trên máy này thì tạo lại.
@@ -20,7 +20,7 @@ function forge() { // tạo một lá ngay bây giờ. Nếu trùng chỉ số v
   c.no = made + 1; c.day = new Date().toLocaleDateString('vi'); seen.add(k); made++; dirty = true; if (seen.size > 20000) seen.delete(seen.values().next().value); return c;
 }
 function save() {
-  try { const { make, log: _, ...rest } = g; localStorage.setItem(KEYNAME, JSON.stringify({ mode, level, stat, museum, made, game: rest, lines: log })); if (dirty) { localStorage.setItem(KEYNAME + '-seen', [...seen].join(' ')); dirty = false; } } catch {}
+  try { const { make, log: _, ...rest } = g; localStorage.setItem(KEYNAME, JSON.stringify({ mode, level, stat, museum, made, music, game: rest, lines: log })); if (dirty) { localStorage.setItem(KEYNAME + '-seen', [...seen].join(' ')); dirty = false; } } catch {}
 }
 const who = p => mode === 'two' ? ['Bên Lục', 'Bên Lam'][p] : ['Bạn', 'Máy'][p], human = p => mode === 'two' || p === 0;
 
@@ -223,6 +223,11 @@ $('legend').innerHTML = [
 $('states').innerHTML = [['can', 'Quầng xanh lá', 'Dùng được ngay lúc này'], ['tired', 'Tối màu', 'Phải đợi lượt sau mới bắn được'], ['aim', 'Quầng đỏ', 'Có thể bắn mục tiêu này'], ['bub', 'Vòng tròn', 'Đang có Khiên, chặn đòn đầu tiên'], ['ice', 'Phủ băng', 'Bị đóng băng, mất một lượt bắn']].map(([k, t, s]) => `<li>${mini(SAMPLE, { atk: 3, def: 5, max: 5, keys: ['guard'] }, k).replace('<button', '<span').replace('</button>', '</span>')}<b>${t}</b><span>${s}.</span></li>`).join('');
 const guide = () => { $('guide').showModal(); $('guide').scrollTop = 0; }; $('help').onclick = $('help2').onclick = guide;
 $('guide').addEventListener('close', () => { try { localStorage.setItem(KEYNAME + '-guide', '1'); } catch {} });
+
+/* ---------- Cài đặt ---------- */
+$('open').onclick = () => { $('music').checked = music; $('set').showModal(); };
+$('music').onchange = e => { music = e.target.checked; GameMusic.set(music); save(); };
+GameMusic.set(music);
 
 $('info').onclick = e => { const id = e.target.id; if (id === 'a-view') return info && view(info); if (id === 'a-keep') { if (info && !museum.some(m => m.code === info.code)) { museum.unshift(info); museum = museum.slice(0, 60); shelf(); save(); renderInfo(); } return; } };
 $('acts').onclick = e => { const id = e.target.id; if (busy || !sel || !id.startsWith('a-')) return; if (id === 'a-read') return openSheet(); if ($('sheet').open) $('sheet').close(); if (id === 'a-play') perform('deploy', sel.i); if (id === 'a-burn') perform('burn', sel.i); if (id === 'a-ship') perform('strike', sel.id, 'ship'); if (id === 'a-fuse') { fusing = !fusing; render(); } };

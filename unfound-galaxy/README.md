@@ -11,6 +11,7 @@ Viết bằng HTML, CSS và JavaScript thuần. Không framework, không thư vi
 | `cards.js` | Thuật toán tạo lá: ngữ pháp hiệu ứng, tính giá, đặt tên, ghép lá, năm hệ và phản ứng |
 | `art.js` | Thuật toán vẽ tranh pixel |
 | `engine.js` | Luật đấu và máy chơi |
+| `music.js` | Nhạc nền "Trôi giữa các vì sao", tạo bằng mã |
 | `game.js` | Giao diện và thao tác |
 | `index.html`, `style.css` | Bố cục và kiểu dáng |
 
@@ -33,6 +34,7 @@ Viết bằng HTML, CSS và JavaScript thuần. Không framework, không thư vi
 | Lá mạnh hay yếu hơn theo giá | `points` trong `cards.js` |
 | Máu, số lá trên tay, số quân, bão mặt trời | dòng đầu của `engine.js` |
 | Tỉ lệ các ấn bản sưu tầm | `FINISH` trong `cards.js` |
+| Giai điệu, nhịp và âm lượng nhạc nền | `BPM`, `VOLUME` và phần "Bản nhạc" trong `music.js` |
 | Màu giao diện | dòng `:root` đầu file `style.css` |
 | Thêm từ vào tên lá | `BODY`, `TONE`, `DEED` trong `cards.js` |
 

@@ -115,6 +115,7 @@ Sau nước 5, mọi quân trượt lên 1 ô. Cặp trên/dưới về 0, phía
 - **Dễ, Vừa, Khó:** mức chơi của máy. Người mới nên bắt đầu ở mức Dễ.
 - **Đi lại:** quay về trước nước đi gần nhất của bạn. Dùng được nhiều lần.
 - **Ván mới:** chơi lại từ đầu.
+- **Cài đặt:** bật hoặc tắt nhạc nền. Nhạc bật sẵn và bắt đầu từ lần chạm đầu tiên.
 
 Trên máy tính, bạn có thể dùng phím mũi tên để di chuyển giữa các ô và phím Enter để chọn.
 

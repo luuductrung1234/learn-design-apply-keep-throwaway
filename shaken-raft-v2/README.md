@@ -12,6 +12,7 @@ chiec-be/
 │   ├── themes.js      hình quân cờ của từng giao diện
 │   ├── engine.js      luật chơi và AI, không phụ thuộc giao diện
 │   ├── puzzles.js     100 câu đố
+│   ├── music.js       nhạc nền "Gió đảo", tạo bằng mã
 │   └── game.js        vẽ bàn cờ, chế độ chơi, cài đặt, mod
 ├── tests/
 │   ├── balance.js     cho máy tự đấu để kiểm tra cân bằng

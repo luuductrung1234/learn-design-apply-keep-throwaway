@@ -31,7 +31,7 @@
 <ul id="log" aria-live="polite"></ul>
 <div class="seg" id="mode" role="group" aria-label="Chế độ"><button id="m-ai" data-tip="Đấu một mình với máy.">Đấu máy</button><button id="m-two" data-tip="Hai người chơi chung một màn hình.">Hai người</button></div>
 <div class="seg" id="lv" role="group" aria-label="Độ khó"></div>
-<div class="bar"><button class="btn" id="new" data-tip="Bỏ trận đang chơi và bắt đầu lại.">Trận mới</button><button class="btn" id="help" data-tip="Giải thích các số và biểu tượng trên lá bài.">Cách đọc lá</button></div>
+<div class="bar"><button class="btn" id="new" data-tip="Bỏ trận đang chơi và bắt đầu lại.">Trận mới</button><button class="btn" id="help" data-tip="Giải thích các số và biểu tượng trên lá bài.">Cách đọc lá</button><button class="btn" id="open" data-tip="Bật hoặc tắt nhạc nền.">Cài đặt</button></div>
 <p id="stat"></p>
 </div>
 </main>
@@ -76,6 +76,11 @@
 <ul id="states"></ul>
 <button class="btn main">Đã hiểu, vào trận</button>
 </form></dialog>
+<dialog id="set" aria-labelledby="setT"><form method="dialog">
+<h2 id="setT">Cài đặt</h2>
+<label class="switch"><span><b>Nhạc nền</b><small>Âm thanh không gian với chuông và tiếng vọng.</small></span><input type="checkbox" role="switch" id="music"></label>
+<button class="btn main">Xong</button>
+</form></dialog>
 <dialog id="view" aria-label="Ngắm lá bài"><form method="dialog"><div id="stand"></div><p id="viewN"></p><button class="btn">Đóng</button></form></dialog>
-<script src="cards.js"></script><script src="art.js"></script><script src="engine.js"></script><script src="game.js"></script>
+<script src="cards.js"></script><script src="art.js"></script><script src="engine.js"></script><script src="music.js"></script><script src="game.js"></script>
 </body></html>

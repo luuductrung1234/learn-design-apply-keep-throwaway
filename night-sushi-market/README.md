@@ -13,6 +13,7 @@ Viết bằng HTML, CSS và JavaScript thuần. Không framework, không bước
 | `public/ai.js` | Máy chơi, hai mức dễ và khó, không nhìn các món chưa ra |
 | `public/art.js` | Tranh pixel vẽ bằng mã |
 | `public/fx.js` | Hiệu ứng bay, tia sáng, pháo hoa và âm thanh |
+| `public/music.js` | Nhạc nền "Phố sau mưa", tạo bằng mã |
 | `public/tips.js` | Lời giải thích và chế độ trợ giúp |
 | `public/game.js` | Giao diện và lượt chơi |
 
@@ -33,6 +34,7 @@ Có thể chạy từng phần cùng lúc: `node tests/balance.js 500 2`, `node 
 | Điểm và nguyên liệu cần của món | `RECIPES` trong `data.js` |
 | Điểm để thắng, giới hạn, số nguyên liệu | `RULES` trong `data.js` |
 | Khách và bộ món họ thích | `VISITORS` trong `data.js` |
+| Giai điệu, nhịp và âm lượng nhạc nền | `BPM`, `VOLUME` và phần "Bản nhạc" trong `music.js` |
 | Màu sắc | dòng `:root` trong `style.css` |
 
 Sau khi đổi số, chạy lại hai bài kiểm tra ở trên.
