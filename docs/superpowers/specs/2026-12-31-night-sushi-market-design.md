@@ -100,8 +100,9 @@ Everything players own is visible, including held dishes. An opponent's held dis
 
 ```
 ┌─────────────────────┐
-│ P2 ★7 ▯1  P3 ★4 ? ≡ │  opponents: tap to open details
-│ visitors ☺ ☺ ☺ ☺    │  tap for what they want
+│ P2 ★7 ▯1  P3 ★4 ▯0  │  each shop: count of every ingredient,
+│ ●2●0●1●3  ●1●1●0●2  │  tap to open details
+│ ☺  ☺  ☺  ☺     ? ≡  │  visitors: tap for what they want
 │ [20]   [15]   [10]  │  counters and dishes left
 │ [  ]   [  ]   [  ]  │  full price
 │ [  ]   [  ]   [  ]  │  -1
