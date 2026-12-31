@@ -39,6 +39,9 @@
   }
   const whole = (a, n) => Array.isArray(a) && a.length === n && a.every(x => Number.isInteger(x) && x >= 0);
 
+  // Mỗi lượt lấy các loại khác nhau, hoặc chỉ một cặp cùng loại. Không được lấy một cặp kèm loại khác.
+  const mixedPair = take => take.some(n => n > 1) && take.filter(n => n).length > 1;
+
   // Trả về lý do không hợp lệ, hoặc null nếu đi được.
   function problem(s, m) {
     if (s.over) return 'Ván đã kết thúc.';
@@ -53,6 +56,7 @@
       if (!whole(m.take, 5) || !sum(m.take)) return 'Hãy chọn ít nhất 1 nguyên liệu.';
       if (sum(m.take) > RULES.take) return `Chỉ lấy tối đa ${RULES.take} nguyên liệu.`;
       if (m.take.some(n => n > RULES.alike)) return `Chỉ lấy tối đa ${RULES.alike} nguyên liệu giống nhau.`;
+      if (mixedPair(m.take)) return `Đã lấy ${RULES.alike} cái cùng loại thì không lấy thêm loại khác.`;
       if (m.take.some((n, i) => n > s.supply[i])) return 'Chợ không còn đủ nguyên liệu này.';
       if (m.take.some((n, i) => n && back[i])) return 'Không được trả lại loại vừa lấy.';
       return checkBack(p.tok.map((n, i) => n + (m.take[i] || 0)));
@@ -118,7 +122,7 @@
     const best = [...s.players].sort(cmp)[0]; return s.players.map((p, i) => cmp(p, best) === 0 ? i : -1).filter(i => i >= 0);
   }
 
-  const TAKES = []; (function build(i, left, take) { if (i === 5) { if (sum(take)) TAKES.push(take); return; } for (let n = 0; n <= Math.min(RULES.alike, left); n++) build(i + 1, left - n, [...take, n]); })(0, RULES.take, []);
+  const TAKES = []; (function build(i, left, take) { if (i === 5) { if (sum(take) && !mixedPair(take)) TAKES.push(take); return; } for (let n = 0; n <= Math.min(RULES.alike, left); n++) build(i + 1, left - n, [...take, n]); })(0, RULES.take, []);
   function backs(tok, extra, banned) { const out = []; (function go(i, left, b) { if (i === 6) { if (!left) out.push(b); return; } for (let n = 0; n <= (banned && banned[i] ? 0 : Math.min(left, tok[i])); n++) go(i + 1, left - n, [...b, n]); })(0, extra, []); return out; }
   function actions(s) { // mọi nước đi, trừ bỏ lượt
     const p = s.players[s.turn], out = []; if (s.over) return out;

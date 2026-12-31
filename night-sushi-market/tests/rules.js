@@ -8,8 +8,9 @@ test('dữ liệu: 45 món, tên không trùng, nguyên liệu chính ít nhất
 });
 test('cùng seed cho cùng ván', () => assert.deepEqual(E.newGame(3, 42), E.newGame(3, 42)));
 test('lấy nguyên liệu: hợp lệ và không hợp lệ', () => {
-  const s = fresh(); assert.equal(E.problem(s, { type: 'collect', take: [2, 1, 0, 0, 0] }), null); assert.equal(E.problem(s, { type: 'collect', take: [1, 1, 1, 0, 0] }), null);
-  for (const take of [[3, 0, 0, 0, 0], [2, 2, 0, 0, 0], none.slice(1), [-1, 1, 1, 0, 0]]) assert.ok(E.problem(s, { type: 'collect', take }), String(take));
+  const s = fresh(); assert.equal(E.problem(s, { type: 'collect', take: [2, 0, 0, 0, 0] }), null); assert.equal(E.problem(s, { type: 'collect', take: [1, 1, 1, 0, 0] }), null);
+  assert.ok(E.TAKES.every(t => !E.problem(s, { type: 'collect', take: t })));
+  for (const take of [[3, 0, 0, 0, 0], [2, 2, 0, 0, 0], [2, 1, 0, 0, 0], [0, 1, 0, 0, 2], [1, 1, 1, 1, 0], none.slice(1), [-1, 1, 1, 0, 0]]) assert.ok(E.problem(s, { type: 'collect', take }), String(take));
   s.supply[0] = 1; assert.ok(E.problem(s, { type: 'collect', take: [2, 0, 0, 0, 0] }));
 });
 test('giới hạn 10 và trả lại', () => {

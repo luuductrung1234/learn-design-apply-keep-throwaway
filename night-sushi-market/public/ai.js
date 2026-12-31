@@ -42,7 +42,7 @@
   }
   function options(s) {
     const p = s.players[s.turn], out = [], takes = E.TAKES.filter(t => t.every((n, i) => n <= s.supply[i])), most = Math.max(0, ...takes.map(sum));
-    for (const take of takes) if (sum(take) === most || sum(p.tok) > 7) { const back = giveBack(s, p.tok.map((n, i) => n + (take[i] || 0)), take); if (back) out.push({ type: 'collect', take, back }); }
+    for (const take of takes) if (sum(take) === most || take.includes(RULES.alike) || sum(p.tok) > 7) { const back = giveBack(s, p.tok.map((n, i) => n + (take[i] || 0)), take); if (back) out.push({ type: 'collect', take, back }); }
     s.market.forEach((col, c) => col.forEach((id, row) => { if (id === null) return;
       if (E.canBuy(p, id, row)) out.push({ type: 'buy', from: 'market', col: c, row });
       if (p.held.length < RULES.hold) { const tok = [...p.tok]; if (s.supply[WASABI]) tok[WASABI]++; out.push({ type: 'hold', col: c, row, back: giveBack(s, tok) }); }

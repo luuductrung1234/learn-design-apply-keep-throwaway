@@ -65,7 +65,7 @@ The 3×3 market has one column per counter, each with its own shuffled deck:
 This is the core tension: buying a dish makes the ones above it cheaper for the next player.
 
 ### A turn: do one action
-1. **Collect:** take 1 to 3 ingredients from the supply, at most 2 alike. Two alike plus one different is allowed.
+1. **Collect:** take up to 3 different ingredients, one of each, or 2 of the same and nothing else (changed by the owner after playing).
 2. **Hold:** move a market dish to your hold area and take 1 wasabi if any remain. Limit: 3 held dishes.
 3. **Buy:** pay for a market dish or one of your held dishes.
 
