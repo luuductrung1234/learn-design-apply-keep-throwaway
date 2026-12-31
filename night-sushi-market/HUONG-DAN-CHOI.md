@@ -27,6 +27,13 @@ Chọn xong thì bấm nút xác nhận. **Bỏ chọn** để làm lại. Lư�
 - **Bếp quen tay:** mỗi món đã nấu giúp các món sau cần ít hơn 1 nguyên liệu, in ở góc trên bên phải của món.
 - Wasabi thay được cho mọi nguyên liệu.
 
+## Số nguyên liệu ở chợ
+
+| Số quán | Mỗi loại nguyên liệu | Wasabi | Tổng cộng |
+|---|---|---|---|
+| 2 | 4 | 5 | 25 |
+| 3 | 5 | 5 | 30 |
+
 ## Giới hạn
 
 Cuối lượt có tối đa 10 nguyên liệu, tính cả wasabi. Nếu dư, bạn chọn cái để trả lại, nhưng không được trả loại vừa lấy.
@@ -36,6 +43,10 @@ Cuối lượt có tối đa 10 nguyên liệu, tính cả wasabi. Nếu dư, b�
 Khách tự ghé quán đầu tiên có đủ thực đơn họ thích và cho 3 điểm. Mỗi lượt tối đa một khách. Giấy phép đang giữ không tính.
 
 Biểu tượng nhỏ cạnh khách là số món đã nấu mà họ cần. Hình nguyên liệu là món giúp bếp quen tay loại đó, ô vuông là món thuộc cấp cùng màu. Số màu xanh là quán bạn đã đủ.
+
+## Hết nước đi
+
+Quán không còn nước đi nào thì phải bỏ lượt. Nếu mọi quán đều phải bỏ lượt liên tiếp, chợ đóng cửa sớm và quán nhiều điểm nhất thắng.
 
 ## Bằng điểm
 

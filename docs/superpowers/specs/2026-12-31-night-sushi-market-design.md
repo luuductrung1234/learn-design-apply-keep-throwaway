@@ -44,8 +44,8 @@ The owner asked for dish points to match an existing game exactly. This design u
 All numbers are starting values, to be tuned by the simulations in section 9.
 
 ### Pieces
-- **Five ingredients:** rice, salmon, shrimp, egg, nori. Supply of each: 5 with 2 players, 6 with 3 players.
-- **Wasabi:** 4 wild tokens. Each pays for any one ingredient. Gained only by holding a dish.
+- **Five ingredients:** rice, salmon, shrimp, egg, nori. Supply of each: 4 with 2 players, 5 with 3 players (owner's rule), so 25 or 30 tokens including wasabi.
+- **Wasabi:** 5 wild tokens. Each pays for any one ingredient. Gained only by holding a dish.
 - **Dishes:** 90 cards, all designed for this game. Each has a counter, a price, 0 or more points, and a permanent discount of 1 on one ingredient.
 - **Visitors:** 8 characters worth 3 points each. Show 3 with 2 players, 4 with 3 players.
 
@@ -69,7 +69,7 @@ This is the core tension: buying a dish makes the ones above it cheaper for the 
 2. **Hold:** move a market dish to your hold area and take 1 wasabi if any remain. Limit: 3 held dishes.
 3. **Buy:** pay for a market dish or one of your held dishes.
 
-Passing is a safety rule, allowed only when no other action is legal. It should almost never happen.
+Passing is a safety rule, allowed only when no other action is legal. If every player passes in a row, no move can ever become legal again, so the game ends and the usual scoring applies **(call)**. With 25 or 30 tokens this happened in about 0.3% of simulated games.
 
 ### Paying
 Price, minus the row reduction, minus your discounts, never below 0 for any ingredient. A held dish locks the row reduction it had when held; your current discounts still apply when you buy it. Ingredients are spent first and wasabi fills the gaps. The player may swap in wasabi before confirming. Payment returns to the supply.

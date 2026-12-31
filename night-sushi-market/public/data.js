@@ -6,7 +6,7 @@
     { id: 'egg', name: 'Trứng' }, { id: 'nori', name: 'Rong biển' }, { id: 'wasabi', name: 'Wasabi' },
   ];
   const WASABI = 5;
-  const RULES = { target: 20, tokens: 10, hold: 3, take: 3, alike: 2, wasabi: 4, supply: { 2: 5, 3: 6 }, show: { 2: 3, 3: 4 }, visitorPoints: 3 };
+  const RULES = { target: 20, tokens: 10, hold: 3, take: 3, alike: 2, wasabi: 5, supply: { 2: 4, 3: 5 }, show: { 2: 3, 3: 4 }, visitorPoints: 3 };
   const COUNTERS = [{ id: 'basic', name: 'Sơ Cấp' }, { id: 'middle', name: 'Trung Cấp' }, { id: 'high', name: 'Cao Cấp' }];
 
   // 8 công thức Sơ Cấp, 6 Trung Cấp, 4 Cao Cấp, mỗi công thức 5 món: 40, 30 và 20 món.

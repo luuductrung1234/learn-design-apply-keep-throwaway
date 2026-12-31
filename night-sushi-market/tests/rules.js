@@ -6,6 +6,7 @@ const go = (s, m) => E.applyMove(s, m).state, fresh = (c = 2) => E.newGame(c, 7)
 test('dữ liệu: 90 món (40, 30, 20), tên không trùng, nguyên liệu chính ít nhất 2', () => {
   assert.deepEqual([0, 1, 2].map(c => D.DISHES.filter(d => d.counter === c).length), [40, 30, 20]); assert.ok(D.DISHES.every(d => d.name)); assert.equal(new Set(D.DISHES.map(d => d.name)).size, 90); assert.ok(D.DISHES.every(d => d.cost[d.main] >= 2));
 });
+test('số nguyên liệu theo số người: 25 và 30, tính cả 5 wasabi', () => { assert.deepEqual(E.newGame(2, 1).supply, [4, 4, 4, 4, 4, 5]); assert.deepEqual(E.newGame(3, 1).supply, [5, 5, 5, 5, 5, 5]); });
 test('cùng seed cho cùng ván', () => assert.deepEqual(E.newGame(3, 42), E.newGame(3, 42)));
 test('lấy nguyên liệu: hợp lệ và không hợp lệ', () => {
   const s = fresh(); assert.equal(E.problem(s, { type: 'collect', take: [2, 0, 0, 0, 0] }), null); assert.equal(E.problem(s, { type: 'collect', take: [1, 1, 1, 0, 0] }), null);
@@ -20,7 +21,7 @@ test('giới hạn 10 và trả lại', () => {
 });
 test('giữ món: nhận wasabi, tối đa 3, hết wasabi vẫn giữ được', () => {
   let s = fresh(); const id = s.market[0][2]; let g = go(s, { type: 'hold', col: 0, row: 2 });
-  assert.deepEqual(g.players[0].held, [{ id, row: 2 }]); assert.equal(g.players[0].tok[5], 1); assert.equal(g.supply[5], 3);
+  assert.deepEqual(g.players[0].held, [{ id, row: 2 }]); assert.equal(g.players[0].tok[5], 1); assert.equal(g.supply[5], 4);
   s = fresh(); s.supply[5] = 0; assert.equal(go(s, { type: 'hold', col: 0, row: 0 }).players[0].tok[5], 0);
   s.players[0].held = [1, 2, 3].map(x => ({ id: x, row: 0 })); assert.ok(E.problem(s, { type: 'hold', col: 0, row: 0 }));
 });
@@ -44,6 +45,10 @@ test('một khách tự ghé, nhiều khách phải chọn', () => {
 });
 test('bỏ lượt chỉ khi hết nước đi', () => {
   const s = fresh(); assert.ok(E.problem(s, { type: 'pass' })); s.supply = [...none]; s.market = s.market.map(() => [null, null, null]); assert.deepEqual(E.legalMoves(s), [{ type: 'pass' }]); assert.equal(go(s, { type: 'pass' }).turn, 1);
+});
+test('mọi quán đều phải bỏ lượt thì chợ đóng cửa sớm', () => {
+  for (const c of [2, 3]) { let s = fresh(c); s.supply = [...none]; s.market = s.market.map(() => [null, null, null]); s.players[1].pts = 5; for (let i = 0; i < c; i++) { assert.ok(!s.over); s = go(s, { type: 'pass' }); } assert.ok(s.over && s.stuck); assert.deepEqual(E.winners(s), [1]); }
+  let s = fresh(); s.idle = 1; s = go(s, { type: 'collect', take: [1, 0, 0, 0, 0] }); assert.equal(s.idle, 0); assert.ok(!s.over);
 });
 test('đủ 20 điểm thì chơi hết vòng', () => {
   let s = fresh(3); s.players[0].pts = 20; const m = { type: 'collect', take: [1, 1, 1, 0, 0] }; s = go(s, m); assert.ok(s.last && !s.over); s = go(s, m); assert.ok(!s.over); s = go(s, m); assert.ok(s.over); assert.deepEqual(E.legalMoves(s), []);

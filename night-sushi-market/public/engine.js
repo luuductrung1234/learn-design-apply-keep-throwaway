@@ -111,10 +111,11 @@
       const v = ready.length === 1 ? ready[0] : m.visitor; if (!ready.includes(v)) throw new Error('Hãy chọn một vị khách.');
       g.visitors = g.visitors.filter(x => x !== v); p.visitors.push(v); p.pts += RULES.visitorPoints; events.push({ type: 'visitor', id: v });
     }
-    g.quiet = m.type === 'buy' ? 0 : s.quiet + 1;
+    g.quiet = m.type === 'buy' ? 0 : s.quiet + 1; g.idle = m.type === 'pass' ? (s.idle || 0) + 1 : 0; // idle: số lượt bỏ liên tiếp
     if (p.pts >= RULES.target && !g.last) { g.last = true; events.push({ type: 'last' }); }
     g.turn = (g.turn + 1) % g.players.length;
     if (g.turn === 0) { if (g.last) { g.over = true; events.push({ type: 'over', winners: winners(g) }); } else g.round++; }
+    if (!g.over && g.idle >= g.players.length) { g.over = g.stuck = true; events.push({ type: 'over', winners: winners(g) }); } // không quán nào còn nước đi: chợ đóng cửa sớm
     return { state: g, events };
   }
   function winners(s) { // điểm cao nhất, rồi ít món hơn, rồi nhiều khách hơn, rồi đồng hạng
