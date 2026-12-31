@@ -25,7 +25,7 @@ for (const count of [2, 3]) {
   console.log(`  thắng theo chỗ ngồi: ${seat.map(x => pct(x / done)).join(' / ')} (công bằng là ${pct(1 / count)})`);
   console.log(`  số lượt mỗi người: 10% ${at(.1)}, giữa ${at(.5)}, 90% ${at(.9)}`);
   console.log(`  mỗi người một ván: món theo quầy ${from.map(x => (x / done / count).toFixed(1)).join(' / ')}, khách ${(guests / done / count).toFixed(2)}`);
-  for (let r = 0; r < 9; r++) { const b = bought.slice(r * 5, r * 5 + 5); console.log(`  công thức ${r + 1} (${D.DISHES[r * 5].pts} điểm): mua ${(E.sum(b.map(x => x[0])) / done / 5).toFixed(2)} lần mỗi ván, người mua thắng ${b.map(x => x[0] ? pct(x[1] / x[0]) : '-').join(' ')}`); }
+  for (let r = 0; r < 9; r++) { const b = bought.slice(r * 5, r * 5 + 5); console.log(`  công thức ${r + 1} (${D.DISHES[r * 5].pts} điểm): nấu ${(E.sum(b.map(x => x[0])) / done / 5).toFixed(2)} lần mỗi ván, người nấu thắng ${b.map(x => x[0] ? pct(x[1] / x[0]) : '-').join(' ')}`); }
 }
 if (part === 'all' || part === 'level') { let hard = 0, lost = 0; for (let i = 0; i < games; i++) { const me = i % 2, s = match(me ? ['easy', 'hard'] : ['hard', 'easy'], 1e6 + i); if (!s) { lost++; continue; } const w = E.winners(s); if (w.includes(me)) hard += 1 / w.length; }
 console.log(`\nMáy khó thắng máy dễ: ${pct(hard / (games - lost))}, không kết thúc ${lost}`); }

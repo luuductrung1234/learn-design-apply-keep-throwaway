@@ -8,6 +8,8 @@ An engine-building game for the browser, set in a night sushi market. Collect in
 
 It is an original game in a familiar genre. Name, setting, dishes, prices, points, visitors, board, wording and art are all made for this project. Do not transcribe or adapt card lists, artwork, layout or text from any published game.
 
+**Story (owner, 2026-12-31):** each player owns a sushi shop. Shops compete for ingredients to earn the license to cook each dish. In the game's text, "buy" is *nấu món* (cook), "hold" is *giữ giấy phép* (reserve a license), a price is the ingredients needed, and a discount is *bếp quen tay* (a practised kitchen needs 1 less). Never describe players as buying dishes. This document keeps buy, hold, price and discount as rule terms, matching the code.
+
 ### Goals
 - PvP for 2 or 3 people sharing one screen.
 - PvE for one person against 1 or 2 computer opponents.

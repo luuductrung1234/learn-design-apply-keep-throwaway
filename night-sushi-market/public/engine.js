@@ -15,7 +15,7 @@
     if (count !== 2 && count !== 3) throw new Error('Chỉ chơi 2 hoặc 3 người.');
     const rnd = dice(seed), decks = [0, 1, 2].map(c => shuffle(DISHES.filter(d => d.counter === c).map(d => d.id), rnd));
     return {
-      seed, turn: 0, round: 1, quiet: 0, // quiet: số lượt liên tiếp chưa ai mua món
+      seed, turn: 0, round: 1, quiet: 0, // quiet: số lượt liên tiếp chưa ai nấu món
       last: false, over: false,
       supply: [...zeros(5).map(() => RULES.supply[count]), RULES.wasabi],
       market: decks.map(d => [d.pop(), d.pop(), d.pop()]), decks,
@@ -59,16 +59,16 @@
     }
     if (m.type === 'hold') {
       if (m.from === 'held' || !target(s, m)) return 'Không có món ở ô này.';
-      if (p.held.length >= RULES.hold) return `Chỉ giữ tối đa ${RULES.hold} món.`;
+      if (p.held.length >= RULES.hold) return `Chỉ giữ tối đa ${RULES.hold} giấy phép.`;
       return checkBack(p.tok.map((n, i) => n + (i === WASABI && s.supply[WASABI] ? 1 : 0)));
     }
     if (m.type === 'buy') {
       const t = target(s, m); if (!t) return 'Không có món ở ô này.';
-      if (sum(back)) return 'Mua món thì không cần trả lại.';
-      if (!canBuy(p, t.id, t.row)) return 'Chưa đủ nguyên liệu.';
+      if (sum(back)) return 'Nấu món thì không cần trả lại nguyên liệu.';
+      if (!canBuy(p, t.id, t.row)) return 'Chưa đủ nguyên liệu để được cấp phép.';
       if (!m.pay) return null;
       const need = priceFor(p, t.id, t.row);
-      if (!whole(m.pay, 6) || m.pay.some((n, i) => n > p.tok[i] || (i < 5 && n > need[i])) || sum(m.pay) !== sum(need)) return 'Cách trả chưa đúng.';
+      if (!whole(m.pay, 6) || m.pay.some((n, i) => n > p.tok[i] || (i < 5 && n > need[i])) || sum(m.pay) !== sum(need)) return 'Nguyên liệu nộp chưa đúng.';
       return null;
     }
     if (m.type === 'pass') return actions(s).length ? 'Vẫn còn nước đi khác.' : null;

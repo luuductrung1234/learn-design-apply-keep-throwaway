@@ -20,13 +20,13 @@
     s.market.forEach(col => col.forEach((id, row) => { if (id !== null) look(id, row, .85); })); p.held.forEach(h => look(h.id, h.row, 1)); goals.sort((a, b) => b - a);
     return p.pts + (p.pts >= RULES.target ? 50 : 0) + sum(p.bonus.map(n => Math.min(n, 5))) * 1.3 * grow + .6 * ((goals[0] || 0) + .5 * (goals[1] || 0) + .25 * (goals[2] || 0)) + .03 * sum(p.tok) + .12 * p.tok[WASABI] - .15 * p.held.length;
   }
-  function nearest(s, p) { // số nguyên liệu còn thiếu cho món gần mua được nhất
+  function nearest(s, p) { // số nguyên liệu còn thiếu cho món gần nấu được nhất
     let best = 99; const look = (id, row) => { best = Math.min(best, Math.max(0, sum(E.missing(p, id, row)) - p.tok[WASABI])); };
     s.market.forEach(col => col.forEach((id, row) => { if (id !== null) look(id, row); })); p.held.forEach(h => look(h.id, h.row)); return best;
   }
   function score(s, m, me, lv, grow) {
     const g = E.applyMove(s, m).state, p = g.players[me]; let v = worth(g, p, grow) - .3 * sum(m.back || []); // đổi qua đổi lại nguyên liệu thì tốn lượt
-    const rush = Math.max(0, s.quiet - 5 * s.players.length) * .3; // lâu không ai mua thì sốt ruột: dồn vào món gần nhất rồi mua, để ván không lặp mãi
+    const rush = Math.max(0, s.quiet - 5 * s.players.length) * .3; // lâu không ai nấu thì sốt ruột: dồn vào món gần nhất rồi nấu, để ván không lặp mãi
     if (rush) v += m.type === 'buy' ? 3 * rush : -rush * nearest(g, p);
     if (lv.visitors) v += lv.visitors * sum(g.visitors.map(id => visitorHope(p, id)));
     if (lv.rivals) g.players.forEach((q, i) => { if (i === me) return; let best = 0; g.market.forEach(col => col.forEach((id, row) => { if (id !== null && E.canBuy(q, id, row)) best = Math.max(best, DISHES[id].pts + 1); })); v -= lv.rivals * best; });

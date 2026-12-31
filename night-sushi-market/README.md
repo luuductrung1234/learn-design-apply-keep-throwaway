@@ -1,6 +1,6 @@
 # Chợ Sushi Đêm
 
-Game gom nguyên liệu và làm món trong một khu chợ đêm pixel, với luật, món, khách và tranh riêng. Chơi 2 hoặc 3 người trên cùng một màn hình, hoặc đấu với 1 hay 2 máy. Cách chơi: xem [HUONG-DAN-CHOI.md](HUONG-DAN-CHOI.md).
+Mỗi người chơi là chủ một quán sushi trong khu chợ đêm pixel. Các quán tranh nhau nguyên liệu để được cấp phép nấu từng món, rồi đón khách bằng thực đơn của mình. Luật, món, khách và tranh đều làm riêng cho game này. Chơi 2 hoặc 3 người trên cùng một màn hình, hoặc đấu với 1 hay 2 máy. Cách chơi: xem [HUONG-DAN-CHOI.md](HUONG-DAN-CHOI.md).
 
 Viết bằng HTML, CSS và JavaScript thuần. Không framework, không bước build, không máy chủ, chạy được trên GitHub Pages.
 
@@ -30,7 +30,7 @@ Có thể chạy từng phần cùng lúc: `node tests/balance.js 500 2`, `node 
 
 | Muốn | Sửa ở đâu |
 |---|---|
-| Điểm và giá món | `RECIPES` trong `data.js` |
+| Điểm và nguyên liệu cần của món | `RECIPES` trong `data.js` |
 | Điểm để thắng, giới hạn, số nguyên liệu | `RULES` trong `data.js` |
 | Khách và bộ món họ thích | `VISITORS` trong `data.js` |
 | Màu sắc | dòng `:root` trong `style.css` |

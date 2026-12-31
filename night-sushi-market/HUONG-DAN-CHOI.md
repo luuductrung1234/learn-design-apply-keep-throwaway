@@ -1,20 +1,22 @@
 # Hướng dẫn chơi Chợ Sushi Đêm
 
-Mua món để ghi điểm và được giảm giá cho những món sau. Khi có người đạt **20 điểm**, cả bàn chơi nốt vòng đó rồi so điểm.
+Bạn là chủ một quán sushi. Các quán tranh nhau nguyên liệu để được cấp phép nấu từng món. Món đã nấu cho điểm và giúp bếp quen tay, nên những món sau cần ít nguyên liệu hơn.
+
+Khi có quán đạt **20 điểm**, cả bàn chơi nốt vòng đó rồi so điểm.
 
 ## Mỗi lượt làm một việc
 
 - **Lấy nguyên liệu:** từ 1 đến 3 cái, tối đa 2 cái giống nhau.
-- **Giữ món:** cất một món cho riêng bạn và nhận 1 wasabi nếu chợ còn. Giữ tối đa 3 món.
-- **Mua món:** từ chợ hoặc từ các món đang giữ.
+- **Giữ giấy phép:** giữ trước giấy phép của một món để quán khác không giành mất, và nhận 1 wasabi nếu chợ còn. Giữ tối đa 3 giấy phép.
+- **Nấu món:** nộp đủ nguyên liệu để được cấp phép. Món có thể ở chợ hoặc trong các giấy phép đang giữ.
 
 Chọn xong thì bấm nút xác nhận. **Bỏ chọn** để làm lại. Lượt đã xác nhận thì không lấy lại được.
 
-## Giá món
+## Nguyên liệu cần cho mỗi món
 
-- Món mới ra ở hàng trên và đủ giá. Khi một món rời chợ, các món phía trên trượt xuống.
-- Hàng giữa bớt 1 nguyên liệu chính, hàng dưới bớt 2. Giữ món thì khóa luôn mức giảm đó.
-- Mỗi món đã mua giảm mãi mãi 1 nguyên liệu, in ở góc trên bên phải của món.
+- Món mới ra ở hàng trên và cần đủ nguyên liệu. Khi một món rời chợ, các món phía trên trượt xuống.
+- Hàng giữa bớt 1 nguyên liệu chính, hàng dưới bớt 2. Giữ giấy phép thì khóa luôn mức bớt đó.
+- **Bếp quen tay:** mỗi món đã nấu giúp các món sau cần ít hơn 1 nguyên liệu, in ở góc trên bên phải của món.
 - Wasabi thay được cho mọi nguyên liệu.
 
 ## Giới hạn
@@ -23,11 +25,11 @@ Cuối lượt có tối đa 10 nguyên liệu, tính cả wasabi. Nếu dư, b�
 
 ## Khách ghé chợ
 
-Khách tự ghé người đầu tiên mua đủ bộ món họ thích và cho 3 điểm. Mỗi lượt tối đa một khách. Món đang giữ không tính.
+Khách tự ghé quán đầu tiên có đủ thực đơn họ thích và cho 3 điểm. Mỗi lượt tối đa một khách. Giấy phép đang giữ không tính.
 
 ## Bằng điểm
 
-Ai mua ít món hơn thắng, rồi tới ai có nhiều khách hơn. Vẫn bằng thì đồng hạng.
+Quán nấu ít món hơn thắng, rồi tới quán có nhiều khách hơn. Vẫn bằng thì đồng hạng.
 
 ## Cần giải thích?
 
