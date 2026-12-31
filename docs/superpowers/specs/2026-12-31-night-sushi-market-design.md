@@ -116,7 +116,11 @@ Everything players own is visible, including held dishes. An opponent's held dis
 
 The current player's panel also has a menu button with the number of dishes cooked. It opens that shop's dishes, held licenses, ingredients and visitors, and works during other players' turns.
 
+Each shop's box always shows, for every ingredient, the number in hand and the permanent saving earned from licenses (in green).
+
 Each visitor's box always shows their requirement: a small ingredient icon, or a square in the counter's colour, with the number of cooked dishes needed. Numbers the current player already meets are green.
+
+**PvP fairness (owner):** every player has an identical status box, with the same size, content and position all game. The current player's box is only highlighted. The bottom panel is a shared tray for whoever's turn it is, without score or ingredient totals. Tapping any box opens that shop. The larger personal panel is for PvE only.
 
 ### Laptop and iPad landscape
 Opponents on the left, market in the centre, supply and visitors on the right, current player's panel along the bottom. Everything stays upright.

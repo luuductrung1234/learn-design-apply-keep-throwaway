@@ -37,6 +37,10 @@ Quán nấu ít món hơn thắng, rồi tới quán có nhiều khách hơn. V�
 
 Bấm nút **Thực đơn** để xem các món đã nấu, giấy phép đang giữ và khách đã ghé. Chạm vào quán khác để xem quán đó.
 
+Khi chơi cùng bạn, mọi quán có ô giống nhau và đứng yên một chỗ. Chạm vào ô của quán nào để xem quán đó, kể cả quán mình. Bảng bên dưới là chỗ thao tác chung cho quán đang tới lượt.
+
+Trên ô của mỗi quán, số trắng là nguyên liệu đang có, số xanh là phần bếp quen tay được bớt mãi mãi.
+
 ## Cần giải thích?
 
 Rê chuột vào, nhấn giữ trên màn hình cảm ứng, hoặc bật nút **?** rồi chạm vào bất cứ thứ gì.
