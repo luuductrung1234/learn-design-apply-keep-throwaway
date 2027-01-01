@@ -67,7 +67,7 @@ Mỗi issue mang một nhãn phạm vi (tên app hoặc `repo`), và issue mang 
    ```bash
    gh api repos/{owner}/{repo}/issues/<cha>/sub_issues -F sub_issue_id=<id>
    ```
-5. Không tự thêm issue vào board. Workflow `Projects board` thêm issue khi nó được gắn nhãn trùng tên app. App chưa có trong `boards` của `.github/projects.json` thì báo người dùng.
+5. Không tự thêm issue hay tạo board. Workflow `Projects board` thêm issue khi nó được gắn nhãn trùng tên app, và tự tạo board cho app mới. Workflow comment yêu cầu tạo board thì báo người dùng, xem `.github/PROJECTS.md`.
 
 ## 4. Tạo PR
 

@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Trung Luu. All rights reserved. See LICENSE in the repository.
 // Thực thi các luật trong .github/projects.json lên GitHub Projects. Chạy bởi .github/workflows/projects.yml.
+// App mới chưa có board thì tạo board; không tạo được thì báo lỗi và comment yêu cầu tạo tay.
 // Issue và nhãn dùng GITHUB_TOKEN. Board dùng PROJECTS_TOKEN, vì GITHUB_TOKEN không truy cập được Projects.
-import { readdir, readFile } from 'node:fs/promises';
+import { access, readdir, readFile } from 'node:fs/promises';
 
 const env = process.env;
 const api = env.GITHUB_API_URL || 'https://api.github.com';
@@ -80,6 +81,24 @@ const ITEMS = `query($content: ID!) {
   }
 }`;
 
+const OWNER = `query($owner: String!) {
+  repositoryOwner(login: $owner) { id }
+}`;
+
+// Bản sao giữ field, cột Status, view và workflow của board mẫu, trừ Auto-add.
+const COPY = `mutation($project: ID!, $owner: ID!, $title: String!) {
+  copyProjectV2(input: { projectId: $project, ownerId: $owner, title: $title }) {
+    projectV2 {
+      id title url
+      field(name: "Status") { ... on ProjectV2SingleSelectField { id options { id name } } }
+    }
+  }
+}`;
+
+const LINK = `mutation($project: ID!, $repository: ID!) {
+  linkProjectV2ToRepository(input: { projectId: $project, repositoryId: $repository }) { clientMutationId }
+}`;
+
 // Thêm một mục đã có trên board thì GitHub trả về chính mục đó.
 const ADD = `mutation($project: ID!, $content: ID!) {
   addProjectV2ItemById(input: { projectId: $project, contentId: $content }) { item { id } }
@@ -91,42 +110,170 @@ const SET = `mutation($project: ID!, $item: ID!, $field: ID!, $option: String!) 
   }) { projectV2Item { id } }
 }`;
 
+// ---------- App ----------
+
+// App là thư mục có index.html, ngay trong đó hoặc trong public/. Tên không phải app thì không có board.
+const isApp = (name) => !name.startsWith('.') && !config.no_board.includes(name.toLowerCase());
+
+async function appFolders() {
+  const apps = [];
+  for (const entry of await readdir('.', { withFileTypes: true })) {
+    if (!entry.isDirectory() || !isApp(entry.name)) continue;
+    const found = await Promise.all(
+      ['index.html', 'public/index.html'].map((file) => access(`${entry.name}/${file}`).then(() => true, () => false)),
+    );
+    if (found.includes(true)) apps.push(entry.name);
+  }
+  return apps;
+}
+
+async function specFiles() {
+  const files = await readdir(specDir).catch(() => []);
+  return files.filter((f) => f.endsWith('.md')).sort().map((f) => `${specDir}/${f}`);
+}
+
+async function readSpec(path) {
+  return parseSpec(await readFile(path, 'utf8'));
+}
+
+// Tên app lấy từ thư mục và từ "app:" của spec, vì spec thường có trước code.
+async function appNames() {
+  const specApps = await Promise.all((await specFiles()).map(async (path) => (await readSpec(path)).app));
+  return [...new Set([...(await appFolders()), ...specApps.filter((app) => app && isApp(app))])];
+}
+
+// ---------- Board ----------
+
+const sameName = (a, b) => a.toLowerCase() === b.toLowerCase();
+const findBoard = (boards, name) => [...boards.values()].find((b) => sameName(b.name, name));
+
+let projects = []; // board đang mở của owner
+let boardsError = env.PROJECTS_TOKEN ? '' : 'Chưa có secret PROJECTS_TOKEN.';
+
+// Board dùng được thì thêm vào boards. Thiếu field hoặc cột Status thì báo lỗi.
+function useBoard(boards, name, project) {
+  if (!project.field?.options) {
+    fail(`Board "${name}" không có field Status dạng chọn một.`);
+    return null;
+  }
+  const options = new Map(project.field.options.map((o) => [o.name.toLowerCase(), o.id]));
+  const names = project.field.options.map((o) => o.name).join(', ');
+  log(`Board "${name}": Status gồm ${names}.`);
+  for (const status of Object.values(config.rules).map((rule) => rule.status).filter(Boolean)) {
+    if (!options.has(status.toLowerCase())) fail(`Board "${name}" thiếu Status "${status}". Đang có: ${names}.`);
+  }
+  const board = { name, id: project.id, field: project.field.id, options };
+  boards.set(name.toLowerCase(), board);
+  return board;
+}
+
 async function loadBoards() {
   const boards = new Map();
-  if (!env.PROJECTS_TOKEN) {
-    warn('Chưa có secret PROJECTS_TOKEN nên bỏ qua phần board. Xem .github/PROJECTS.md.');
+  if (boardsError) {
+    warn(`${boardsError} Bỏ qua phần board. Xem .github/PROJECTS.md.`);
     return boards;
   }
 
-  const projects = [];
-  let after = null;
-  do {
-    const owner = (await graphql(PROJECTS, { owner: config.owner, after })).repositoryOwner;
-    const { nodes, pageInfo } = owner.projectsV2;
-    projects.push(...nodes.filter((p) => p && !p.closed));
-    after = pageInfo.hasNextPage ? pageInfo.endCursor : null;
-  } while (after);
+  try {
+    let after = null;
+    do {
+      const owner = (await graphql(PROJECTS, { owner: config.owner, after })).repositoryOwner;
+      const { nodes, pageInfo } = owner.projectsV2;
+      projects.push(...nodes.filter((p) => p && !p.closed));
+      after = pageInfo.hasNextPage ? pageInfo.endCursor : null;
+    } while (after);
+  } catch (error) {
+    boardsError = `Không đọc được board: ${error.message}`;
+    fail(boardsError);
+    return boards;
+  }
 
-  const wanted = Object.values(config.rules).map((rule) => rule.status).filter(Boolean);
-  for (const name of config.boards) {
-    const project = projects.find((p) => p.title.toLowerCase() === name.toLowerCase());
-    if (!project) {
-      warn(`Không thấy board "${name}" của ${config.owner}.`);
-      continue;
-    }
-    if (!project.field?.options) {
-      fail(`Board "${name}" không có field Status dạng chọn một.`);
-      continue;
-    }
-    const options = new Map(project.field.options.map((o) => [o.name.toLowerCase(), o.id]));
-    const names = project.field.options.map((o) => o.name).join(', ');
-    log(`Board "${name}": Status gồm ${names}.`);
-    for (const status of wanted) {
-      if (!options.has(status.toLowerCase())) fail(`Board "${name}" thiếu Status "${status}". Đang có: ${names}.`);
-    }
-    boards.set(name, { name, id: project.id, field: project.field.id, options });
+  for (const name of await appNames()) {
+    const project = projects.find((p) => sameName(p.title, name));
+    if (project) useBoard(boards, name, project);
   }
   return boards;
+}
+
+async function createBoard(name) {
+  const template = projects.find((p) => sameName(p.title, config.template));
+  if (!template) throw new Error(`không thấy board mẫu "${config.template}"`);
+  const owner = (await graphql(OWNER, { owner: config.owner })).repositoryOwner;
+  const { copyProjectV2 } = await graphql(COPY, { project: template.id, owner: owner.id, title: name });
+  const project = copyProjectV2.projectV2;
+  projects.push(project);
+  log(`::notice::Đã tạo board "${name}" từ mẫu "${config.template}": ${project.url}`);
+  // Liên kết chỉ để board hiện ở tab Projects của repo, nên hỏng cũng không sao.
+  try {
+    const { node_id } = await rest('GET', '');
+    await graphql(LINK, { project: project.id, repository: node_id });
+  } catch (error) {
+    warn(`Chưa liên kết được board "${name}" với repo: ${error.message}`);
+  }
+  return project;
+}
+
+const attempted = new Set(); // mỗi app chỉ thử tạo và báo một lần trong một lượt chạy
+
+// Trả về board của app, tạo nếu chưa có. Không có được thì báo lỗi và comment vào PR hoặc issue.
+async function ensureBoard(boards, name, numbers) {
+  const existing = findBoard(boards, name);
+  if (existing) return existing;
+  if (attempted.has(name.toLowerCase())) return null;
+  attempted.add(name.toLowerCase());
+
+  let reason = boardsError;
+  if (!reason) {
+    const project = projects.find((p) => sameName(p.title, name));
+    if (project) return useBoard(boards, name, project);
+    try {
+      return useBoard(boards, name, await createBoard(name));
+    } catch (error) {
+      reason = `Không tạo được board: ${error.message}`;
+    }
+  }
+  fail(`App "${name}" chưa có board. ${reason}`);
+  await askForBoard(name, reason, await numbers());
+  return null;
+}
+
+async function askForBoard(name, reason, numbers) {
+  const marker = `<!-- board-missing: ${name} -->`;
+  const guide = `${env.GITHUB_SERVER_URL || 'https://github.com'}/${repo}/blob/${env.GITHUB_SHA}/.github/PROJECTS.md#tạo-board-bằng-tay`;
+  const body = `${marker}
+### Cần tạo board cho app \`${name}\`
+
+Workflow **Projects board** không tự tạo được board này.
+
+> ${reason.replace(/\s+/g, ' ')}
+
+Hãy tạo board tên \`${name}\` của \`${config.owner}\` theo [hướng dẫn](${guide}), rồi chạy lại job đã hỏng (**Re-run failed jobs**).`;
+
+  if (!numbers.length) warn(`Không có PR nào để comment yêu cầu tạo board "${name}".`);
+  for (const number of numbers) {
+    try {
+      const comments = await pages(`/issues/${number}/comments`);
+      if (comments.some((c) => c.body?.includes(marker))) continue;
+      await rest('POST', `/issues/${number}/comments`, { body });
+      log(`Comment vào #${number} yêu cầu tạo board "${name}".`);
+    } catch (error) {
+      warn(`Không comment được vào #${number}: ${error.message}`);
+    }
+  }
+}
+
+// PR của lượt chạy này. Khi push thì tìm PR đang mở của nhánh.
+async function currentPullRequests() {
+  if (event.pull_request) return [event.pull_request.number];
+  if (event.issue) return [event.issue.number];
+  const branch = env.GITHUB_REF_NAME;
+  if (!branch) return [];
+  const head = encodeURIComponent(`${repo.split('/')[0]}:${branch}`);
+  const open = await rest('GET', `/pulls?state=open&head=${head}`).catch((error) => {
+    warn(`Không tìm được PR của nhánh: ${error.message}`);
+    return [];
+  });
+  return open.map((pr) => pr.number);
 }
 
 const itemsOf = async (issue) => (await graphql(ITEMS, { content: issue.node_id })).node.projectItems.nodes;
@@ -183,7 +330,7 @@ async function createIssue(app, title, body) {
 
 // Issue mới, hoặc chưa có status (ví dụ lần trước thiếu token), thì đặt status ban đầu.
 async function place(boards, app, issue, isNew, status) {
-  const board = [...boards.values()].find((b) => b.name.toLowerCase() === app.toLowerCase());
+  const board = findBoard(boards, app);
   if (!board || issue.state === 'closed') return;
   if (!isNew && (await itemsOf(issue)).some((i) => i.project.id === board.id && i.fieldValueByName)) return;
   await setStatus(board, issue, status);
@@ -192,10 +339,8 @@ async function place(boards, app, issue, isNew, status) {
 async function syncSpecs(boards) {
   const rule = config.rules.spec_added;
   if (!rule) return;
-  const files = await readdir(specDir).catch(() => []);
-  for (const file of files.filter((f) => f.endsWith('.md')).sort()) {
-    const path = `${specDir}/${file}`;
-    const { app, title, tasks } = parseSpec(await readFile(path, 'utf8'));
+  for (const path of await specFiles()) {
+    const { app, title, tasks } = await readSpec(path);
     if (!app) {
       log(`Bỏ qua ${path}: không có "app:" ở đầu file.`);
       continue;
@@ -211,7 +356,9 @@ async function syncSpecs(boards) {
     const marker = `<!-- spec: ${path} -->`;
     let parent = find(marker);
     const isNew = !parent;
-    parent ??= await createIssue(app, title ?? file, `Tạo tự động từ spec: [${path}](${url})\n\n${marker}`);
+    parent ??= await createIssue(app, title ?? path.slice(specDir.length + 1), `Tạo tự động từ spec: [${path}](${url})\n\n${marker}`);
+    // Không đọc được board thì chỉ báo lỗi với app vừa có issue đầu tiên, vì app cũ có thể đã có board.
+    if (isApp(app) && (!boardsError || !issues.length)) await ensureBoard(boards, app, currentPullRequests);
     await place(boards, app, parent, isNew, rule.status);
 
     if (rule.create !== 'issue+sub-issues' || !tasks.length || parent.state === 'closed') continue;
@@ -247,12 +394,36 @@ function references(body) {
   return { closing, partial };
 }
 
+// App mới mà PR đem vào: thư mục có index.html được thêm, hoặc spec của app chưa có code.
+async function newApps(number) {
+  const files = await pages(`/pulls/${number}/files`);
+  const apps = new Set();
+  for (const { filename, previous_filename, status } of files) {
+    const name = filename.match(/^([^/]+)\/(?:public\/)?index\.html$/)?.[1];
+    // Chuyển index.html trong cùng một app thì không phải app mới.
+    if (name && isApp(name) && ['added', 'renamed', 'copied'].includes(status) && !previous_filename?.startsWith(`${name}/`)) {
+      apps.add(name);
+    }
+  }
+  const folders = await appFolders();
+  for (const { filename, status } of files) {
+    if (status === 'removed' || !filename.startsWith(`${specDir}/`) || !filename.endsWith('.md')) continue;
+    const { app } = await readSpec(filename);
+    if (app && isApp(app) && !folders.some((f) => sameName(f, app))) apps.add(app);
+  }
+  return [...apps];
+}
+
 async function onPullRequest(boards) {
   const pr = event.pull_request;
   const merged = event.action === 'closed';
   if (merged ? !pr.merged : pr.state !== 'open') return;
+  if (!merged) {
+    for (const app of await newApps(pr.number)) await ensureBoard(boards, app, currentPullRequests);
+  }
+  // Push thêm commit chỉ để kiểm tra board, không đổi status của issue.
   const rule = merged ? config.rules.pr_merged : config.rules.pr_opened;
-  if (!rule) return;
+  if (!rule || !boards.size || event.action === 'synchronize') return;
 
   const { closing, partial } = references(pr.body);
   // Khi merge, issue được "Closes" sẽ đóng và do luật issue_closed xử lý, nên không đụng tới ở đây.
@@ -275,11 +446,16 @@ const name = env.GITHUB_EVENT_NAME;
 
 if (name === 'push' || name === 'workflow_dispatch') {
   await syncSpecs(boards);
-} else if (boards.size && name === 'pull_request') {
+} else if (name === 'pull_request') {
   await onPullRequest(boards);
-} else if (boards.size && name === 'issues' && event.action === 'labeled' && config.rules.issue_labeled) {
-  // Nhãn trùng tên board thì issue lên board đó. Nhãn khác, ví dụ "repo", không khớp board nào.
-  await place(boards, event.label.name, event.issue, false, config.rules.issue_labeled.status);
+} else if (name === 'issues' && event.action === 'labeled' && config.rules.issue_labeled) {
+  // Nhãn là tên app thì issue lên board của app đó. Nhãn khác, ví dụ "repo" hay "bug", bỏ qua.
+  const label = event.label.name;
+  const app = (await appNames()).find((a) => sameName(a, label));
+  if (findBoard(boards, label) || app) {
+    await ensureBoard(boards, app ?? label, currentPullRequests);
+    await place(boards, label, event.issue, false, config.rules.issue_labeled.status);
+  }
 } else if (boards.size && name === 'issues' && event.action === 'closed' && config.rules.issue_closed) {
   await move(boards, event.issue, config.rules.issue_closed.status);
 }

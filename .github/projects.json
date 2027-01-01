@@ -1,6 +1,7 @@
 {
   "owner": "luuductrung1234",
-  "boards": ["night-sushi-market", "unfound-galaxy"],
+  "template": "night-sushi-market",
+  "no_board": ["repo", "home", "docs"],
   "rules": {
     "spec_added": { "create": "issue+sub-issues", "status": "Backlog" },
     "issue_labeled": { "status": "Backlog" },
