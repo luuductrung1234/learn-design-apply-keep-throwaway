@@ -21,7 +21,13 @@ Nguồn: [Projects: What threads pick up from your repositories](https://code.cl
 
 `.mcp.json` dùng cho Claude Code trên máy, thread chạy qua Remote Control và phiên cloud ngoài Project. Thread cloud của Project không nạp file này.
 
-Đặt biến môi trường `GITHUB_PAT` (GitHub personal access token) trước khi mở Claude Code. Không ghi token vào repo.
+Thiết lập một lần, dùng được trong VS Code (extension Claude Code) và terminal:
+
+1. Chạy `cp .env.example .env` ở thư mục gốc, rồi điền `GITHUB_PAT` (GitHub personal access token). Git không theo dõi `.env`.
+2. Mở repo, chấp nhận hộp thoại tin cậy thư mục và server `github`.
+3. Gõ `/mcp` để kiểm tra kết nối.
+
+Claude Code chạy `.claude/scripts/github-mcp-headers.sh` mỗi lần kết nối để đọc token từ `.env`. Đổi token thì kết nối lại trong `/mcp`.
 
 ## Chỉ đặt được trên claude.ai (Project settings)
 
