@@ -9,7 +9,7 @@ on:
   pull_request:
     types: [opened, reopened, edited, ready_for_review, closed]
   issues:
-    types: [closed]
+    types: [labeled, closed]
   workflow_dispatch:
 
 permissions:

@@ -3,6 +3,7 @@
   "boards": ["night-sushi-market", "unfound-galaxy"],
   "rules": {
     "spec_added": { "create": "issue+sub-issues", "status": "Backlog" },
+    "issue_labeled": { "status": "Backlog" },
     "pr_opened": { "status": "In progress" },
     "pr_merged": { "status": "In review" },
     "issue_closed": { "status": "Done" }

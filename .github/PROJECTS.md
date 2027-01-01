@@ -7,6 +7,7 @@ Sửa [`projects.json`](projects.json) để đổi cách board hoạt động. 
 | Khóa | Khi nào | Làm gì |
 |---|---|---|
 | `spec_added` | Push file trong `docs/superpowers/specs/`, ở bất kỳ nhánh nào | Tạo issue và sub-issue, đặt status ban đầu |
+| `issue_labeled` | Issue được gắn nhãn trùng tên board | Thêm issue vào board đó, đặt status ban đầu nếu chưa có |
 | `pr_opened` | Mở hoặc sửa PR có nhắc tới issue | Đổi status của issue đó |
 | `pr_merged` | Merge PR có `Part of #n` hoặc `Refs #n` | Đổi status của issue đó |
 | `issue_closed` | Đóng issue | Đổi status của issue |
@@ -22,6 +23,10 @@ Xóa một khóa trong `rules` là tắt luật đó.
 
 - `Part of #n`: merge xong, issue vẫn mở và sang **In review**. Bạn kiểm tra, đóng issue, nó sang **Done**.
 - `Closes #n`: merge xong, issue tự đóng và sang thẳng **Done**.
+
+## Issue nào lên board
+
+Chỉ issue của một app nhất định mới lên board của app đó. Workflow thêm issue dựa vào nhãn, nên không cần ai chạy `gh project` trên máy. Yêu cầu chung cho mọi app thì issue mang nhãn `repo` và không đưa vào Projects. Spec cho yêu cầu chung thì không ghi `app:`.
 
 ## Viết spec
 
@@ -65,6 +70,7 @@ Với mỗi board trong `boards`:
 
 1. Field **Status** phải có `Backlog`, `In progress`, `In review`, `Done` (hoặc sửa `projects.json` cho khớp tên cột đang có).
 2. Vào ⋯ → Workflows, tắt **Item added to project**. Workflow này đặt status mặc định và có thể ghi đè `Backlog`.
+3. Cũng ở đó, tắt **Auto-add to project**, hoặc đặt bộ lọc `is:issue label:<tên app>`. Bộ lọc rộng hơn sẽ đưa cả issue `repo` lên board.
 
 ## Kiểm tra
 
@@ -73,6 +79,6 @@ Mở tab **Actions** → **Projects board** → lần chạy gần nhất. Log l
 ## Giới hạn
 
 - Kéo thẻ trên board không kích hoạt Actions.
-- `issue_closed` và **Run workflow** chỉ hoạt động sau khi workflow có trên `main`.
+- `issue_labeled`, `issue_closed` và **Run workflow** chỉ hoạt động sau khi workflow có trên `main`.
 - PR từ fork bị bỏ qua.
 - Workflow có sẵn của GitHub Projects không tạo hay sửa được qua API.
