@@ -70,7 +70,7 @@ function floor(s) {
 const toBreak = s => 5 - s.n % 5; // còn mấy nước nữa đến đợt vỡ kế tiếp
 function paint() {
   const ms = sel === null ? [] : movesFrom(g, sel), lim = limitAt(g.n, g.r);
-  $('grid').classList.toggle('blue', g.turn < 0);
+  $('grid').classList.toggle('blue', g.turn < 0); $('men').classList.toggle('two', mode === 'two');
   cells.forEach((c, i) => {
     const m = ms.find(m => m.to === i), nx = m && play(g, m), p = g.b[i];
     c.classList.toggle('last', !!last && (last.from === i || last.to === i)); c.classList.toggle('sel', sel === i); c.classList.toggle('tip', tip === i);
