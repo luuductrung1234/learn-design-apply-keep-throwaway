@@ -92,7 +92,7 @@ flowchart LR
     CRON["Lịch: thứ Bảy 21:29 giờ Việt Nam"] --> CQ
 ```
 
-- Deploy chỉ xảy ra trên nhánh `main`. `node home/build.mjs` gom trang chủ và mọi thư mục có `index.html` vào `_site/`, rồi `node home/minify.mjs` minify `.js` và `.css` trong đó.
+- Deploy chỉ xảy ra trên nhánh `main`. `node home/build.mjs` gom trang chủ và mọi thư mục có `index.html` vào `_site/`, Khi deploy (không phải khi kiểm tra PR), `node home/minify.mjs` minify `.js` và `.css` trong đó. CodeQL luôn đọc mã gốc.
 - Projects board bỏ qua PR từ fork, và chạy lần lượt từng lượt một.
 - Issue do workflow tạo bằng `GITHUB_TOKEN` không kích hoạt lại workflow, nên workflow tự đặt chúng lên board.
 

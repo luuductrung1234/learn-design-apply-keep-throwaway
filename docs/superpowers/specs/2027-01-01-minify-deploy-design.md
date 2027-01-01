@@ -20,7 +20,9 @@ Mã nguồn xem trên trang GitHub Pages (DevTools của trình duyệt) phải 
 - `home/minify.mjs` minify tại chỗ mọi `.js`, `.css` trong `_site/` bằng esbuild (phiên bản ghim trong `package.json`).
 - Không bundle, không đặt `format`: tên ở cấp ngoài cùng được giữ, vì các script của một app dùng chung.
 - Dòng bản quyền đầu file được giữ lại.
-- `npm run build` chạy cả hai bước. Workflow deploy dùng lệnh này, cả khi kiểm tra PR.
+- Workflow deploy chỉ minify khi xuất bản lên Pages. Khi kiểm tra PR, trang được build không minify.
+- CodeQL chạy ở workflow riêng, không build, nên luôn phân tích mã gốc.
+- `npm run build` chạy cả hai bước để xem thử bản minify trên máy.
 
 ## Giới hạn
 
