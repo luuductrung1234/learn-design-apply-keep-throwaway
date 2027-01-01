@@ -36,7 +36,7 @@ Chọn xong thì bấm nút xác nhận. **Bỏ chọn** để làm lại. Lư�
 
 ## Giới hạn
 
-Cuối lượt có tối đa 10 nguyên liệu, tính cả wasabi. Nếu dư, bạn chọn cái để trả lại, nhưng không được trả loại vừa lấy.
+Cuối lượt có tối đa 10 nguyên liệu, tính cả wasabi. Nếu dư, sau khi nhận sẽ hiện hộp thoại buộc bạn chọn đủ số cái dư để trả về chợ, loại nào cũng được, kể cả wasabi hay loại vừa lấy.
 
 ## Khách ghé chợ
 

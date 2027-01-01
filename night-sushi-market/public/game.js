@@ -21,10 +21,12 @@
     if (!sel) return 0; const have = sum(S.players[S.turn].tok);
     return Math.max(0, sel.type === 'collect' ? have + sum(sel.take) - R.tokens : sel.type === 'dish' && sel.act === 'hold' ? have + (S.supply[W] ? 1 : 0) - R.tokens : 0);
   }
+  const received = () => !sel ? zero(6) : sel.type === 'collect' ? [...sel.take, 0] : zero(6).map((_, i) => +(i === W && sel.act === 'hold' && S.supply[W] > 0));
+  function anyBack(n) { const got = received(); return S.players[S.turn].tok.map((t, i) => { const k = Math.min(n, t + got[i]); n -= k; return k; }); } // tạm, để kiểm tra nước đi; người chơi chọn thật trong hộp thoại
   const picked = () => !sel ? null : sel.type === 'held' ? S.players[S.turn].held[sel.i] : sel.type === 'dish' ? { id: S.market[sel.col][sel.row], row: sel.row } : null;
   function payment() { const t = picked(), p = S.players[S.turn]; if (!t || !E.canBuy(p, t.id, t.row)) return null; const pay = E.autoPay(p, t.id, t.row); sel.swap.forEach((n, i) => { pay[i] -= n; pay[W] += n; }); return pay; }
   function move() {
-    if (sel.type === 'pass') return { type: 'pass' }; const v = sel.visitor === undefined ? {} : { visitor: sel.visitor }, back = over() ? sel.back : zero(6);
+    if (sel.type === 'pass') return { type: 'pass' }; const v = sel.visitor === undefined ? {} : { visitor: sel.visitor }, back = anyBack(over());
     if (sel.type === 'collect') return { type: 'collect', take: sel.take, back, ...v };
     if (sel.type === 'dish' && sel.act === 'hold') return { type: 'hold', col: sel.col, row: sel.row, back, ...v };
     const pay = payment(), at = sel.type === 'held' ? { from: 'held', i: sel.i } : { from: 'market', col: sel.col, row: sel.row }; return { type: 'buy', ...at, ...(pay ? { pay } : {}), ...v };
@@ -56,12 +58,11 @@
     $('market').innerHTML = m; const take = sel && sel.type === 'collect' ? sel.take : zero(5);
     $('supply').innerHTML = S.supply.map((n, i) => { const t = take[i] || 0; return `<button class="ing ${t ? 'sel' : ''} ${n && i < 5 ? '' : 'off'}" data-sup="${i}" data-act="ing:${i}" data-tip="ing:${i}" aria-label="${D.ING[i].name}, chợ còn ${n - t}">${icon(i)}<b>${n - t}</b>${t ? `<span class="plus">+${t}</span>` : ''}</button>`; }).join('');
 
-    const need = over(), t = picked(), gain = i => (take[i] || 0) + (i === W && sel && sel.act === 'hold' && S.supply[W] ? 1 : 0); let body, solo = 'solo';
-    if (need) body = `<p class="ask">Quá ${R.tokens} nguyên liệu: chọn ${need} cái để trả lại (${sum(sel.back)}/${need})</p><div class="has">${me.tok.map((n, i) => `<button class="cell ${sel.back[i] ? 'sel' : ''}" data-act="back:${i}" data-tip="has:${i}" aria-label="Trả lại ${D.ING[i].name}">${icon(i)}<b>${n + gain(i) - sel.back[i]}</b>${me.bonus[i] ? `<small>+${me.bonus[i]}</small>` : ''}${sel.back[i] ? `<span class="plus">−${sel.back[i]}</span>` : ''}</button>`).join('')}</div>`;
-    else if (st.guests) body = `<p class="ask">Có ${st.guests.length} khách muốn ghé. Chọn một người:</p><div class="who">${st.guests.map(v => `<button data-act="visitor:${v}" aria-pressed="${sel.visitor === v}">${img(Art.visitor(v))}${D.VISITORS[v].name}</button>`).join('')}</div>`;
+    const t = picked(), gain = i => received()[i]; let body, solo = 'solo';
+    if (st.guests) body = `<p class="ask">Có ${st.guests.length} khách muốn ghé. Chọn một người:</p><div class="who">${st.guests.map(v => `<button data-act="visitor:${v}" aria-pressed="${sel.visitor === v}">${img(Art.visitor(v))}${D.VISITORS[v].name}</button>`).join('')}</div>`;
     else if (t) {
       const d = D.DISHES[t.id], pay = payment(), miss = E.missing(me, t.id, t.row), full = me.held.length >= R.hold, buying = sel.type === 'held' || sel.act === 'buy';
-      const line = buying ? (pay ? `Nộp: ${costs(pay) || 'không cần gì'}` : `Còn thiếu: ${costs(miss)}`) : full ? `Đã giữ đủ ${R.hold} giấy phép.` : `Giữ giấy phép${S.supply[W] ? ' và nhận 1 wasabi' : '. Chợ đã hết wasabi'}.`;
+      const line = buying ? (pay ? `Nộp: ${costs(pay) || 'không cần gì'}` : `Còn thiếu: ${costs(miss)}`) : full ? `Đã giữ đủ ${R.hold} giấy phép.` : `Giữ giấy phép${S.supply[W] ? ' và nhận 1 wasabi' : '. Chợ đã hết wasabi'}.${over() ? ` Sau đó trả lại ${over()} nguyên liệu.` : ''}`;
       const swaps = buying && pay && me.tok[W] ? E.autoPay(me, t.id, t.row).map((n, i) => i < 5 && n ? `<button data-act="swap:${i}" data-tip="swap" aria-pressed="${sel.swap[i] > 0}" aria-label="Nộp wasabi thay cho ${D.ING[i].name}">${icon(i)}→${icon(W)}</button>` : '').join('') : '';
       body = `<div class="pick">${img(Art.dish(t.id))}<div><h3>${d.name}</h3><p class="list-line">★${d.pts} · quen tay ${D.ING[d.gives].name}. <span style="display:inline-flex;vertical-align:middle;gap:4px">${line}</span></p></div><div class="acts">${sel.type === 'dish' ? `<button data-act="mode:buy" data-tip="buy" aria-pressed="${sel.act === 'buy'}" class="${pay ? '' : 'faded'}">Nấu</button><button data-act="mode:hold" data-tip="hold" aria-pressed="${sel.act === 'hold'}" class="${full ? 'faded' : ''}">Giữ</button>` : ''}${swaps}</div></div>`;
     } else { solo = pvp ? 'solo' : ''; body = `${pvp ? `<p class="ask"><i>${SYM[view]}</i> Lượt của ${nameOf(view)}${S.last ? ' · Vòng cuối!' : ''}${sum(take) ? ` · ${sum(me.tok) + sum(take)}/${R.tokens} nguyên liệu` : ''}</p>` : `<div class="has">${me.tok.map((n, i) => `<div class="cell" tabindex="0" data-tip="has:${i}">${icon(i)}<b>${n + gain(i)}</b>${i < 5 && me.bonus[i] ? `<small>+${me.bonus[i]}</small>` : ''}${gain(i) ? `<span class="plus">+${gain(i)}</span>` : ''}</div>`).join('')}</div>`}<div class="holds">${[0, 1, 2].map(i => { const h = me.held[i]; return h ? `<button class="heldcard lv${D.DISHES[h.id].counter} ${E.canBuy(me, h.id, h.row) ? 'can' : ''}" data-act="held:${i}" data-tip="held:${i}" aria-label="Giấy phép đang giữ: ${D.DISHES[h.id].name}">${img(Art.dish(h.id))}★${D.DISHES[h.id].pts}</button>` : '<div class="heldcard none" tabindex="0" data-tip="slot">Ô giấy phép</div>'; }).join('')}</div>`; }
@@ -107,13 +108,38 @@
     const p = S.players[S.turn], who = nameOf(S.turn); if (m.type === 'collect') return `${who} lấy ${m.take.map((n, i) => n ? `${n} ${D.ING[i].name}` : '').filter(Boolean).join(', ')}`;
     if (m.type === 'pass') return `${who} bỏ lượt`; const id = m.from === 'held' ? p.held[m.i].id : S.market[m.col][m.row]; return `${who} ${m.type === 'buy' ? 'được phép nấu' : 'giữ giấy phép'} ${D.DISHES[id].name}`;
   }
-  async function play(m, id = run) {
+  // Nhận nguyên liệu vượt giới hạn: cho bay về quán trước, rồi buộc chọn đủ số cái trả lại mới đi tiếp.
+  async function settle(m, need) {
+    const id = run, got = received(), tok = S.players[S.turn].tok.map((n, i) => n + got[i]); locked = true; render();
+    const home = rect(`[data-player="${S.turn}"]`); got.forEach((n, i) => { if (n) Fx.fly(rect(`[data-sup="${i}"]`), home, Art.ingredient(i), n, Art.PAL[i][0]); });
+    await wait(750); if (id !== run) return;
+    const back = await askBack(tok, need); if (id === run) play({ ...m, back }, id, true);
+  }
+  function askBack(tok, need) {
+    return new Promise(done => {
+      const d = $('give'), back = zero(6); let sent = false;
+      d.innerHTML = `<h2>Trả lại ${need} nguyên liệu</h2><p>Bạn đang có ${sum(tok)}, tối đa ${R.tokens}. Chọn ${need} cái bất kỳ để trả về chợ.</p><div class="has">${tok.map((n, i) => `<button class="cell" data-give="${i}" data-always>${icon(i)}<b></b><span class="plus" hidden></span></button>`).join('')}</div><button class="btn" data-done data-always></button>`;
+      const cells = [...d.querySelectorAll('[data-give]')], ok = d.querySelector('[data-done]');
+      const paint = () => {
+        cells.forEach((c, i) => { c.classList.toggle('sel', !!back[i]); c.disabled = !tok[i]; c.setAttribute('aria-label', `${D.ING[i].name}: giữ ${tok[i] - back[i]}, trả ${back[i]}`); c.querySelector('b').textContent = tok[i] - back[i]; const p = c.querySelector('.plus'); p.textContent = `−${back[i]}`; p.hidden = !back[i]; });
+        ok.textContent = `Trả lại (${sum(back)}/${need})`; ok.setAttribute('aria-disabled', sum(back) !== need);
+      };
+      d.onclick = e => {
+        const c = e.target.closest('[data-give]');
+        if (c) { const i = +c.dataset.give; if (sum(back) < need && back[i] < tok[i]) back[i]++; else back[i] = 0; paint(); } // chạm thêm khi đã đủ thì bỏ chọn loại đó
+        else if (e.target.closest('[data-done]') && sum(back) === need) { sent = true; d.close(); done(back); }
+      };
+      d.oncancel = e => e.preventDefault(); d.onclose = () => { if (!sent && !d.open) d.showModal(); }; // không đóng được bằng phím Esc
+      paint(); d.showModal();
+    });
+  }
+  async function play(m, id = run, got = false) { // got: nguyên liệu nhận đã bay về trong settle()
     locked = true; const who = S.turn, spot = m.col !== undefined ? rect(`[data-act="dish:${m.col}:${m.row}"]`) : m.from === 'held' ? rect(who === view ? `[data-act="held:${m.i}"]` : `[data-player="${who}"]`) : null;
     if (human(who)) note = ''; const seen = Object.fromEntries(S.visitors.map(v => [v, rect(`[data-guest="${v}"]`)])), { state, events } = E.applyMove(S, m); S = state; sel = null; aim = null; const slide = events.find(e => e.type === 'slide'); dropped = slide ? { col: slide.col, row: slide.row } : null; save(); render(); dropped = null;
     const home = rect(`[data-player="${who}"]`), shop = i => rect(`[data-sup="${i}"]`), send = (list, out) => list.forEach((n, i) => { if (n) Fx.fly(out ? home : shop(i), out ? shop(i) : home, Art.ingredient(i), n, Art.PAL[i][0]); });
     for (const e of events) {
-      if (e.type === 'collect') { send(e.take); send(e.back, true); }
-      if (e.type === 'hold') { Fx.fly(spot, home, Art.dish(e.id), 1); if (e.wasabi) Fx.fly(shop(W), home, Art.ingredient(W), 1, Art.PAL[W][0]); send(e.back, true); }
+      if (e.type === 'collect') { if (!got) send(e.take); send(e.back, true); }
+      if (e.type === 'hold') { Fx.fly(spot, home, Art.dish(e.id), 1); if (e.wasabi && !got) Fx.fly(shop(W), home, Art.ingredient(W), 1, Art.PAL[W][0]); send(e.back, true); }
       if (e.type === 'buy') { send(e.pay, true); Fx.steam(spot); Fx.burst(spot, '#ffd23f', 18); stamp(spot); Fx.fly(spot, home, Art.dish(e.id), 1); }
     }
     await wait(750); if (id !== run) return;
@@ -149,13 +175,13 @@
     $('title').innerHTML = `<div class="showcase">${[17, 71, 14].map(i => img(Art.dish(i))).join('')}</div><h1>Chợ Sushi Đêm</h1><p>Tranh nguyên liệu, giành giấy phép, nấu món đãi khách. Quán nào đạt ${R.target} điểm trước?</p><div class="card">${(store.get('save') || {}).v === SAVE ? '<button class="btn" data-act="resume">Chơi tiếp ván trước</button>' : ''}${seg('mode', [['pve', 'Đấu với máy'], ['pvp', 'Chơi cùng bạn']])}${seg('count', [[2, '2 người'], [3, '3 người']])}${setup.mode === 'pvp' ? Array.from({ length: setup.count }, (_, i) => row(i, input(i, `Tên quán ${i + 1}`))).join('') : row(0, input(0, 'Tên quán của bạn')) + Array.from({ length: setup.count - 1 }, (_, i) => row(i + 1, `<span>Quán Máy ${i + 1}</span>`, seg('level' + i, [['easy', 'Dễ'], ['hard', 'Khó']]))).join('')}<button class="btn" data-act="start">Mở chợ</button><div class="links"><button class="btn soft" data-act="rules">Luật chơi</button><button class="btn soft" data-act="menu">Cài đặt</button></div></div>`; show('title');
   }
   const openDialog = html => { const d = $('dlg'); d.innerHTML = html + '<button class="btn" data-act="close" data-always>Đóng</button>'; if (!d.open) d.showModal(); d.scrollTop = 0; };
-  const RULES_PAGE = `<h2>Luật chơi</h2><p>Mỗi người là chủ một quán sushi. Các quán tranh nhau nguyên liệu để được cấp phép nấu từng món. Món đã nấu cho điểm và giúp bếp quen tay, nên những món sau cần ít nguyên liệu hơn. Khi có quán đạt ${R.target} điểm, cả bàn chơi nốt vòng đó rồi so điểm.</p><h3>Mỗi lượt làm một việc</h3><p><b>Lấy nguyên liệu:</b> tối đa ${R.take} loại khác nhau, mỗi loại 1 cái, hoặc chỉ lấy ${R.alike} cái cùng loại, khi chợ còn ít nhất ${R.alikeFrom} cái loại đó.</p><p><b>Giữ giấy phép:</b> giữ trước giấy phép của một món để quán khác không giành mất, và nhận 1 wasabi nếu chợ còn. Giữ tối đa ${R.hold} giấy phép.</p><p><b>Nấu món:</b> nộp đủ nguyên liệu để được cấp phép. Món có thể ở chợ hoặc trong các giấy phép đang giữ.</p><h3>Món trượt xuống thì cần ít hơn</h3><p>Khi một món rời chợ, các món phía trên trượt xuống. Hàng giữa bớt 1, hàng dưới bớt 2 nguyên liệu chính. Giữ giấy phép thì khóa luôn mức bớt đó.</p><h3>Bếp quen tay và wasabi</h3><p>Mỗi món đã nấu giúp các món sau cần ít hơn 1 nguyên liệu, in ở góc trên bên phải. Wasabi thay được cho mọi nguyên liệu.</p><h3>Số nguyên liệu ở chợ</h3><p>2 quán: mỗi loại ${R.supply[2]} cái. 3 quán: mỗi loại ${R.supply[3]} cái. Luôn có ${R.wasabi} wasabi.</p><h3>Giới hạn ${R.tokens} nguyên liệu</h3><p>Nếu dư vào cuối lượt, bạn chọn cái để trả lại, nhưng không được trả loại vừa lấy.</p><h3>Khách ghé chợ</h3><p>Khách tự ghé quán đầu tiên có đủ thực đơn họ thích, cho ${R.visitorPoints} điểm. Biểu tượng nhỏ cạnh khách là số món đã nấu mà họ cần: hình nguyên liệu là món quen tay loại đó, ô vuông là món thuộc cấp cùng màu (xanh lá: Sơ Cấp, vàng: Trung Cấp, xanh dương: Cao Cấp). Số màu xanh là quán bạn đã đủ. Mỗi lượt tối đa một khách. Giấy phép đang giữ không tính.</p><h3>Hết nước đi</h3><p>Quán không còn nước đi nào thì phải bỏ lượt. Nếu mọi quán đều phải bỏ lượt liên tiếp, chợ đóng cửa sớm và quán nhiều điểm nhất thắng.</p><h3>Bằng điểm</h3><p>Quán nấu ít món hơn thắng, rồi tới quán có nhiều khách hơn. Vẫn bằng thì đồng hạng.</p><h3>Xem lại quán của bạn</h3><p>Bấm nút Thực đơn để xem các món đã nấu, giấy phép đang giữ và khách đã ghé. Chạm vào quán khác để xem quán đó. Khi chơi cùng bạn, mọi quán có ô giống nhau: chạm vào ô của quán nào để xem quán đó, kể cả quán mình. Trên ô của mỗi quán, số trắng là nguyên liệu đang có, số xanh là phần bếp quen tay được bớt mãi mãi.</p><h3>Xem giải thích</h3><p>Rê chuột, nhấn giữ trên màn hình cảm ứng, hoặc bật nút ? rồi chạm.</p>`;
+  const RULES_PAGE = `<h2>Luật chơi</h2><p>Mỗi người là chủ một quán sushi. Các quán tranh nhau nguyên liệu để được cấp phép nấu từng món. Món đã nấu cho điểm và giúp bếp quen tay, nên những món sau cần ít nguyên liệu hơn. Khi có quán đạt ${R.target} điểm, cả bàn chơi nốt vòng đó rồi so điểm.</p><h3>Mỗi lượt làm một việc</h3><p><b>Lấy nguyên liệu:</b> tối đa ${R.take} loại khác nhau, mỗi loại 1 cái, hoặc chỉ lấy ${R.alike} cái cùng loại, khi chợ còn ít nhất ${R.alikeFrom} cái loại đó.</p><p><b>Giữ giấy phép:</b> giữ trước giấy phép của một món để quán khác không giành mất, và nhận 1 wasabi nếu chợ còn. Giữ tối đa ${R.hold} giấy phép.</p><p><b>Nấu món:</b> nộp đủ nguyên liệu để được cấp phép. Món có thể ở chợ hoặc trong các giấy phép đang giữ.</p><h3>Món trượt xuống thì cần ít hơn</h3><p>Khi một món rời chợ, các món phía trên trượt xuống. Hàng giữa bớt 1, hàng dưới bớt 2 nguyên liệu chính. Giữ giấy phép thì khóa luôn mức bớt đó.</p><h3>Bếp quen tay và wasabi</h3><p>Mỗi món đã nấu giúp các món sau cần ít hơn 1 nguyên liệu, in ở góc trên bên phải. Wasabi thay được cho mọi nguyên liệu.</p><h3>Số nguyên liệu ở chợ</h3><p>2 quán: mỗi loại ${R.supply[2]} cái. 3 quán: mỗi loại ${R.supply[3]} cái. Luôn có ${R.wasabi} wasabi.</p><h3>Giới hạn ${R.tokens} nguyên liệu</h3><p>Nếu dư, bạn phải chọn đủ số cái dư để trả về chợ, loại nào cũng được, kể cả wasabi hay loại vừa lấy.</p><h3>Khách ghé chợ</h3><p>Khách tự ghé quán đầu tiên có đủ thực đơn họ thích, cho ${R.visitorPoints} điểm. Biểu tượng nhỏ cạnh khách là số món đã nấu mà họ cần: hình nguyên liệu là món quen tay loại đó, ô vuông là món thuộc cấp cùng màu (xanh lá: Sơ Cấp, vàng: Trung Cấp, xanh dương: Cao Cấp). Số màu xanh là quán bạn đã đủ. Mỗi lượt tối đa một khách. Giấy phép đang giữ không tính.</p><h3>Hết nước đi</h3><p>Quán không còn nước đi nào thì phải bỏ lượt. Nếu mọi quán đều phải bỏ lượt liên tiếp, chợ đóng cửa sớm và quán nhiều điểm nhất thắng.</p><h3>Bằng điểm</h3><p>Quán nấu ít món hơn thắng, rồi tới quán có nhiều khách hơn. Vẫn bằng thì đồng hạng.</p><h3>Xem lại quán của bạn</h3><p>Bấm nút Thực đơn để xem các món đã nấu, giấy phép đang giữ và khách đã ghé. Chạm vào quán khác để xem quán đó. Khi chơi cùng bạn, mọi quán có ô giống nhau: chạm vào ô của quán nào để xem quán đó, kể cả quán mình. Trên ô của mỗi quán, số trắng là nguyên liệu đang có, số xanh là phần bếp quen tay được bớt mãi mãi.</p><h3>Xem giải thích</h3><p>Rê chuột, nhấn giữ trên màn hình cảm ứng, hoặc bật nút ? rồi chạm.</p>`;
   function menu() { openDialog(`<h2>Cài đặt</h2><label class="switch"><input type="checkbox" data-pref="music" ${prefs.music ? 'checked' : ''}> Nhạc nền</label><label class="switch"><input type="checkbox" data-pref="sound" ${prefs.sound ? 'checked' : ''}> Hiệu ứng âm thanh</label><label class="switch"><input type="checkbox" data-pref="still" ${prefs.still ? 'checked' : ''}> Giảm chuyển động</label>${$('game').hidden ? '' : '<button class="btn soft" data-act="rules" data-always>Luật chơi</button><button class="btn soft" data-act="home" data-always>Lưu và về màn đầu</button>'}`); }
   function shop(i) { // xem một quán bất kỳ, kể cả quán của mình
     const p = S.players[i], list = (ids, none) => ids.length ? `<div class="list">${ids.map(d => `<span class="lv${D.DISHES[d].counter}">${img(Art.dish(d))}${D.DISHES[d].name} ★${D.DISHES[d].pts}<i class="saves">−1${icon(D.DISHES[d].gives)}</i></span>`).join('')}</div>` : `<p>${none}</p>`; openDialog(`<h2>${SYM[i]} ${nameOf(i)}: ★${p.pts}</h2><h3>Thực đơn của quán (${p.dishes.length})</h3>${list(p.dishes, 'Chưa nấu món nào.')}<h3>Nguyên liệu và bếp quen tay</h3><div class="has">${p.tok.map((n, k) => `<div class="cell">${icon(k)}<b>${n}</b>${k < 5 ? `<small>+${p.bonus[k]}</small>` : ''}</div>`).join('')}</div><h3>Giấy phép đang giữ</h3>${list(p.held.map(h => h.id), 'Chưa giữ giấy phép nào.')}<h3>Khách đã ghé</h3>${p.visitors.length ? `<div class="list">${p.visitors.map(v => `<span>${img(Art.visitor(v))}${D.VISITORS[v].name}</span>`).join('')}</div>` : '<p>Chưa có khách.</p>'}`); }
 
   /* ---------- Thao tác ---------- */
-  const pick = o => { sel = { swap: zero(5), back: zero(6), ...o }; };
+  const pick = o => { sel = { swap: zero(5), ...o }; };
   const PLAY = {
     ing(i) {
       if (i === W) return toast('Wasabi chỉ nhận được khi giữ giấy phép.'); if (!sel || sel.type !== 'collect') pick({ type: 'collect', take: zero(5) }); const t = sel.take;
@@ -166,14 +192,13 @@
       }
       else if (!S.supply[i]) toast('Chợ đã hết nguyên liệu này.'); else if (t.some(n => n > 1)) toast(`Đã lấy ${R.alike} cái cùng loại thì không lấy thêm loại khác.`);
       else if (sum(t) >= R.take) toast(`Mỗi lượt chỉ lấy tối đa ${R.take} nguyên liệu.`); else t[i]++;
-      sel.back = zero(6); delete sel.visitor; if (!sum(t)) sel = null;
+      delete sel.visitor; if (!sum(t)) sel = null;
     },
-    dish(col, row) { if (sel && sel.type === 'dish' && sel.col === col && sel.row === row) { sel = null; return; } const p = S.players[S.turn], full = p.held.length >= R.hold || sum(p.tok) + (S.supply[W] ? 1 : 0) > R.tokens; // giữ mà phải trả lại thì để người chơi tự bấm Giữ, sau khi đã xem món
+    dish(col, row) { if (sel && sel.type === 'dish' && sel.col === col && sel.row === row) { sel = null; return; } const p = S.players[S.turn], full = p.held.length >= R.hold;
       pick({ type: 'dish', col, row, act: full || E.canBuy(p, S.market[col][row], row) ? 'buy' : 'hold' }); },
-    held(i) { pick({ type: 'held', i }); }, mode(act) { sel.act = act; sel.back = zero(6); delete sel.visitor; }, visitor(v) { sel.visitor = v; }, undo() { sel = E.legalMoves(S)[0].type === 'pass' ? { type: 'pass' } : null; },
+    held(i) { pick({ type: 'held', i }); }, mode(act) { sel.act = act; delete sel.visitor; }, visitor(v) { sel.visitor = v; }, undo() { sel = E.legalMoves(S)[0].type === 'pass' ? { type: 'pass' } : null; },
     swap(i) { const p = S.players[S.turn], pay = payment(); if (pay[i] > 0 && pay[W] < p.tok[W]) sel.swap[i]++; else if (sel.swap[i]) sel.swap[i] = 0; else toast('Không đủ wasabi để đổi thêm.'); },
-    back(i) { const p = S.players[S.turn]; if (sel.type === 'collect' && sel.take[i]) return toast('Không được trả lại loại vừa lấy.'); const have = p.tok[i] + (i === W && sel.act === 'hold' && S.supply[W] ? 1 : 0); if (sum(sel.back) < over() && sel.back[i] < have) sel.back[i]++; else sel.back[i] = 0; },
-    confirm() { const st = status(); if (!st.m) return toast(st.why); play(st.m); return true; },
+    confirm() { const st = status(); if (!st.m) return toast(st.why); if (over()) settle(st.m, over()); else play(st.m); return true; },
   };
   const ANY = {
     start: begin, resume, rules: () => openDialog(RULES_PAGE), menu, close: () => $('dlg').close(), again: begin, home: () => { $('dlg').close(); title(); }, opp: shop, guest: v => Tips.show(document.querySelector(`[data-guest="${v}"]`)),
