@@ -21,8 +21,14 @@ test('lấy một cặp chỉ khi chợ còn ít nhất 4', () => {
 });
 test('giới hạn 10 và trả lại', () => {
   const s = fresh(); s.players[0].tok = [3, 3, 3, 0, 0, 0]; const take = [0, 0, 0, 1, 1];
-  assert.ok(E.problem(s, { type: 'collect', take })); assert.ok(E.problem(s, { type: 'collect', take, back: [0, 0, 0, 1, 0, 0] }));
+  assert.ok(E.problem(s, { type: 'collect', take })); assert.ok(E.problem(s, { type: 'collect', take, back: [2, 0, 0, 0, 0, 0] }));
   assert.deepEqual(go(s, { type: 'collect', take, back: [1, 0, 0, 0, 0, 0] }).players[0].tok, [2, 3, 3, 1, 1, 0]);
+});
+test('trả lại loại nào cũng được, kể cả loại vừa lấy và wasabi', () => {
+  const s = fresh(); s.players[0].tok = [3, 3, 3, 0, 0, 1]; const take = [0, 0, 0, 1, 1];
+  assert.deepEqual(go(s, { type: 'collect', take, back: [0, 0, 0, 1, 1, 0] }).players[0].tok, [3, 3, 3, 0, 0, 1]);
+  assert.deepEqual(go(s, { type: 'collect', take, back: [0, 0, 0, 1, 0, 1] }).players[0].tok, [3, 3, 3, 0, 1, 0]);
+  assert.deepEqual(go(s, { type: 'hold', col: 0, row: 0, back: [0, 0, 0, 0, 0, 1] }).players[0].tok, [3, 3, 3, 0, 0, 1]);
 });
 test('giữ món: nhận wasabi, tối đa 3, hết wasabi vẫn giữ được', () => {
   let s = fresh(); const id = s.market[0][2]; let g = go(s, { type: 'hold', col: 0, row: 2 });

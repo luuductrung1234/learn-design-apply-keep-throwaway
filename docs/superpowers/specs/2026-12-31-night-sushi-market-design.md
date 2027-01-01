@@ -75,7 +75,7 @@ Passing is a safety rule, allowed only when no other action is legal. If every p
 Price, minus the row reduction, minus your discounts, never below 0 for any ingredient. A held dish locks the row reduction it had when held; your current discounts still apply when you buy it. Ingredients are spent first and wasabi fills the gaps. The player may swap in wasabi before confirming. Payment returns to the supply.
 
 ### Token limit
-At most 10 tokens at the end of a turn, wasabi included. A player who would go over chooses what to return before confirming. A player cannot return an ingredient type collected that turn, so collecting always changes something.
+At most 10 tokens at the end of a turn, wasabi included. A player who would go over receives the tokens first, then must return the excess in a dialog that cannot be dismissed. Any tokens may be returned, including wasabi and the types just taken (both changed by the owner after playing). Returning exactly what was taken is therefore possible and amounts to a skipped turn. Computer opponents never return a type they just collected.
 
 ### Visitors
 Each wants a set of owned dishes, for example "one dish from every counter, twice" or "three salmon and two nori dishes". Held dishes do not count. Visits are checked after each action:
@@ -129,7 +129,7 @@ Opponents on the left, market in the centre, supply and visitors on the right, c
 - Must fit without scrolling at 360×640, 390×844, 768×1024, 1024×768 and 1366×768.
 - At 360×640 the market gets about 235 px of height, so each dish row is about 75 px. No further always-visible rows may be added.
 - Worst case to check: 3 players, three held dishes each, 10 tokens, returning tokens.
-- The token-return and wasabi-swap steps replace the player panel. They do not cover the market.
+- The wasabi-swap step stays in the player panel and does not cover the market. Returning tokens uses a modal dialog (changed by the owner).
 - The help-mode bar and the computer's one-line summary replace the visitors row while shown.
 - Tap targets are at least 44×44 px. Use `dvh` units and safe-area insets.
 - On small cards show only points, discount and price. Name and full art appear in the detail view, opened by selecting the dish.

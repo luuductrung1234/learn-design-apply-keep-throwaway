@@ -32,7 +32,7 @@
     if (lv.rivals) g.players.forEach((q, i) => { if (i === me) return; let best = 0; g.market.forEach(col => col.forEach((id, row) => { if (id !== null && E.canBuy(q, id, row)) best = Math.max(best, DISHES[id].pts + 1); })); v -= lv.rivals * best; });
     return v;
   }
-  function giveBack(s, tok, banned) { // trả lại từng cái một, luôn bỏ cái ít cần nhất
+  function giveBack(s, tok, banned) { // trả lại từng cái một, luôn bỏ cái ít cần nhất. banned: máy không trả lại loại vừa lấy, vì vậy là phí lượt
     const p = { ...s.players[s.turn], tok: [...tok] }, back = Array(6).fill(0), grow = growth(s);
     while (sum(p.tok) > RULES.tokens) {
       let best = -1, top = -Infinity; for (let i = 0; i < 6; i++) if (p.tok[i] && !(banned && banned[i])) { p.tok[i]--; const v = worth(s, p, grow); p.tok[i]++; if (v > top) { top = v; best = i; } }
