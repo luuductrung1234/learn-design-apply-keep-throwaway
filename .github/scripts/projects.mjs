@@ -277,7 +277,10 @@ if (name === 'push' || name === 'workflow_dispatch') {
   await syncSpecs(boards);
 } else if (boards.size && name === 'pull_request') {
   await onPullRequest(boards);
-} else if (boards.size && name === 'issues' && config.rules.issue_closed) {
+} else if (boards.size && name === 'issues' && event.action === 'labeled' && config.rules.issue_labeled) {
+  // Nhãn trùng tên board thì issue lên board đó. Nhãn khác, ví dụ "repo", không khớp board nào.
+  await place(boards, event.label.name, event.issue, false, config.rules.issue_labeled.status);
+} else if (boards.size && name === 'issues' && event.action === 'closed' && config.rules.issue_closed) {
   await move(boards, event.issue, config.rules.issue_closed.status);
 }
 

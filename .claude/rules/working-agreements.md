@@ -6,7 +6,7 @@ Bổ sung cho `CLAUDE.md`, áp dụng cho mọi phiên Claude làm việc trong 
 
 - Trả lời chủ repo bằng tiếng Việt. Tiêu đề commit và PR viết bằng tiếng Anh.
 - PR gắn với issue và spec của công việc.
-- Trước khi đưa issue vào GitHub Projects, đánh giá yêu cầu thuộc cả repo hay một app. Chung cho mọi app thì vẫn tạo issue nhưng không đưa vào Projects. Của một app thì đưa vào board của app đó. Cách đánh giá ở skill `create-pull-request`.
+- Trước khi tạo issue, đánh giá yêu cầu thuộc cả repo hay một app. Chung cho mọi app thì gắn nhãn `repo`, issue không lên Projects. Của một app thì gắn nhãn tên app, workflow đưa issue lên board của app đó. Cách đánh giá ở skill `create-pull-request`.
 - Đổi yêu cầu (functional hoặc non-functional requirement) thì cập nhật cả spec trong `docs/superpowers/specs/`, cùng các tài liệu nêu ở mục "Khi xong việc".
 - Ghi rõ phần nào chưa kiểm tra.
 - Repo công khai: không đưa secret hay thông tin cá nhân vào code, issue hoặc PR.

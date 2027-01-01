@@ -1,11 +1,11 @@
 ---
 name: create-pull-request
-description: Tạo hoặc cập nhật pull request cho nhánh hiện tại, gán người review, viết mô tả kèm checklist, tìm hoặc tạo issue/sub-issue, gắn issue của một app vào GitHub Projects board của app đó. Dùng khi một tính năng hoặc bản sửa đã xong, hoặc khi được yêu cầu tạo PR.
+description: Tạo hoặc cập nhật pull request cho nhánh hiện tại, gán người review, viết mô tả kèm checklist, tìm hoặc tạo issue/sub-issue, gắn nhãn app để workflow đưa issue lên GitHub Projects board của app đó. Dùng khi một tính năng hoặc bản sửa đã xong, hoặc khi được yêu cầu tạo PR.
 ---
 
 # Tạo pull request
 
-Gọi GitHub bằng REST (`gh api`, với `{owner}/{repo}` để `gh` tự điền), vì phiên cloud không dùng được GraphQL. Riêng Projects board chỉ có ở lệnh `gh project`.
+Gọi GitHub bằng REST (`gh api`, với `{owner}/{repo}` để `gh` tự điền), vì phiên cloud không dùng được GraphQL. Skill không đụng tới Projects board: workflow `Projects board` lo việc đó theo nhãn của issue.
 
 Repo này công khai: không đưa khóa bí mật, thông tin cá nhân hay đường dẫn trên máy vào PR và issue.
 
@@ -25,8 +25,8 @@ Repo này công khai: không đưa khóa bí mật, thông tin cá nhân hay đ�
 
    | Phạm vi | Ví dụ | Tên dùng cho nhãn và tiêu đề | Projects board |
    |---|---|---|---|
-   | Cả repo: áp dụng chung cho mọi app | quy tắc làm việc, skill, CI, quy ước code chung | `repo` | Không đưa vào |
-   | Một app nhất định | đổi luật chơi của `night-sushi-market` | tên thư mục của app (`home` cho trang chủ) | Board của app đó |
+   | Cả repo: áp dụng chung cho mọi app | quy tắc làm việc, skill, CI, quy ước code chung | `repo` | Không lên board |
+   | Một app nhất định | đổi luật chơi của `night-sushi-market` | tên thư mục của app (`home` cho trang chủ) | Workflow đưa lên board của app đó |
 
    - Yêu cầu chung vẫn là cả repo dù phải sửa file trong từng app: tạo một issue `repo`, không tách theo app.
    - Quy tắc hay tài liệu nằm ở file chung nhưng chỉ nói về một app thì thuộc app đó.
@@ -39,20 +39,15 @@ Repo này công khai: không đưa khóa bí mật, thông tin cá nhân hay đ�
 
 ## 2. Tìm issue/sub-issue
 
-Board là GitHub Project có tên trùng với tên app. Yêu cầu cả repo thì bỏ qua bước 1 và 2, tìm trong issue của repo:
+Mỗi issue mang một nhãn phạm vi (tên app hoặc `repo`), và issue mang nhãn app thì nằm trên board của app đó. Vì vậy tìm trong issue của repo là đủ để không tạo trùng, không cần đọc board.
 
-```bash
-gh api -X GET search/issues -f q='repo:<owner>/<repo> is:issue label:repo <từ khóa>'
-```
-
-1. Tìm board và các mục trong đó:
+1. Tìm theo nhãn và từ khóa, cả issue đang mở lẫn đã đóng:
    ```bash
-   gh project list --owner <owner> --format json
-   gh project item-list <number> --owner <owner> --format json --limit 500
+   gh api -X GET search/issues -f q='repo:<owner>/<repo> is:issue label:<nhãn> <từ khóa>'
    ```
-2. Nếu lệnh bị từ chối (phiên cloud, hoặc token thiếu quyền `project`), tìm trong issue của repo và ghi nhận là chưa xem được board:
+2. Không thấy thì đọc hết tiêu đề của nhãn đó, vì cùng một việc có thể được viết bằng từ khác:
    ```bash
-   gh api -X GET search/issues -f q='repo:<owner>/<repo> is:issue <từ khóa>'
+   gh api "repos/{owner}/{repo}/issues?labels=<nhãn>&state=all&per_page=100" --paginate --jq '.[] | select(.pull_request | not) | "#\(.number) \(.state) \(.title)"'
    ```
 3. Xem sub-issue của các issue liên quan: `gh api repos/{owner}/{repo}/issues/<n>/sub_issues`.
 4. Chỉ link issue nói đúng về công việc này. Ưu tiên sub-issue cụ thể hơn issue cha. Không chắc là issue nào thì hỏi người dùng.
@@ -72,11 +67,7 @@ gh api -X GET search/issues -f q='repo:<owner>/<repo> is:issue label:repo <từ 
    ```bash
    gh api repos/{owner}/{repo}/issues/<cha>/sub_issues -F sub_issue_id=<id>
    ```
-5. Issue cả repo thì dừng ở đây, không thêm vào board nào. Issue của một app, và app có board, thì thêm vào:
-   ```bash
-   gh project item-add <number> --owner <owner> --url <html_url>
-   ```
-   Không xem được board, hoặc chưa có board, thì không tự tạo board. Báo người dùng thêm tay, hoặc bật workflow "Auto-add to project" của board với bộ lọc `is:issue label:<app>`.
+5. Không tự thêm issue vào board. Workflow `Projects board` thêm issue khi nó được gắn nhãn trùng tên app. App chưa có trong `boards` của `.github/projects.json` thì báo người dùng.
 
 ## 4. Tạo PR
 
@@ -152,6 +143,6 @@ Tạo hoặc cập nhật PR xong thì dùng skill `follow-up-pr` để theo dõ
 
 ## 7. Báo cáo
 
-Trả về: link PR, link issue, người review hoặc assignee, phạm vi đã đánh giá (cả repo hay app nào), trạng thái board, nhánh có tự xoá sau khi merge không, và mục checklist nào còn trống. Bước nào không làm được thì nói rõ.
+Trả về: link PR, link issue, người review hoặc assignee, phạm vi đã đánh giá (cả repo hay app nào) và nhãn của issue, nhánh có tự xoá sau khi merge không, và mục checklist nào còn trống. Bước nào không làm được thì nói rõ.
 
 Không tự merge: merge vào `main` là deploy ngay.
