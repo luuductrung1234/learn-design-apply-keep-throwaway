@@ -50,31 +50,38 @@ function paint() {
 const say = t => { $('say').textContent = t; };
 const toward = s => [s.dr < 0 ? 'lên phía máy' : s.dr > 0 ? 'xuống phía bạn' : '', s.dc < 0 ? 'sang trái' : s.dc > 0 ? 'sang phải' : ''].filter(Boolean).join(' và ');
 
+// Dòng chữ sau khi bè trượt.
+function slideText(t, s) {
+  const f = s.fell.map(i => s.before[i]), r = f.filter(p => p > 0).length, b = f.length - r;
+  return `${t} Bè trượt ${toward(s)}! ${f.length ? `Rơi xuống biển: ${[r && `${r} quân đỏ`, b && `${b} quân xanh`].filter(Boolean).join(', ')}.` : 'Không quân nào rơi.'}`;
+}
+function slideMen(s) {
+  const old = men; men = Array(49).fill(null);
+  old.forEach((e, i) => { if (!e) return; const y = (i / 7 | 0) + s.dr, x = i % 7 + s.dc; put(e, y, x); if (s.fell.includes(i)) e.classList.add('sink'); else men[y * 7 + x] = e; });
+}
+function showEnd(m) { // ván vừa kết thúc: ghi tỉ số và nói lý do
+  stat[g.over > 0 ? 'w' : g.over < 0 ? 'l' : 'd']++; save();
+  const cap = Math.abs(m.cap) === 1, captain = g.over > 0 ? 'xanh' : 'đỏ';
+  $('endT').textContent = g.over > 0 ? 'Bạn thắng!' : g.over < 0 ? 'Máy thắng' : 'Hòa';
+  $('endP').textContent = g.over === 0 ? '40 nước liền không có quân nào bị ăn hay bị rơi.' : cap ? `Thuyền trưởng ${captain} đã bị ăn sau ${g.n} nước.` : `Thuyền trưởng ${captain} đã rơi xuống biển sau ${g.n} nước.`;
+}
 async function step(m) { // animate one move; false if a new game started meanwhile
-  const id = gen, before = g, p = g.b[m.from], nx = play(g, m), lim = limitAt(g.n), who = p > 0 ? 'Bạn' : 'Máy';
+  const id = gen, p = g.b[m.from], nx = play(g, m), lim = limitAt(g.n), who = p > 0 ? 'Bạn' : 'Máy';
   sel = null; last = m;
   const e = men[m.from], hit = men[m.to]; men[m.from] = null; men[m.to] = e; e.style.zIndex = 2; put(e, m.to / 7 | 0, m.to % 7);
   if (hit) hit.classList.add('gone');
   cells.forEach((c, i) => { c.classList.remove('go', 'hit', 'slip', 'doom', 'sel'); c.classList.toggle('last', i === m.from || i === m.to); });
-  let t = `${who} đi ${NAME[Math.abs(p)]}${m.cap ? `, ăn ${NAME[Math.abs(m.cap)]}` : ''}.`; say(t);
+  const t = `${who} đi ${NAME[Math.abs(p)]}${m.cap ? `, ăn ${NAME[Math.abs(m.cap)]}` : ''}.`; say(t);
   await wait(340); if (id !== gen) return false;
   lean(nx.peak.ns, nx.peak.ew, lim);
   await wait(nx.slide ? 520 : 200); if (id !== gen) return false;
   if (nx.slide) {
-    const s = nx.slide, old = men; men = Array(49).fill(null);
-    old.forEach((e, i) => { if (!e) return; const y = (i / 7 | 0) + s.dr, x = i % 7 + s.dc; put(e, y, x); if (s.fell.includes(i)) e.classList.add('sink'); else men[y * 7 + x] = e; });
-    const f = s.fell.map(i => s.before[i]), r = f.filter(p => p > 0).length, b = f.length - r;
-    say(`${t} Bè trượt ${toward(s)}! ${f.length ? `Rơi xuống biển: ${[r && `${r} quân đỏ`, b && `${b} quân xanh`].filter(Boolean).join(', ')}.` : 'Không quân nào rơi.'}`);
+    slideMen(nx.slide); say(slideText(t, nx.slide));
     last = null;
     await wait(780); if (id !== gen) return false;
   }
   g = nx;
-  if (g.over !== null) {
-    stat[g.over > 0 ? 'w' : g.over < 0 ? 'l' : 'd']++; save();
-    const cap = Math.abs(m.cap) === 1;
-    $('endT').textContent = g.over > 0 ? 'Bạn thắng!' : g.over < 0 ? 'Máy thắng' : 'Hòa';
-    $('endP').textContent = g.over === 0 ? '40 nước liền không có quân nào bị ăn hay bị rơi.' : cap ? `Thuyền trưởng ${g.over > 0 ? 'xanh' : 'đỏ'} đã bị ăn sau ${g.n} nước.` : `Thuyền trưởng ${g.over > 0 ? 'xanh' : 'đỏ'} đã rơi xuống biển sau ${g.n} nước.`;
-  }
+  if (g.over !== null) showEnd(m);
   build(); return true;
 }
 async function machine() {
