@@ -1,1 +1,52 @@
 @AGENTS.md
+
+# Hướng dẫn chung cho mọi app trong repo
+
+## Repo này
+
+Mỗi thư mục có `index.html` (ngay trong đó hoặc trong `public/`) là một app riêng. `home/` là trang chủ liệt kê các app. Tài liệu thiết kế nằm ở `docs/superpowers/specs/`.
+
+Trước khi sửa một app, đọc `README.md` của app đó.
+
+## Quy tắc Git
+
+- Mỗi tính năng làm trên một nhánh riêng, đặt theo tên tính năng, dạng `feat/<ten-tinh-nang>` (tiếng Anh, chữ thường, nối bằng dấu gạch ngang). Ví dụ: `feat/return-tokens-reach-limit`.
+- Sửa lỗi dùng `fix/<ten-loi>`, việc lặt vặt (cấu hình, tài liệu) dùng `chore/<ten-viec>`.
+- Tạo nhánh từ `origin/main` mới nhất, trước khi sửa file đầu tiên.
+- Quy tắc đặt tên này áp dụng thay cho tên nhánh tự sinh (ví dụ `claude/...`).
+- Không push thẳng vào `main`: push vào `main` là deploy ngay lên GitHub Pages.
+- Tiêu đề commit: `<app>: <mô tả ngắn>`, ví dụ `night-sushi-market: force returning excess tokens`.
+
+## Quy ước code
+
+- HTML, CSS và JavaScript thuần: không framework, không thư viện, không bước build, không backend. Muốn đổi điều này thì hỏi trước.
+- Đường dẫn tương đối (`style.css`, không phải `/style.css`), vì trang chạy dưới tên repo.
+- Mọi file nằm cạnh `index.html` đều được công khai khi deploy.
+- Các app chung một origin, nên mỗi app dùng khóa `localStorage` riêng.
+- Luật chơi để trong `engine.js`, không đụng tới giao diện.
+- `<title>` và `<meta name="description">` của app là nội dung thẻ trên trang chủ.
+- Nếu `index.html` tải file kèm `?v=`, tăng số đó khi sửa file.
+- Giữ dòng bản quyền ở đầu file, và thêm vào file mới như các file sẵn có.
+
+## Kiểm tra trước khi commit
+
+Chạy trong thư mục của app vừa sửa:
+
+| App | Lệnh |
+|---|---|
+| `night-sushi-market` | `node tests/rules.js`, `node tests/balance.js 300` |
+| `shaken-raft-v1` | `node tests/balance.js` |
+| `shaken-raft-v2` | `node tests/balance.js`, `node tests/puzzles.js` |
+| `unfound-galaxy` | chưa có bài kiểm tra |
+
+Sửa giao diện thì mở app trên trình duyệt và thử cả kích thước điện thoại. Xem thử cả trang (từ thư mục gốc):
+
+```bash
+node home/build.mjs
+python3 -m http.server 8000 -d _site
+```
+
+## Khi xong việc
+
+- Đổi luật hoặc cách chơi thì cập nhật `README.md`, `HUONG-DAN-CHOI.md` và phần luật trong app (nếu có).
+- Thêm app mới hoặc bài kiểm tra mới thì cập nhật file này.
