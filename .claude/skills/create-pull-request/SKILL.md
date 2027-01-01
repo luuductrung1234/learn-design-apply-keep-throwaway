@@ -55,13 +55,13 @@ Mỗi issue mang một nhãn phạm vi (tên app hoặc `repo`), và issue mang 
 ## 3. Tạo issue nếu chưa có
 
 1. Tìm intent hoặc spec của công việc: `git ls-files docs`, rồi đọc file có liên quan (spec nằm ở `docs/superpowers/specs/`).
-2. Tạo nhãn trùng tên app, hoặc `repo` (lỗi 422 "already_exists" nghĩa là đã có):
+2. Kiểm tra nhãn phạm vi (tên app hoặc `repo`) đã có chưa, chưa có thì tạo:
    ```bash
-   gh api repos/{owner}/{repo}/labels -f name=<app> -f color=ededed
+   gh api repos/{owner}/{repo}/labels/<nhãn> || gh api repos/{owner}/{repo}/labels -f name=<nhãn> -f color=ededed
    ```
 3. Viết nội dung vào một file tạm ngoài repo: vấn đề, việc cần làm, tiêu chí hoàn thành, và link tới intent/spec dạng `https://github.com/<owner>/<repo>/blob/<commit-sha>/<đường-dẫn>` (commit đã push). Không có intent/spec thì ghi rõ là không có, đừng tự bịa ra.
    ```bash
-   gh api repos/{owner}/{repo}/issues -f title='<app>: <công việc>' -F body=@<file> -f 'labels[]=<app>' --jq '{number,id,html_url}'
+   gh api repos/{owner}/{repo}/issues -f title='<app>: <công việc>' -F body=@<file> -f 'labels[]=<nhãn>' --jq '{number,id,html_url}'
    ```
 4. Nếu có issue cha bao trùm công việc này, gắn issue mới làm sub-issue (`sub_issue_id` là `id`, không phải số issue):
    ```bash
@@ -110,6 +110,14 @@ gh api repos/{owner}/{repo}/pulls -f title='<title>' -f head=<branch> -f base=ma
 gh api -X PATCH repos/{owner}/{repo}/pulls/<n> -f title='<title>' -F body=@<file>
 ```
 
+### Gắn nhãn cho PR
+
+PR nào cũng phải có nhãn phạm vi giống issue của nó. Kiểm tra và tạo nhãn như bước 3.2, rồi gắn. PR đụng nhiều app thì gắn đủ nhãn:
+
+```bash
+gh api repos/{owner}/{repo}/issues/<n>/labels -f 'labels[]=<nhãn>'
+```
+
 ### Xoá nhánh sau khi merge
 
 GitHub không có lựa chọn này cho từng PR, chỉ có cài đặt chung của repo. Mỗi lần tạo PR, kiểm tra và bật nếu đang tắt:
@@ -143,6 +151,6 @@ Tạo hoặc cập nhật PR xong thì dùng skill `follow-up-pr` để theo dõ
 
 ## 7. Báo cáo
 
-Trả về: link PR, link issue, người review hoặc assignee, phạm vi đã đánh giá (cả repo hay app nào) và nhãn của issue, nhánh có tự xoá sau khi merge không, và mục checklist nào còn trống. Bước nào không làm được thì nói rõ.
+Trả về: link PR, link issue, người review hoặc assignee, phạm vi đã đánh giá (cả repo hay app nào) và nhãn của issue và PR, nhánh có tự xoá sau khi merge không, và mục checklist nào còn trống. Bước nào không làm được thì nói rõ.
 
 Không tự merge: merge vào `main` là deploy ngay.
