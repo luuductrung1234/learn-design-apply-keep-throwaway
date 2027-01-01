@@ -1,6 +1,6 @@
 // Luật đấu và máy. Bên 0 (dưới, đi trước) và bên 1 (trên).
-let HP = 40, HAND = 4, FIELD = 4, MAXPOWER = 9, STORM = 12; // từ lượt STORM của mỗi bên, bão mặt trời bào mòn tàu mẹ
-let LATE = { hp: 0, card: 0, power: [1, 1, 1] }; // bù cho bên đi sau: thêm 1 năng lượng trong 3 lượt đầu
+const HP = 40, HAND = 4, FIELD = 4, MAXPOWER = 9, STORM = 12; // từ lượt STORM của mỗi bên, bão mặt trời bào mòn tàu mẹ
+const LATE = { hp: 0, card: 0, power: [1, 1, 1] }; // bù cho bên đi sau: thêm 1 năng lượng trong 3 lượt đầu
 let unitId = 1;
 const roll = g => { g.s = g.s + 0x6D2B79F5 | 0; let t = Math.imul(g.s ^ g.s >>> 15, 1 | g.s); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const note = (g, e) => { if (g.log) g.log.push(e); }; // ghi lại sự kiện để giao diện diễn lần lượt
@@ -47,50 +47,61 @@ function land(g, p, card, extra = {}) { // đưa một quân vào bàn
 const DRONE = n => ({ name: `Drone ${n}/${n}`, els: [2], cost: n, atk: n, def: n, keys: [], fx: [], need: null, rarity: 'common', token: true, look: { plan: 'drone', hue: 175, hue2: 20, tone: .5, size: .8, head: 0, wing: 3, scene: 'planet', parts: [], spiky: false, seed: n } });
 const DUCK = { name: 'Vịt Vũ Trụ', els: [3], cost: 0, atk: 1, def: 1, keys: [], fx: [], need: null, rarity: 'common', token: true, look: { plan: 'duck', hue: 48, hue2: 200, tone: .9, size: .9, head: 0, wing: 0, scene: 'moons', parts: [], spiky: false, seed: 7 } };
 
+// Hiệu ứng tác động lên cả một bên.
+const ON_SIDE = {
+  power(g, p, n) { g.power[p] += n; note(g, { k: 'power', p, n }); },
+  draw(g, p, n) { for (let i = 0; i < n; i++) if (g.hand[p].length < HAND) { g.hand[p].push(fresh(g)); note(g, { k: 'made', p }); } },
+  drone(g, p, n) { land(g, p, DRONE(n)); },
+  jam(g, p) { const h = g.hand[1 - p]; if (h.length) { const c = h.reduce((a, b) => b.cost > a.cost ? b : a); h.splice(h.indexOf(c), 1); note(g, { k: 'say', t: `Hủy ${c.name}` }); } },
+};
+const grant = (g, v, { a }) => { if (!has(v, a)) v.keys.push(a); say(g, v, KEY[a][0]); };
+// Hiệu ứng tác động lên từng mục tiêu v. u là quân phát hiệu ứng.
+const ON_TARGET = {
+  dmg: (g, v, { n }) => hit(g, v, n),
+  heal(g, v, { n }) { const w = Math.min(n, v.max - v.def); if (w > 0) { v.def += w; say(g, v, '+' + w); } },
+  atk(g, v, { n }) { v.atk += n; say(g, v, `+${n} công`); },
+  def(g, v, { n }) { v.def += n; v.max += n; say(g, v, `+${n} thủ`); },
+  grow(g, v, { n }) { v.atk += n; v.def += n; v.max += n; say(g, v, `+${n}/+${n}`); },
+  weak(g, v, { n }) { v.atk = Math.max(0, v.atk - n); say(g, v, `−${n} công`, 1); },
+  steal(g, v, { n, u }) { const w = Math.min(n, v.atk); v.atk -= w; say(g, v, `−${w} công`, 1); if (w && u && u.def > 0) { u.atk += w; say(g, u, `+${w} công`); } },
+  freeze(g, v) { v.ice = 2; say(g, v, 'Đóng băng', 1); },
+  kill(g, v) { v.def = 0; say(g, v, 'Phá hủy', 1); },
+  back(g, v) { const l = g.field[v.p]; l.splice(l.indexOf(v), 1); if (!v.card.token && g.hand[v.p].length < HAND) g.hand[v.p].push(v.card); say(g, v, 'Dịch chuyển', 1); },
+  shield(g, v) { if (!has(v, 'shield')) v.keys.push('shield'); say(g, v, 'Khiên'); },
+  hush(g, v) { v.mute = true; v.keys = []; say(g, v, 'Tắt tiếng', 1); },
+  again(g, v) { v.hits++; say(g, v, 'Đánh nữa!'); },
+  turn(g, v) { const w = v.atk; v.atk = v.def; v.def = v.max = w; say(g, v, 'Tráo'); },
+  guard: grant,
+  drain: grant,
+};
 function act(g, f, p, u) {
   const o = 1 - p, n = f.n || 1;
   if (f.m) return mutate(g, f.m, p, u);
   if (f.a === 'dmg' && 'ehboth'.includes(f.x)) { hurtShip(g, o, n); if (f.x === 'both' && g.over === null) hurtShip(g, p, n); return; }
   if (f.a === 'heal' && 'mhboth'.includes(f.x)) { healShip(g, p, n); if (f.x === 'both') healShip(g, o, n); return; }
-  if (f.a === 'power') { g.power[p] += n; note(g, { k: 'power', p, n }); return; }
-  if (f.a === 'draw') { for (let i = 0; i < n; i++) if (g.hand[p].length < HAND) { g.hand[p].push(fresh(g)); note(g, { k: 'made', p }); } return; }
-  if (f.a === 'drone') { land(g, p, DRONE(n)); return; }
-  if (f.a === 'jam') { const h = g.hand[o]; if (h.length) { const c = h.reduce((a, b) => b.cost > a.cost ? b : a); h.splice(h.indexOf(c), 1); note(g, { k: 'say', t: `Hủy ${c.name}` }); } return; }
-  for (const v of aim(g, f.x, p, u, f.e)) switch (f.a) {
-    case 'dmg': hit(g, v, n); break;
-    case 'heal': { const w = Math.min(n, v.max - v.def); if (w > 0) { v.def += w; say(g, v, '+' + w); } break; }
-    case 'atk': v.atk += n; say(g, v, `+${n} công`); break;
-    case 'def': v.def += n; v.max += n; say(g, v, `+${n} thủ`); break;
-    case 'grow': v.atk += n; v.def += n; v.max += n; say(g, v, `+${n}/+${n}`); break;
-    case 'weak': v.atk = Math.max(0, v.atk - n); say(g, v, `−${n} công`, 1); break;
-    case 'steal': { const w = Math.min(n, v.atk); v.atk -= w; say(g, v, `−${w} công`, 1); if (w && u && u.def > 0) { u.atk += w; say(g, u, `+${w} công`); } break; }
-    case 'freeze': v.ice = 2; say(g, v, 'Đóng băng', 1); break;
-    case 'kill': v.def = 0; say(g, v, 'Phá hủy', 1); break;
-    case 'back': { const l = g.field[v.p]; l.splice(l.indexOf(v), 1); if (!v.card.token && g.hand[v.p].length < HAND) g.hand[v.p].push(v.card); say(g, v, 'Dịch chuyển', 1); break; }
-    case 'shield': if (!has(v, 'shield')) v.keys.push('shield'); say(g, v, 'Khiên'); break;
-    case 'hush': v.mute = true; v.keys = []; say(g, v, 'Tắt tiếng', 1); break;
-    case 'again': v.hits++; say(g, v, 'Đánh nữa!'); break;
-    case 'turn': { const w = v.atk; v.atk = v.def; v.def = v.max = w; say(g, v, 'Tráo'); break; }
-    case 'guard': case 'drain': if (!has(v, f.a)) v.keys.push(f.a); say(g, v, KEY[f.a][0]); break;
-  }
+  if (Object.hasOwn(ON_SIDE, f.a)) return ON_SIDE[f.a](g, p, n);
+  for (const v of aim(g, f.x, p, u, f.e)) ON_TARGET[f.a]?.(g, v, { a: f.a, n, u });
 }
+const everyUnit = g => [...g.field[0], ...g.field[1]];
+// Hiệu ứng phá luật của lá Đột biến. top là quân địch mạnh nhất.
+const MUTATIONS = {
+  swap(g) { g.hp.reverse(); for (const q of [0, 1]) note(g, { k: 'ship', p: q, n: 0, hp: g.hp[q] }); },
+  nova(g, { u }) { for (const v of everyUnit(g)) if (v !== u) { v.def = 0; say(g, v, 'Phá hủy', 1); } },
+  raid(g, { p, o }) { const h = g.hand[o]; if (h.length) { const c = h.reduce((a, b) => b.cost > a.cost ? b : a); h.splice(h.indexOf(c), 1); if (g.hand[p].length < HAND) g.hand[p].push(c); } },
+  flip(g) { for (const v of everyUnit(g)) if (v.def > 0) { const w = v.atk; v.atk = v.def; v.def = v.max = w; say(g, v, 'Tráo'); } },
+  warp(g, { p }) { g.extra[p]++; }, // dùng khi bên p kết thúc lượt kế tiếp
+  double(g, { p, u }) { for (const v of g.field[p]) if (v !== u && v.def > 0) { v.atk *= 2; v.def *= 2; v.max = v.def; say(g, v, '×2'); } },
+  duck(g, { top }) { if (top) { Object.assign(top, { card: DUCK, atk: 1, def: 1, max: 1, keys: [], mute: false }); say(g, top, 'Quạc!', 1); } },
+  traitor(g, { p, o, foes }) { if (!foes.length || g.field[p].filter(v => v.def > 0).length >= FIELD - (g.keep === p ? 1 : 0)) return; const v = foes.reduce((a, b) => force(b) < force(a) ? b : a); g.field[o].splice(g.field[o].indexOf(v), 1); v.p = p; v.hits = 0; g.field[p].push(v); say(g, v, 'Đổi phe!'); },
+  twinself(g, { p, u }) { if (u) land(g, p, u.card, { atk: u.atk, def: Math.max(1, u.def), max: u.max }); },
+  halve(g) { for (const q of [0, 1]) { const w = Math.ceil(g.hp[q] / 2); note(g, { k: 'ship', p: q, n: w - g.hp[q], hp: w }); g.hp[q] = w; } },
+  mirror(g, { u, top }) { if (top && u) { u.atk = top.atk; u.def = u.max = top.def; say(g, u, 'Sao chép'); } },
+  flood(g, { p, o }) { for (const q of [p, o]) while (g.hand[q].length < HAND) g.hand[q].push(fresh(g)); },
+};
 function mutate(g, m, p, u) {
   const o = 1 - p, foes = g.field[o].filter(v => v.def > 0), top = foes.length ? foes.reduce((a, b) => force(b) > force(a) ? b : a) : null;
   note(g, { k: 'say', t: MUTANT[m][0], big: 1 });
-  switch (m) {
-    case 'swap': g.hp.reverse(); for (const q of [0, 1]) note(g, { k: 'ship', p: q, n: 0, hp: g.hp[q] }); break;
-    case 'nova': for (const v of [...g.field[0], ...g.field[1]]) if (v !== u) { v.def = 0; say(g, v, 'Phá hủy', 1); } break;
-    case 'raid': { const h = g.hand[o]; if (h.length) { const c = h.reduce((a, b) => b.cost > a.cost ? b : a); h.splice(h.indexOf(c), 1); if (g.hand[p].length < HAND) g.hand[p].push(c); } break; }
-    case 'flip': for (const v of [...g.field[0], ...g.field[1]]) if (v.def > 0) { const w = v.atk; v.atk = v.def; v.def = v.max = w; say(g, v, 'Tráo'); } break;
-    case 'warp': g.extra[p]++; break; // dùng khi bên p kết thúc lượt kế tiếp
-    case 'double': for (const v of g.field[p]) if (v !== u && v.def > 0) { v.atk *= 2; v.def *= 2; v.max = v.def; say(g, v, '×2'); } break;
-    case 'duck': if (top) Object.assign(top, { card: DUCK, atk: 1, def: 1, max: 1, keys: [], mute: false }), say(g, top, 'Quạc!', 1); break;
-    case 'traitor': if (foes.length && g.field[p].filter(v => v.def > 0).length < FIELD - (g.keep === p ? 1 : 0)) { const v = foes.reduce((a, b) => force(b) < force(a) ? b : a); g.field[o].splice(g.field[o].indexOf(v), 1); v.p = p; v.hits = 0; g.field[p].push(v); say(g, v, 'Đổi phe!'); } break;
-    case 'twinself': if (u) land(g, p, u.card, { atk: u.atk, def: Math.max(1, u.def), max: u.max }); break;
-    case 'halve': for (const q of [0, 1]) { const w = Math.ceil(g.hp[q] / 2); note(g, { k: 'ship', p: q, n: w - g.hp[q], hp: w }); g.hp[q] = w; } break;
-    case 'mirror': if (top && u) { u.atk = top.atk; u.def = u.max = top.def; say(g, u, 'Sao chép'); } break;
-    case 'flood': for (const q of [p, o]) while (g.hand[q].length < HAND) g.hand[q].push(fresh(g)); break;
-  }
+  MUTATIONS[m]?.(g, { p, o, u, foes, top });
 }
 function fire(g, t, p, u, els) { // kích hoạt hiệu ứng loại t của quân u
   if (!u || u.mute || g.over !== null || g.chain > 60) return;
@@ -176,7 +187,7 @@ function plan(g, lv) { // chọn hành động kế tiếp, null là kết thúc
   const p = g.turn, all = options(g); if (!all.length) return null;
   if (lv.slip && Math.random() < lv.slip) { const some = all.filter(a => a[0] === 'deploy' || a[0] === 'strike'); return some.length ? some[Math.floor(Math.random() * some.length)] : null; }
   if (!lv.wise) { let best = null, v = judge(g, p) + .05; for (const a of lite(all, 0)) { const h = dream(g); run(h, a); let w = judge(h, p); if (a[0] === 'burn') w = Math.max(w - 1, ...h.hand[p].map((c, i) => { if (!canPlay(h, p, c)) return -1e9; const k = copy(h); deploy(k, i); return judge(k, p); })); w += (Math.random() - .5) * lv.noise; if (w > v) { v = w; best = a; } } return best; }
-  let beam = [{ g: dream(g), first: null, v: judge(g, p) }], ends = [beam[0]]; // tìm chuỗi hành động tốt nhất, rồi thử nước đáp trả của địch
+  let beam = [{ g: dream(g), first: null, v: judge(g, p) }]; const ends = [beam[0]]; // tìm chuỗi hành động tốt nhất, rồi thử nước đáp trả của địch
   for (let d = 0; d < 7 && beam.length; d++) {
     const next = []; for (const b of beam) for (const a of options(b.g)) { const h = copy(b.g); run(h, a); next.push({ g: h, first: b.first || a, v: judge(h, p) + (a[0] === 'burn' ? .8 : 0) }); if (h.over === p) return b.first || a; }
     next.sort((x, y) => y.v - x.v); beam = next.slice(0, lv.width); ends.push(...beam);
