@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Trung Luu. All rights reserved. See LICENSE in the repository.
-// Clean code checks. Every rule only warns, so nothing here blocks a merge.
+// Clean code checks. Every rule only warns. A warning still has to be fixed before the merge (CLAUDE.md).
 import { readdirSync, readFileSync } from 'node:fs';
 import js from '@eslint/js';
 import * as espree from 'espree';
@@ -20,11 +20,18 @@ const names = (node) => {
 
 const shared = (dir) => {
   const found = { module: 'readonly', require: 'readonly' }; // engines are also loaded by the Node tests
+  const owner = new Map();
+  // Two scripts declaring one name break the page, and no lint rule sees across files.
+  const claim = (name, file) => {
+    if (owner.has(name)) throw new Error(`${dir}: "${name}" is declared in both ${owner.get(name)} and ${file}`);
+    owner.set(name, file);
+    found[name] = 'writable';
+  };
   for (const file of readdirSync(new URL(dir, import.meta.url)).filter((f) => f.endsWith('.js'))) {
     const code = readFileSync(new URL(`${dir}${file}`, import.meta.url), 'utf8');
     for (const node of espree.parse(code, { ecmaVersion: 'latest' }).body) {
       const declared = node.type === 'VariableDeclaration' ? node.declarations : [node];
-      for (const d of declared) for (const name of names(d.id)) found[name] = 'writable';
+      for (const name of declared.flatMap((d) => names(d.id))) claim(name, file);
     }
     // Wrapped files publish with "root.Name = api".
     for (const [, name] of code.matchAll(/\b(?:root|window|globalThis)\.([A-Za-z_$][\w$]*)\s*=(?!=)/g)) found[name] = 'writable';

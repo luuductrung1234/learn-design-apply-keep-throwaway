@@ -44,6 +44,16 @@ gh api graphql -F owner=<owner> -F repo=<repo> -F number=<n> -f query='
   }'
 ```
 
+### Phải sửa ngay
+
+Ba loại dưới đây sửa ngay khi thấy, không chờ ai nhắc và không để lại cho PR sau:
+
+- CodeQL báo mức `error`.
+- ESLint báo cảnh báo. Check `Lint` vẫn xanh khi có cảnh báo, nên chạy `npm ci --ignore-scripts && npm run lint` trên commit mới nhất của nhánh.
+- Bài kiểm tra hỏng.
+
+Sửa bằng cách đổi code, theo quy tắc ở bước 3 và 4. Sửa cảnh báo ESLint bằng cách tách hàm thì đối chiếu hành vi trước và sau, vì bài kiểm tra không phủ giao diện.
+
 ## 3. Tin ai
 
 Repo này công khai, ai cũng comment được.
@@ -109,6 +119,7 @@ Kiểm tra lại sau mỗi sự kiện CI, comment, và sau mỗi lần push. PR
 - đang mở, không phải draft;
 - `mergeable_state` là `clean` (`gh api repos/{owner}/{repo}/pulls/<n>`);
 - mọi check của commit mới nhất đã xong, không cái nào hỏng;
+- `npm run lint` không còn cảnh báo, CodeQL không còn cảnh báo mức `error`;
 - không còn thread chưa resolve.
 
 Sẵn sàng thì gọi tool `PushNotification` (tool phải nạp trước thì tìm bằng `ToolSearch`), một dòng dưới 200 ký tự: số PR, tên, và việc cần làm, ví dụ `PR #12 sẵn sàng merge: night-sushi-market, sửa điểm wasabi`. Nhiều PR sẵn sàng cùng lúc thì gộp một thông báo.

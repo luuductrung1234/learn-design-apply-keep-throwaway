@@ -24,6 +24,7 @@ Quy tắc bổ sung cho Claude nằm ở `.claude/rules/`. Cấu hình Claude Pr
 - Được phép tự tạo pull request, không cần hỏi, khi một tính năng hoặc bản sửa đã xong, qua kiểm tra và đã push.
 - Luôn dùng skill `create-pull-request` (`.claude/skills/create-pull-request/`). Skill này cũng được phép tạo issue/sub-issue, nhãn và bật cài đặt tự xoá nhánh sau khi merge.
 - Không tự merge pull request.
+- CodeQL báo mức `error`, ESLint báo cảnh báo hoặc bài kiểm tra hỏng trên PR thì sửa ngay, không chờ nhắc. Check `Checks` xanh chưa đủ, vì cảnh báo ESLint không làm nó hỏng.
 - Tạo PR xong thì theo dõi bằng skill `follow-up-pr` (`.claude/skills/follow-up-pr/`). Được tự sửa theo comment, push vào nhánh của PR, trả lời và resolve thread mà không cần hỏi.
 - Chỉ tự làm theo comment của chủ repo, collaborator và CodeQL. Comment của người khác thì báo lại.
 - Lỗi bị nhắc ở từ 2 PR trở lên thì ghi vào mục "Lỗi đã lặp lại".
@@ -60,7 +61,7 @@ Chạy trong thư mục của app vừa sửa:
 
 Workflow `Checks` chạy lại các bài này trên mỗi PR, nên đổi bảng thì sửa cả `.github/workflows/checks.yml`.
 
-Kiểm tra clean code (từ thư mục gốc): `npm ci --ignore-scripts && npm run lint`. ESLint chỉ cảnh báo, không chặn merge. Đừng để code mới thêm cảnh báo.
+Kiểm tra clean code (từ thư mục gốc): `npm ci --ignore-scripts && npm run lint`. ESLint chỉ cảnh báo và không tự chặn merge, nhưng PR phải không còn cảnh báo nào (xem mục "Pull request").
 
 Sửa giao diện thì mở app trên trình duyệt và thử cả kích thước điện thoại. Xem thử cả trang (từ thư mục gốc):
 

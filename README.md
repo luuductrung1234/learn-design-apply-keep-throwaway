@@ -41,7 +41,7 @@ Put it in its own folder with an `index.html` (directly, or in a `public/` subfo
 ## Checks on pull requests
 
 - [CodeQL](.github/workflows/codeql.yml) scans for security and code quality problems (`security-and-quality` queries).
-- [Checks](.github/workflows/checks.yml) runs [ESLint](eslint.config.mjs) and each app's tests. ESLint only warns, so its findings never block a merge.
+- [Checks](.github/workflows/checks.yml) runs [ESLint](eslint.config.mjs) and each app's tests. ESLint only warns, so its findings do not block a merge by themselves; they still have to be fixed before merging.
 
 ```bash
 npm ci --ignore-scripts

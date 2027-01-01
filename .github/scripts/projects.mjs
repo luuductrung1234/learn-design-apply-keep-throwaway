@@ -147,7 +147,7 @@ async function appNames() {
 const sameName = (a, b) => a.toLowerCase() === b.toLowerCase();
 const findBoard = (boards, name) => [...boards.values()].find((b) => sameName(b.name, name));
 
-let projects = []; // board đang mở của owner
+const projects = []; // board đang mở của owner
 let boardsError = env.PROJECTS_TOKEN ? '' : 'Chưa có secret PROJECTS_TOKEN.';
 
 // Board dùng được thì thêm vào boards. Thiếu field hoặc cột Status thì báo lỗi.
