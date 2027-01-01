@@ -15,7 +15,8 @@ Sửa [`projects.json`](projects.json) để đổi cách board hoạt động. 
 Xóa một khóa trong `rules` là tắt luật đó.
 
 - `owner`: tài khoản sở hữu board.
-- `boards`: tên các board, trùng tên app (không phân biệt hoa thường).
+- `template`: board được sao chép khi tạo board cho app mới.
+- `no_board`: nhãn không phải app, không bao giờ có board.
 - `status`: phải trùng một lựa chọn trong field **Status** của board (không phân biệt hoa thường).
 - `create`: `"issue+sub-issues"` hoặc `"issue"`.
 
@@ -27,6 +28,32 @@ Xóa một khóa trong `rules` là tắt luật đó.
 ## Issue nào lên board
 
 Chỉ issue của một app nhất định mới lên board của app đó. Workflow thêm issue dựa vào nhãn, nên không cần ai chạy `gh project` trên máy. Yêu cầu chung cho mọi app thì issue mang nhãn `repo` và không đưa vào Projects. Spec cho yêu cầu chung thì không ghi `app:`.
+
+## Board của app mới
+
+Mỗi app có một board cùng tên (không phân biệt hoa thường). App là thư mục có `index.html` (ngay trong đó hoặc trong `public/`), hoặc tên ở `app:` của spec.
+
+Workflow tạo board còn thiếu khi:
+
+- spec của app được push và workflow tạo issue, gắn nhãn;
+- một issue được gắn nhãn là tên thư mục app;
+- một PR thêm app mới (`index.html` mới, hoặc spec của app chưa có code).
+
+Không tạo được (thiếu hoặc hết hạn `PROJECTS_TOKEN`, token thiếu quyền, không thấy board mẫu...) thì job báo **fail** và comment vào PR yêu cầu tạo board. Lượt chạy do gắn nhãn issue thì comment vào issue đó. Nhánh chưa mở PR thì chỉ báo fail; mở PR sau đó sẽ có comment.
+
+Muốn PR bị chặn merge khi job này hỏng thì phải thêm check `sync` vào branch protection của `main`.
+
+### Phải đặt tay sau khi board được tạo
+
+Board mới là bản sao của `template`: có sẵn field, cột Status, view và workflow của board mẫu. GitHub **không sao chép Auto-add** và API cũng không tạo được nó. Workflow này tự thêm issue theo nhãn nên không bắt buộc. Nếu muốn có Auto-add như board mẫu: ⋯ → Workflows → **Auto-add to project**, chọn repo, bộ lọc `is:issue label:<tên app>`, rồi bật.
+
+Board mới ở chế độ private. Muốn công khai thì đổi trong Settings của board.
+
+### Tạo board bằng tay
+
+1. Mở board mẫu, chọn ⋯ → **Make a copy**, đặt tên đúng bằng tên app, owner là `luuductrung1234`.
+2. Làm các bước ở mục "Chỉnh board".
+3. Mở lần chạy đã hỏng trong tab **Actions**, bấm **Re-run failed jobs**.
 
 ## Viết spec
 
@@ -66,7 +93,7 @@ Token hết hạn thì workflow báo lỗi 401: tạo token mới và cập nh�
 
 ## Chỉnh board
 
-Với mỗi board trong `boards`:
+Với mỗi board:
 
 1. Field **Status** phải có `Backlog`, `In progress`, `In review`, `Done` (hoặc sửa `projects.json` cho khớp tên cột đang có).
 2. Vào ⋯ → Workflows, tắt **Item added to project**. Workflow này đặt status mặc định và có thể ghi đè `Backlog`.

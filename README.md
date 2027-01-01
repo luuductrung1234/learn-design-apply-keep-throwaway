@@ -1,6 +1,8 @@
 # learn-design-apply-keep-throwaway
 Applying modern AI SDLC in software development, I learn + design + apply new stuff into my random applications as a AI-Native Software Engineer. Those applications are just drafts, which can be kept or thrown away, it doesn't matter.
 
+The whole workflow, from request to deployment, is drawn in [docs/WORKFLOW.md](docs/WORKFLOW.md) (Vietnamese).
+
 ## Home Page and deployment
 
 Live site: https://luuductrung1234.github.io/learn-design-apply-keep-throwaway/

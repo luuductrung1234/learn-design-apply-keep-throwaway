@@ -4,7 +4,7 @@
 
 ## Repo này
 
-Mỗi thư mục có `index.html` (ngay trong đó hoặc trong `public/`) là một app riêng. `home/` là trang chủ liệt kê các app. Tài liệu thiết kế nằm ở `docs/superpowers/specs/`.
+Mỗi thư mục có `index.html` (ngay trong đó hoặc trong `public/`) là một app riêng. `home/` là trang chủ liệt kê các app. Tài liệu thiết kế nằm ở `docs/superpowers/specs/`. Sơ đồ toàn bộ quy trình ở `docs/WORKFLOW.md`, đổi quy trình thì cập nhật sơ đồ.
 
 Trước khi sửa một app, đọc `README.md` của app đó.
 
@@ -68,3 +68,4 @@ python3 -m http.server 8000 -d _site
 
 - Đổi yêu cầu (functional hoặc non-functional requirement) thì cập nhật `README.md` của app và phần hướng dẫn trong app (nếu có). App là game thì cập nhật thêm `HUONG-DAN-CHOI.md`.
 - Thêm app mới hoặc bài kiểm tra mới thì cập nhật file này.
+- App mới được workflow `Projects board` tạo board tự động (`.github/PROJECTS.md`). Check của nó hỏng trên PR thì làm theo comment.
