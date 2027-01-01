@@ -44,10 +44,11 @@ Network, biến môi trường và setup script thuộc cloud environment. Conne
 
 ## Project instructions
 
-Quy tắc nằm trong repo, nên ô này chỉ cần trỏ vào đó. Nội dung để dán vào **Project settings > General > Project instructions**:
+Quy tắc nằm trong repo, nên ô này chỉ trỏ vào đó. Riêng dòng cuối chọn máy chạy thread, là việc đặt trên claude.ai. Nội dung để dán vào **Project settings > General > Project instructions**:
 
 ```text
 - Trả lời bằng tiếng Việt.
 - Làm theo CLAUDE.md, AGENTS.md và .claude/rules/ trong repo.
 - Muốn đổi quy tắc thì sửa trong repo qua pull request.
+- Mặc định chạy mọi thread mới trên laptop của Thomas, trong thư mục local của repo này. Chỉ dùng cloud khi laptop đang ngủ, mất kết nối hoặc đã thoát app.
 ```

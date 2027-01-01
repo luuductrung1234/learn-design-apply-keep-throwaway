@@ -23,6 +23,10 @@ Xóa một khóa trong `rules` là tắt luật đó.
 - `Part of #n`: merge xong, issue vẫn mở và sang **In review**. Bạn kiểm tra, đóng issue, nó sang **Done**.
 - `Closes #n`: merge xong, issue tự đóng và sang thẳng **Done**.
 
+## Issue nào lên board
+
+Chỉ issue của một app nhất định mới lên board của app đó. Yêu cầu chung cho mọi app thì issue mang nhãn `repo` và không đưa vào Projects. Spec cho yêu cầu chung thì không ghi `app:`.
+
 ## Viết spec
 
 ```markdown

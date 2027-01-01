@@ -1,6 +1,6 @@
 ---
 name: create-pull-request
-description: Tạo hoặc cập nhật pull request cho nhánh hiện tại, gán người review, viết mô tả kèm checklist, tìm hoặc tạo issue/sub-issue, gắn vào GitHub Projects board của app. Dùng khi một tính năng hoặc bản sửa đã xong, hoặc khi được yêu cầu tạo PR.
+description: Tạo hoặc cập nhật pull request cho nhánh hiện tại, gán người review, viết mô tả kèm checklist, tìm hoặc tạo issue/sub-issue, gắn issue của một app vào GitHub Projects board của app đó. Dùng khi một tính năng hoặc bản sửa đã xong, hoặc khi được yêu cầu tạo PR.
 ---
 
 # Tạo pull request
@@ -21,7 +21,17 @@ Repo này công khai: không đưa khóa bí mật, thông tin cá nhân hay đ�
    git diff origin/main...HEAD --stat
    git diff origin/main...HEAD
    ```
-5. Xác định app từ thư mục cấp một của các file đã đổi (ví dụ `night-sushi-market`). Chỉ đổi file chung (`CLAUDE.md`, `.claude/`, `.github/`, `home/`...) thì dùng tên `repo`, hoặc `home` cho trang chủ. Đổi nhiều app thì làm bước 2 và 3 cho từng app.
+5. Xác định phạm vi của **yêu cầu**, trước khi đụng tới issue hay board. Xét yêu cầu áp dụng cho ai, các file đã đổi chỉ để đối chiếu:
+
+   | Phạm vi | Ví dụ | Tên dùng cho nhãn và tiêu đề | Projects board |
+   |---|---|---|---|
+   | Cả repo: áp dụng chung cho mọi app | quy tắc làm việc, skill, CI, quy ước code chung | `repo` | Không đưa vào |
+   | Một app nhất định | đổi luật chơi của `night-sushi-market` | tên thư mục của app (`home` cho trang chủ) | Board của app đó |
+
+   - Yêu cầu chung vẫn là cả repo dù phải sửa file trong từng app: tạo một issue `repo`, không tách theo app.
+   - Quy tắc hay tài liệu nằm ở file chung nhưng chỉ nói về một app thì thuộc app đó.
+   - Yêu cầu nói riêng về vài app thì làm bước 2 và 3 cho từng app.
+   - Không chắc phạm vi thì hỏi người dùng.
 6. Tìm PR đang mở của nhánh. Có rồi thì cập nhật PR đó, không tạo PR mới:
    ```bash
    gh api "repos/{owner}/{repo}/pulls?head=<owner>:<branch>&state=open"
@@ -29,7 +39,11 @@ Repo này công khai: không đưa khóa bí mật, thông tin cá nhân hay đ�
 
 ## 2. Tìm issue/sub-issue
 
-Board là GitHub Project có tên trùng với tên app.
+Board là GitHub Project có tên trùng với tên app. Yêu cầu cả repo thì bỏ qua bước 1 và 2, tìm trong issue của repo:
+
+```bash
+gh api -X GET search/issues -f q='repo:<owner>/<repo> is:issue label:repo <từ khóa>'
+```
 
 1. Tìm board và các mục trong đó:
    ```bash
@@ -46,7 +60,7 @@ Board là GitHub Project có tên trùng với tên app.
 ## 3. Tạo issue nếu chưa có
 
 1. Tìm intent hoặc spec của công việc: `git ls-files docs`, rồi đọc file có liên quan (spec nằm ở `docs/superpowers/specs/`).
-2. Tạo nhãn trùng tên app (lỗi 422 "already_exists" nghĩa là đã có):
+2. Tạo nhãn trùng tên app, hoặc `repo` (lỗi 422 "already_exists" nghĩa là đã có):
    ```bash
    gh api repos/{owner}/{repo}/labels -f name=<app> -f color=ededed
    ```
@@ -58,7 +72,7 @@ Board là GitHub Project có tên trùng với tên app.
    ```bash
    gh api repos/{owner}/{repo}/issues/<cha>/sub_issues -F sub_issue_id=<id>
    ```
-5. Có board thì thêm issue vào:
+5. Issue cả repo thì dừng ở đây, không thêm vào board nào. Issue của một app, và app có board, thì thêm vào:
    ```bash
    gh project item-add <number> --owner <owner> --url <html_url>
    ```
@@ -138,6 +152,6 @@ Tạo hoặc cập nhật PR xong thì dùng skill `follow-up-pr` để theo dõ
 
 ## 7. Báo cáo
 
-Trả về: link PR, link issue, người review hoặc assignee, trạng thái board, nhánh có tự xoá sau khi merge không, và mục checklist nào còn trống. Bước nào không làm được thì nói rõ.
+Trả về: link PR, link issue, người review hoặc assignee, phạm vi đã đánh giá (cả repo hay app nào), trạng thái board, nhánh có tự xoá sau khi merge không, và mục checklist nào còn trống. Bước nào không làm được thì nói rõ.
 
 Không tự merge: merge vào `main` là deploy ngay.
