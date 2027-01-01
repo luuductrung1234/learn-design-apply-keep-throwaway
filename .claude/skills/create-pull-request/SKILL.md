@@ -132,7 +132,11 @@ Lệnh bị từ chối thì không tìm cách khác. Báo người dùng tự b
    gh api repos/{owner}/{repo}/issues/<n>/assignees -f 'assignees[]=<login>'
    ```
 
-## 6. Báo cáo
+## 6. Theo dõi
+
+Tạo hoặc cập nhật PR xong thì dùng skill `follow-up-pr` để theo dõi comment và CI.
+
+## 7. Báo cáo
 
 Trả về: link PR, link issue, người review hoặc assignee, trạng thái board, nhánh có tự xoá sau khi merge không, và mục checklist nào còn trống. Bước nào không làm được thì nói rõ.
 
