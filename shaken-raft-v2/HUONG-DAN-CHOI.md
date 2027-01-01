@@ -14,6 +14,8 @@ Bạn thắng khi Thuyền trưởng xanh của máy **bị ăn** hoặc **rơi 
 | Hai người | Hai người chơi chung một thiết bị và lần lượt đi. Quân đỏ đi trước. Quân xanh được vẽ quay ngược, để người ngồi đối diện nhìn đúng chiều. |
 | Câu đố | Tìm cách để quân đỏ chắc chắn thắng trong 2 hoặc 3 nước. Mỗi ngày có một câu mới. |
 
+Cả Đấu máy và Hai người có thể chơi trên bàn thường (7x7) hoặc bật [Đại Chiến](#đại-chiến) (9x9).
+
 Trong hướng dẫn này, "bạn" là quân đỏ và "máy" là quân xanh (nếu bạn đổi bên thì màu ngược lại, còn "bạn" vẫn ở phía dưới). Khi chơi hai người, luật giống hệt cho cả hai bên.
 
 ### Sáu mức độ khó
@@ -163,6 +165,55 @@ Sau nước 5, mọi quân trượt lên 1 ô. Cặp trên/dưới về 0, phía
 
 Mỗi câu chỉ có một nước đầu đúng. Nếu đi sai, máy sẽ thoát được và bạn có thể thử lại. Có 100 câu, nên câu hôm nay sẽ lặp lại sau 100 ngày.
 
+## Đại Chiến
+
+Chế độ lớn hơn, nhiều quân hơn và không có may rủi. Chế độ này **tắt sẵn**: vào **Cài đặt**, bật **Đại Chiến**, rồi bắt đầu ván mới. Áp dụng cho Đấu máy và Hai người. Câu đố vẫn dùng bàn thường.
+
+### Thế xếp quân
+
+Bàn 9x9, mỗi bên 18 quân xếp hai hàng. Thế này cố định, hai bên đối xứng:
+
+```
+Hàng 8 (trước)   V   K   V   V   TT  V   V   K   V
+Hàng 9 (sau)     R   HA  CK  Tr  V   Tr  CK  HA  R
+
+TT = Thuyền trưởng, Tr = Trâu, V = Vịt, K = Khỉ, HA = Hải âu, CK = Cá kiếm, R = Rùa
+```
+
+### Bảy loại quân
+
+| Quân | Số quân mỗi bên | Cách đi | Trọng lượng |
+|---|---|---|---|
+| Thuyền trưởng | 1 | 1 ô theo mọi hướng | 2 |
+| Trâu | 2 | 1 ô. Đi chéo vào địch thì ăn. Đi thẳng vào địch thì **húc** | 3 |
+| Vịt | 7 | Đi thẳng 1 đến 3 ô, không nhảy qua quân khác | 1 |
+| Khỉ | 2 | Đi thẳng 1 ô, hoặc **nhảy** qua một quân đứng kề (ta hay địch), theo cả 8 hướng | 1 |
+| Hải âu | 2 | Nhảy như quân mã. Bè nghiêng cả hai hướng | 1 |
+| Cá kiếm | 2 | Đi chéo 1 đến 3 ô, không nhảy qua quân khác | 1 |
+| Rùa | 2 | Đi thẳng 1 ô | 3 |
+
+Giao diện La Mã gọi Khỉ là **Lính đổ bộ**, Hải âu là **Kỵ binh**, Cá kiếm là **Cung thủ**, Rùa là **Mai rùa**.
+
+**Húc:** Trâu chiếm ô của quân địch, còn quân địch bị đẩy lùi một ô theo cùng hướng. Nếu nó đang ở mép, nó rơi xuống biển. Nếu sau lưng nó có quân khác thì không húc được. Ô có quân bị húc có vòng đứt nét.
+
+**Rùa neo bè:** Rùa không bao giờ bị trượt. Quân cùng màu đứng sát cạnh Rùa (trên, dưới, trái, phải) cũng không trượt.
+
+### Khai cuộc lặng sóng
+
+21 nước đầu (tính cả hai bên) bè **không nghiêng**: đỏ đi 11 nước, xanh đi 10 nước. Dùng thời gian này để rút quân khỏi mép và giành thế. Vẫn ăn quân được, nhưng chưa húc được quân xuống biển. Dòng chữ cạnh bàn cờ đếm ngược số nước còn lại.
+
+Xanh là bên làm bè nghiêng trước. Đây là phần bù cho việc đỏ đi trước.
+
+### Sau khai cuộc
+
+| Nước thứ, tính từ lúc hết khai cuộc | Số vạch để bè trượt |
+|---|---|
+| 1 đến 12 | 5 |
+| 13 đến 48 | 4 |
+| Từ 49 | 2 |
+
+Bè không nứt. Các mục Xếp quân ngẫu nhiên, Siêu bão, Bè vỡ dần và các mod không áp dụng. Ván hòa nếu 50 nước liền không có quân nào bị ăn hay bị rơi.
+
 ## Cài đặt
 
 **Giao diện:** chọn một trong bốn kiểu. Đổi là thấy ngay, kể cả khi đang chơi dở, và máy nhớ lựa chọn của bạn.
@@ -177,6 +228,8 @@ Mỗi câu chỉ có một nước đầu đúng. Nếu đi sai, máy sẽ thoá
 Giao diện La Mã đổi tên quân trên bàn cờ: Thuyền trưởng là **Đô đốc**, Trâu là **Lính khiên**, Vịt là **Lính thương**, Cua là **Tay chèo**. Luật đi và trọng lượng giữ nguyên.
 
 **Nhạc nền:** bật sẵn và bắt đầu từ lần chạm đầu tiên. Tắt hay bật là có tác dụng ngay, không ảnh hưởng ván đang chơi.
+
+**Đại Chiến:** tắt sẵn. Xem mục [Đại Chiến](#đại-chiến). Khi bật, ba mục dưới đây bị khóa.
 
 **Luật:** cả ba mục dưới đây đều bật sẵn và có thể tắt. Nếu ván đang chơi dở, thay đổi áp dụng từ ván mới.
 
@@ -208,7 +261,7 @@ Bạn tự chỉnh được:
 
 **Đá ngầm** chặn đường đi và giữ lại quân đang trượt. **Lỗ thủng** không ai đi qua được, và quân trượt vào sẽ rơi xuống biển.
 
-Bấm **Chơi với luật này** để bắt đầu. Bấm **Sao chép** để lấy mã mod gửi cho bạn bè. Người nhận dán mã vào cùng chỗ đó là chơi được đúng luật của bạn.
+Bấm **Chơi với luật này** để bắt đầu. Nếu Đại Chiến đang bật, nút này tắt nó đi. Bấm **Sao chép** để lấy mã mod gửi cho bạn bè. Người nhận dán mã vào cùng chỗ đó là chơi được đúng luật của bạn.
 
 ## Các nút
 

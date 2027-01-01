@@ -1,6 +1,6 @@
 # Chiếc Bè
 
-Game cờ chiến thuật trên trình duyệt: đấu máy, đấu hai người trên cùng thiết bị, câu đố mỗi ngày và tự chỉnh luật. Viết bằng HTML, CSS và JavaScript thuần: không framework, không bước build, không backend, không cơ sở dữ liệu.
+Game cờ chiến thuật trên trình duyệt: đấu máy, đấu hai người trên cùng thiết bị, câu đố mỗi ngày, tự chỉnh luật và chế độ Đại Chiến trên bàn 9x9 (phải bật trong Cài đặt). Viết bằng HTML, CSS và JavaScript thuần: không framework, không bước build, không backend, không cơ sở dữ liệu.
 
 ## Cấu trúc
 
@@ -16,7 +16,8 @@ chiec-be/
 │   └── game.js        vẽ bàn cờ, chế độ chơi, cài đặt, mod
 ├── tests/
 │   ├── balance.js     cho máy tự đấu để kiểm tra cân bằng
-│   └── puzzles.js     kiểm tra lời giải của câu đố
+│   ├── puzzles.js     kiểm tra lời giải của câu đố
+│   └── battle.js      kiểm tra luật Đại Chiến
 ├── HUONG-DAN-CHOI.md
 └── README.md
 ```
@@ -94,6 +95,9 @@ Trong `public/engine.js`:
 | Cách đi của từng quân | `reachOf` |
 | Số nước để hòa | `QUIET` |
 | Độ khó của máy | `LEVELS` (số nước tính trước, độ ngẫu nhiên, tỉ lệ đi đại, giới hạn suy nghĩ) |
+| Đại Chiến: số nước khai cuộc, số vạch, số nước để hòa | `BATTLE` |
+| Đại Chiến: thế xếp quân | `BACK`, `FRONT` |
+| Đại Chiến: cách đi của quân | `BATTLE_MOVES`, `shove` |
 
 Phần luật chơi trong `index.html` và vài câu chữ trong `game.js` ghi sẵn các con số này, nên nhớ sửa theo. Sau đó kiểm tra lại độ cân bằng (cần Node.js):
 
@@ -101,6 +105,8 @@ Phần luật chơi trong `index.html` và vài câu chữ trong `game.js` ghi s
 node tests/balance.js 100                          # luật chuẩn
 node tests/balance.js 100 CB1-134-01000100020200   # một mã mod
 node tests/puzzles.js                              # câu đố
+node tests/battle.js                               # luật Đại Chiến
+node tests/balance.js 100 daichien                 # cân bằng của Đại Chiến, chạy lâu
 ```
 
 Nếu đổi luật chuẩn, các câu đố có thể không còn đúng. `tests/puzzles.js` sẽ báo câu nào bị lỗi.
@@ -110,6 +116,8 @@ Giao diện ghi sẵn nhịp 5 nước và mốc 25 (`toBreak` và `brkT` trong 
 `balance.js` bỏ qua mức Cao thủ khi chạy hơn 20 ván, vì mức này nghĩ lâu.
 
 Mod có sẵn nằm ở `PRESETS` trong `public/game.js`.
+
+Đại Chiến dùng luật cố định `BATTLE`, không theo Cài đặt hay mod, để giữ độ cân bằng đã đo. Đổi số liệu thì chạy lại `balance.js ... daichien`.
 
 ## Lưu ý
 

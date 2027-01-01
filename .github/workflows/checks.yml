@@ -39,7 +39,7 @@ jobs:
           - app: shaken-raft-v1
             run: node tests/balance.js
           - app: shaken-raft-v2
-            run: node tests/balance.js && node tests/puzzles.js
+            run: node tests/balance.js && node tests/puzzles.js && node tests/battle.js
     steps:
       - uses: actions/checkout@v7
         with:
