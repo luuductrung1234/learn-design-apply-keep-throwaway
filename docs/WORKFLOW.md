@@ -26,7 +26,7 @@ flowchart TD
     D --> E
     E --> F[Sửa code, chạy kiểm tra, commit, push]
     F --> G[Mở PR bằng skill create-pull-request]
-    G --> H[CI: build trang, CodeQL, Projects board]
+    G --> H[CI: build trang, CodeQL, Checks, Projects board]
     H --> I{Check qua và hết thread?}
     I -- chưa --> J[Skill follow-up-pr sửa và trả lời]
     J --> H
@@ -87,12 +87,17 @@ flowchart LR
     MAIN[Push vào main] --> DPD[Deploy Pages: build và deploy]
     MAN --> DPD
 
+    PR --> CK["Checks: ESLint và bài kiểm tra từng app"]
+    MAN --> CK
+
     PR --> CQ["CodeQL: actions, javascript-typescript"]
     MAIN --> CQ
     CRON["Lịch: thứ Bảy 21:29 giờ Việt Nam"] --> CQ
 ```
 
 - Deploy chỉ xảy ra trên nhánh `main`. `node home/build.mjs` gom trang chủ và mọi thư mục có `index.html` vào `_site/`, Khi deploy (không phải khi kiểm tra PR), `node home/minify.mjs` minify `.js` và `.css` trong đó. CodeQL luôn đọc mã gốc.
+- CodeQL dùng bộ query `security-and-quality`. Ruleset của `main` chặn merge khi PR thêm cảnh báo mức `error` hoặc cảnh báo bảo mật từ `high`.
+- ESLint trong `Checks` chỉ cảnh báo (hiện thành annotation trên PR), không chặn merge.
 - Projects board bỏ qua PR từ fork, và chạy lần lượt từng lượt một.
 - Issue do workflow tạo bằng `GITHUB_TOKEN` không kích hoạt lại workflow, nên workflow tự đặt chúng lên board.
 

@@ -1,11 +1,16 @@
 {
   "private": true,
   "license": "UNLICENSED",
-  "description": "Only used to minify the built site before it is deployed. The apps have no dependencies.",
+  "description": "Development tools only: esbuild minifies the deployed site, ESLint checks the code. The apps have no dependencies.",
   "scripts": {
-    "build": "node home/build.mjs && node home/minify.mjs"
+    "build": "node home/build.mjs && node home/minify.mjs",
+    "lint": "eslint ."
   },
   "devDependencies": {
-    "esbuild": "0.28.2"
+    "@eslint/js": "10.0.1",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "espree": "11.2.0",
+    "globals": "17.15.1"
   }
 }
