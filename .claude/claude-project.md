@@ -13,9 +13,15 @@ Claude Project không đọc cài đặt của chính nó từ file trong repo. 
 | `.claude/skills/` | Skill của repo | Được nạp |
 | `.claude/agents/`, `.claude/commands/` | Chưa có | Được nạp nếu thêm |
 | `.claude/settings.json` | Cài đặt Claude Code | `hooks`, quyền và `env` không được áp dụng |
-| `.mcp.json` | Chưa có | Không được nạp, dùng connector của tài khoản |
+| `.mcp.json` | GitHub MCP server | Không được nạp |
 
 Nguồn: [Projects: What threads pick up from your repositories](https://code.claude.com/docs/en/claude-projects#what-threads-pick-up-from-your-repositories).
+
+## GitHub MCP
+
+`.mcp.json` dùng cho Claude Code trên máy, thread chạy qua Remote Control và phiên cloud ngoài Project. Thread cloud của Project không nạp file này.
+
+Đặt biến môi trường `GITHUB_PAT` (GitHub personal access token) trước khi mở Claude Code. Không ghi token vào repo.
 
 ## Chỉ đặt được trên claude.ai (Project settings)
 
