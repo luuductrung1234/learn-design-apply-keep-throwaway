@@ -9,14 +9,24 @@ Live site: https://luuductrung1234.github.io/learn-design-apply-keep-throwaway/
 
 The Home Page in [`home/`](home/) links to every folder in this repo that has an `index.html`. Pushing to `main` builds and deploys it with [GitHub Actions](.github/workflows/deploy-pages.yml).
 
+The published `.js` and `.css` files are minified with [esbuild](https://esbuild.github.io/) ([`home/minify.mjs`](home/minify.mjs)), so they are hard to read in the browser inspector. This is not protection: a browser has to download the code to run it, and this repo is public.
+
 One-time setup: **Settings > Pages > Build and deployment > Source: GitHub Actions**.
 
-Preview locally (needs Node.js):
+Preview locally, unminified (needs Node.js):
 
 ```bash
 node home/build.mjs
 python3 -m http.server 8000 -d _site
 # open http://localhost:8000
+```
+
+To preview what is actually deployed (minified):
+
+```bash
+npm ci --ignore-scripts
+npm run build
+python3 -m http.server 8000 -d _site
 ```
 
 ### Adding an app

@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Only used to minify the built site before it is deployed. The apps have no dependencies.",
+  "scripts": {
+    "build": "node home/build.mjs && node home/minify.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

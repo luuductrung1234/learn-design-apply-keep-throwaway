@@ -38,6 +38,7 @@ Skill `follow-up-pr` ghi vào đây. Đọc trước khi viết code.
 ## Quy ước code
 
 - HTML, CSS và JavaScript thuần: không framework, không thư viện, không bước build, không backend. Muốn đổi điều này thì hỏi trước.
+- Ngoại lệ duy nhất: khi deploy, `home/minify.mjs` minify `.js` và `.css` trong `_site/` bằng esbuild (dependency duy nhất, chỉ dùng lúc build). Code không được dựa vào tên hàm hay biến cục bộ lúc chạy (`fn.name`, `Function.toString()`).
 - Đường dẫn tương đối (`style.css`, không phải `/style.css`), vì trang chạy dưới tên repo.
 - Mọi file nằm cạnh `index.html` đều được công khai khi deploy.
 - Các app chung một origin, nên mỗi app dùng khóa `localStorage` riêng.
@@ -63,6 +64,8 @@ Sửa giao diện thì mở app trên trình duyệt và thử cả kích thư�
 node home/build.mjs
 python3 -m http.server 8000 -d _site
 ```
+
+Sửa `home/` hoặc dùng cú pháp JavaScript, CSS mới thì xem thử cả bản minify: `npm ci --ignore-scripts && npm run build`, rồi mở `_site/` như trên.
 
 ## Khi xong việc
 
