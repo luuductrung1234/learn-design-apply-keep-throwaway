@@ -13,9 +13,21 @@ Claude Project không đọc cài đặt của chính nó từ file trong repo. 
 | `.claude/skills/` | Skill của repo | Được nạp |
 | `.claude/agents/`, `.claude/commands/` | Chưa có | Được nạp nếu thêm |
 | `.claude/settings.json` | Cài đặt Claude Code | `hooks`, quyền và `env` không được áp dụng |
-| `.mcp.json` | Chưa có | Không được nạp, dùng connector của tài khoản |
+| `.mcp.json` | GitHub MCP server | Không được nạp |
 
 Nguồn: [Projects: What threads pick up from your repositories](https://code.claude.com/docs/en/claude-projects#what-threads-pick-up-from-your-repositories).
+
+## GitHub MCP
+
+`.mcp.json` dùng cho Claude Code trên máy, thread chạy qua Remote Control và phiên cloud ngoài Project. Thread cloud của Project không nạp file này.
+
+Thiết lập một lần, dùng được trong VS Code (extension Claude Code) và terminal:
+
+1. Chạy `cp .env.example .env` ở thư mục gốc, rồi điền `GITHUB_PAT` (GitHub personal access token). Git không theo dõi `.env`.
+2. Mở repo, chấp nhận hộp thoại tin cậy thư mục và server `github`.
+3. Gõ `/mcp` để kiểm tra kết nối.
+
+Claude Code chạy `.claude/scripts/github-mcp-headers.sh` mỗi lần kết nối để đọc token từ `.env`. Đổi token thì kết nối lại trong `/mcp`.
 
 ## Chỉ đặt được trên claude.ai (Project settings)
 
