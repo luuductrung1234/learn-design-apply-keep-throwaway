@@ -41,7 +41,7 @@ Skill `follow-up-pr` ghi vào đây. Đọc trước khi viết code.
 - Đường dẫn tương đối (`style.css`, không phải `/style.css`), vì trang chạy dưới tên repo.
 - Mọi file nằm cạnh `index.html` đều được công khai khi deploy.
 - Các app chung một origin, nên mỗi app dùng khóa `localStorage` riêng.
-- Luật chơi để trong `engine.js`, không đụng tới giao diện.
+- App là game thì luật chơi để trong `engine.js`, không đụng tới giao diện.
 - `<title>` và `<meta name="description">` của app là nội dung thẻ trên trang chủ.
 - Nếu `index.html` tải file kèm `?v=`, tăng số đó khi sửa file.
 - Giữ dòng bản quyền ở đầu file, và thêm vào file mới như các file sẵn có.
@@ -66,5 +66,5 @@ python3 -m http.server 8000 -d _site
 
 ## Khi xong việc
 
-- Đổi luật hoặc cách chơi thì cập nhật `README.md`, `HUONG-DAN-CHOI.md` và phần luật trong app (nếu có).
+- Đổi yêu cầu (functional hoặc non-functional requirement) thì cập nhật `README.md` của app và phần hướng dẫn trong app (nếu có). App là game thì cập nhật thêm `HUONG-DAN-CHOI.md`.
 - Thêm app mới hoặc bài kiểm tra mới thì cập nhật file này.

@@ -21,7 +21,7 @@ Nguồn: [Projects: What threads pick up from your repositories](https://code.cl
 
 | Cài đặt | Giá trị hiện tại |
 |---|---|
-| Tên | Keep Throwaway Apps |
+| Tên | Keep or Throwaway Apps |
 | Repo | `learn-design-apply-keep-throwaway` |
 | Cloud environment | `Default`, không cần setup script |
 | Tác vụ định kỳ | Không có |
