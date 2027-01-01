@@ -38,7 +38,7 @@ export const test = base.extend({
     page.on('pageerror', (error) => errors.push(String(error)));
     page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
     // Web fonts are the only outside requests. Tests must not depend on the network.
-    await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.fulfill({ contentType: 'text/css', body: '' }));
+    await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.fulfill({ contentType: 'text/css', body: '' }));
     await page.addInitScript(prepare);
     // Timers still run by themselves. The clock only lets a test skip over animations.
     await page.clock.install();
