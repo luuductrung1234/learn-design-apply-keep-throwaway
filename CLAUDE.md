@@ -17,6 +17,12 @@ Trước khi sửa một app, đọc `README.md` của app đó.
 - Không push thẳng vào `main`: push vào `main` là deploy ngay lên GitHub Pages.
 - Tiêu đề commit: `<app>: <mô tả ngắn>`, ví dụ `night-sushi-market: force returning excess tokens`.
 
+## Pull request
+
+- Được phép tự tạo pull request, không cần hỏi, khi một tính năng hoặc bản sửa đã xong, qua kiểm tra và đã push.
+- Luôn dùng skill `create-pull-request` (`.claude/skills/create-pull-request/`). Skill này cũng được phép tạo issue/sub-issue, nhãn và gắn vào Projects board.
+- Không tự merge pull request.
+
 ## Quy ước code
 
 - HTML, CSS và JavaScript thuần: không framework, không thư viện, không bước build, không backend. Muốn đổi điều này thì hỏi trước.

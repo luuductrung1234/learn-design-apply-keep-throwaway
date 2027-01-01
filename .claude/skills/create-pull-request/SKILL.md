@@ -1,0 +1,128 @@
+---
+name: create-pull-request
+description: Tạo hoặc cập nhật pull request cho nhánh hiện tại, gán người review, viết mô tả kèm checklist, tìm hoặc tạo issue/sub-issue, gắn vào GitHub Projects board của app. Dùng khi một tính năng hoặc bản sửa đã xong, hoặc khi được yêu cầu tạo PR.
+---
+
+# Tạo pull request
+
+Gọi GitHub bằng REST (`gh api`, với `{owner}/{repo}` để `gh` tự điền), vì phiên cloud không dùng được GraphQL. Riêng Projects board chỉ có ở lệnh `gh project`.
+
+Repo này công khai: không đưa khóa bí mật, thông tin cá nhân hay đường dẫn trên máy vào PR và issue.
+
+## 1. Chuẩn bị
+
+1. Nhánh hiện tại không được là `main`. Nhánh đặt tên theo quy tắc trong `CLAUDE.md`.
+2. Chạy các bài kiểm tra trong `CLAUDE.md` cho app đã sửa. Có bài hỏng thì dừng và báo lại, không tạo PR.
+3. Commit hết thay đổi của công việc này, rồi push nhánh.
+4. Đọc toàn bộ thay đổi, không chỉ commit cuối:
+   ```bash
+   git fetch origin main
+   git log origin/main..HEAD
+   git diff origin/main...HEAD --stat
+   git diff origin/main...HEAD
+   ```
+5. Xác định app từ thư mục cấp một của các file đã đổi (ví dụ `night-sushi-market`). Chỉ đổi file chung (`CLAUDE.md`, `.claude/`, `.github/`, `home/`...) thì dùng tên `repo`, hoặc `home` cho trang chủ. Đổi nhiều app thì làm bước 2 và 3 cho từng app.
+6. Tìm PR đang mở của nhánh. Có rồi thì cập nhật PR đó, không tạo PR mới:
+   ```bash
+   gh api "repos/{owner}/{repo}/pulls?head=<owner>:<branch>&state=open"
+   ```
+
+## 2. Tìm issue/sub-issue
+
+Board là GitHub Project có tên trùng với tên app.
+
+1. Tìm board và các mục trong đó:
+   ```bash
+   gh project list --owner <owner> --format json
+   gh project item-list <number> --owner <owner> --format json --limit 500
+   ```
+2. Nếu lệnh bị từ chối (phiên cloud, hoặc token thiếu quyền `project`), tìm trong issue của repo và ghi nhận là chưa xem được board:
+   ```bash
+   gh api -X GET search/issues -f q='repo:<owner>/<repo> is:issue <từ khóa>'
+   ```
+3. Xem sub-issue của các issue liên quan: `gh api repos/{owner}/{repo}/issues/<n>/sub_issues`.
+4. Chỉ link issue nói đúng về công việc này. Ưu tiên sub-issue cụ thể hơn issue cha. Không chắc là issue nào thì hỏi người dùng.
+
+## 3. Tạo issue nếu chưa có
+
+1. Tìm intent hoặc spec của công việc: `git ls-files docs`, rồi đọc file có liên quan (spec nằm ở `docs/superpowers/specs/`).
+2. Tạo nhãn trùng tên app (lỗi 422 "already_exists" nghĩa là đã có):
+   ```bash
+   gh api repos/{owner}/{repo}/labels -f name=<app> -f color=ededed
+   ```
+3. Viết nội dung vào một file tạm ngoài repo: vấn đề, việc cần làm, tiêu chí hoàn thành, và link tới intent/spec dạng `https://github.com/<owner>/<repo>/blob/<commit-sha>/<đường-dẫn>` (commit đã push). Không có intent/spec thì ghi rõ là không có, đừng tự bịa ra.
+   ```bash
+   gh api repos/{owner}/{repo}/issues -f title='<app>: <công việc>' -F body=@<file> -f 'labels[]=<app>' --jq '{number,id,html_url}'
+   ```
+4. Nếu có issue cha bao trùm công việc này, gắn issue mới làm sub-issue (`sub_issue_id` là `id`, không phải số issue):
+   ```bash
+   gh api repos/{owner}/{repo}/issues/<cha>/sub_issues -F sub_issue_id=<id>
+   ```
+5. Có board thì thêm issue vào:
+   ```bash
+   gh project item-add <number> --owner <owner> --url <html_url>
+   ```
+   Không xem được board, hoặc chưa có board, thì không tự tạo board. Báo người dùng thêm tay, hoặc bật workflow "Auto-add to project" của board với bộ lọc `is:issue label:<app>`.
+
+## 4. Tạo PR
+
+Tiêu đề: `<app>: <mô tả ngắn>`, tiếng Anh, giống tiêu đề commit.
+
+Mô tả viết tiếng Anh vào một file tạm ngoài repo. Nếu repo có `pull_request_template.md` thì theo mẫu đó. Nếu không:
+
+```markdown
+## Summary
+Why this change exists, and what the user will notice.
+
+## Changes
+Every change in the branch, grouped by app or area. Include rule changes, config and docs.
+
+## Related
+Closes #<n>
+Spec: <link, or "none">
+
+## Verification
+- [ ] Tests for each changed app pass (list the commands and results)
+- [ ] UI checked in a browser, including phone size (or "not applicable")
+- [ ] Rules, README and HUONG-DAN-CHOI updated (or "not applicable")
+- [ ] `?v=` bumped where `index.html` uses it (or "not applicable")
+- [ ] Copyright headers kept and added to new files
+- [ ] No secrets or personal data in the diff
+- [ ] Acceptance criteria of the linked issue met
+
+## Not done / risks
+Anything left out, unverified, or worth a closer look.
+```
+
+- Chỉ đánh dấu `[x]` cho mục đã thật sự kiểm tra trong phiên này. Mục chưa kiểm tra để trống và ghi lý do.
+- Thêm các mục checklist riêng cho tính năng, mô tả hành vi cần thử.
+- Dùng `Closes #<n>` khi PR làm xong cả issue. Mới làm một phần thì dùng `Part of #<n>`.
+- Giữ dòng ghi nguồn mà phiên làm việc yêu cầu (nếu có) ở cuối mô tả.
+
+```bash
+gh api repos/{owner}/{repo}/pulls -f title='<title>' -f head=<branch> -f base=main -F body=@<file> --jq '{number,html_url,user:.user.login}'
+# Cập nhật PR đã có:
+gh api -X PATCH repos/{owner}/{repo}/pulls/<n> -f title='<title>' -F body=@<file>
+```
+
+## 5. Gán người review
+
+1. Tìm người có role tên `Review` (không phân biệt hoa thường):
+   ```bash
+   gh api repos/{owner}/{repo}/collaborators --jq '.[] | select(.role_name|ascii_downcase=="review") | .login'
+   ```
+   Không có, hoặc lệnh bị từ chối, thì dùng `luuductrung1234`.
+2. Yêu cầu review:
+   ```bash
+   gh api repos/{owner}/{repo}/pulls/<n>/requested_reviewers -f 'reviewers[]=<login>'
+   ```
+3. GitHub không cho yêu cầu chính tác giả PR review (lỗi 422). Khi đó gán người đó làm assignee và nói rõ với người dùng:
+   ```bash
+   gh api repos/{owner}/{repo}/issues/<n>/assignees -f 'assignees[]=<login>'
+   ```
+
+## 6. Báo cáo
+
+Trả về: link PR, link issue, người review hoặc assignee, trạng thái board, và mục checklist nào còn trống. Bước nào không làm được thì nói rõ.
+
+Không tự merge: merge vào `main` là deploy ngay.
