@@ -235,14 +235,16 @@ async function syncSpecs(boards) {
 // ---------- Pull request và issue ----------
 
 // "Closes #1" đóng issue khi merge. "Part of #1" và "Refs #1" chỉ liên kết.
+// Các nhánh đầu của regex nuốt comment và code, để "#1" trong đó không được tính.
+const REFERENCE = /<!--[\s\S]*?(?:-->|$)|```[\s\S]*?(?:```|$)|`[^`\n]*`|\b(close[sd]?|fix(?:es|ed)?|resolve[sd]?|part of|refs?):?\s+#(\d+)/gi;
+
 function references(body) {
-  const text = (body ?? '').replace(/<!--[\s\S]*?-->|```[\s\S]*?```|`[^`\n]*`/g, '');
-  const find = (words) =>
-    new Set([...text.matchAll(new RegExp(`\\b(?:${words}):?\\s+#(\\d+)`, 'gi'))].map((m) => Number(m[1])));
-  return {
-    closing: find('close[sd]?|fix(?:es|ed)?|resolve[sd]?'),
-    partial: find('part of|refs?'),
-  };
+  const closing = new Set();
+  const partial = new Set();
+  for (const [, word, number] of (body ?? '').matchAll(REFERENCE)) {
+    if (number) (/^(part|ref)/i.test(word) ? partial : closing).add(Number(number));
+  }
+  return { closing, partial };
 }
 
 async function onPullRequest(boards) {
