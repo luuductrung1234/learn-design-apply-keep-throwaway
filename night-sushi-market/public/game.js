@@ -7,7 +7,7 @@
   const store = { get(k) { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch { /* trình duyệt chặn lưu thì vẫn chơi được */ } }, del(k) { try { localStorage.removeItem(KEY + k); } catch { /* như trên */ } } };
 
   let S = null, meta = null, view = 0, actor = 0, sel = null, locked = true, run = 0, skip = null, note = '', aim = null, dropped = null;
-  let setup = { mode: 'pve', count: 2, names: ['Quán Bạn', 'Quán 2', 'Quán 3'], levels: ['easy', 'easy'], ...store.get('setup') };
+  const setup = { mode: 'pve', count: 2, names: ['Quán Bạn', 'Quán 2', 'Quán 3'], levels: ['easy', 'easy'], ...store.get('setup') };
   const prefs = { music: true, sound: false, still: matchMedia('(prefers-reduced-motion: reduce)').matches, ...store.get('prefs') };
   const usePrefs = () => { GameMusic.set(prefs.music); Fx.sound = prefs.sound; Fx.still = Scene.still = prefs.still; document.body.classList.toggle('still', prefs.still); store.set('prefs', prefs); };
   const wait = ms => new Promise(done => { const t = setTimeout(end, ms); function end() { clearTimeout(t); skip = null; done(); } skip = end; });
@@ -46,52 +46,122 @@
     const p = S.players[view], g = D.VISITORS[v], have = c => p.dishes.filter(d => D.DISHES[d].counter === c).length, item = (n, got, mark) => n ? `<span class="${got >= n ? 'met' : ''}">${mark}${n}</span>` : '';
     const list = [...g.ing.map((n, i) => item(n, p.bonus[i], icon(i))), ...g.counter.map((n, c) => item(n, have(c), `<i class="sq c${c}"></i>`))].filter(Boolean); return `<span class="needs" style="--k:${Math.min(3, list.length)}">${list.join('')}</span>`;
   }
-  function render() {
-    const focus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.act : null; Tips.hide();
-    const pvp = meta.mode === 'pvp'; $('game').className = pvp ? `pvp n${S.players.length}` : ''; // chơi cùng bạn: mọi quán có ô giống hệt nhau và đứng yên một chỗ
-    const me = S.players[view], st = status(); $('game').setAttribute('aria-busy', locked);
-    $('opps').innerHTML = S.players.map((p, i) => i === view && !pvp ? '' : `<button class="opp seat${i} ${i === actor ? 'on' : ''}" data-player="${i}" data-act="opp:${i}" data-tip="opp:${i}"><span class="line"><b><i>${SYM[i]}</i> ${nameOf(i)}</b><span class="stat"><em>★${p.pts}</em> ▯${p.held.length}</span></span><span class="more">${p.tok.map((n, k) => `<span><span class="qty ${n ? '' : 'zero'}">${icon(k)}${n}</span>${p.bonus[k] ? `<em>+${p.bonus[k]}</em>` : ''}</span>`).join('')}</span></button>`).join('');
-    $('guests').innerHTML = S.visitors.map(v => `<button class="guest" data-guest="${v}" data-act="guest:${v}" data-tip="guest:${v}" aria-label="Khách ${D.VISITORS[v].name}">
-      <span class="face">${img(Art.visitor(v))}<b>★${R.visitorPoints}</b></span>${wants(v)}</button>`).join('') + (Tips.help ? '<div class="note help">Trợ giúp đang bật: chạm để xem giải thích, chạm ? để tắt.</div>' : note ? `<div class="note" role="status">${note}</div>` : '');
+  function oppsHtml(pvp) {
+    return S.players.map((p, i) => i === view && !pvp ? '' : `<button class="opp seat${i} ${i === actor ? 'on' : ''}" data-player="${i}" data-act="opp:${i}" data-tip="opp:${i}"><span class="line"><b><i>${SYM[i]}</i> ${nameOf(i)}</b><span class="stat"><em>★${p.pts}</em> ▯${p.held.length}</span></span><span class="more">${p.tok.map((n, k) => `<span><span class="qty ${n ? '' : 'zero'}">${icon(k)}${n}</span>${p.bonus[k] ? `<em>+${p.bonus[k]}</em>` : ''}</span>`).join('')}</span></button>`).join('');
+  }
+  function guestsHtml() {
+    const help = Tips.help ? '<div class="note help">Trợ giúp đang bật: chạm để xem giải thích, chạm ? để tắt.</div>' : note ? `<div class="note" role="status">${note}</div>` : '';
+    return S.visitors.map(v => `<button class="guest" data-guest="${v}" data-act="guest:${v}" data-tip="guest:${v}" aria-label="Khách ${D.VISITORS[v].name}">
+      <span class="face">${img(Art.visitor(v))}<b>★${R.visitorPoints}</b></span>${wants(v)}</button>`).join('') + help;
+  }
+  function marketHtml() {
     let m = '<span></span>' + D.COUNTERS.map((c, i) => `<div class="counter c${i}" tabindex="0" data-tip="counter:${i}">${c.name} <span>${S.decks[i].length}</span></div>`).join('');
     for (let row = 0; row < 3; row++) { m += `<div class="rowtag" tabindex="0" data-tip="row:${row}">${row ? '−' + row : ''}</div>`; for (let col = 0; col < 3; col++) { const id = S.market[col][row]; m += id === null ? '<div class="hole">Hết món</div>' : dishCard(id, row, col); } }
-    $('market').innerHTML = m; const take = sel && sel.type === 'collect' ? sel.take : zero(5);
-    $('supply').innerHTML = S.supply.map((n, i) => { const t = take[i] || 0; return `<button class="ing ${t ? 'sel' : ''} ${n && i < 5 ? '' : 'off'}" data-sup="${i}" data-act="ing:${i}" data-tip="ing:${i}" aria-label="${D.ING[i].name}, chợ còn ${n - t}">${icon(i)}<b>${n - t}</b>${t ? `<span class="plus">+${t}</span>` : ''}</button>`; }).join('');
+    return m;
+  }
+  function supplyHtml(take) {
+    return S.supply.map((n, i) => { const t = take[i] || 0; return `<button class="ing ${t ? 'sel' : ''} ${n && i < 5 ? '' : 'off'}" data-sup="${i}" data-act="ing:${i}" data-tip="ing:${i}" aria-label="${D.ING[i].name}, chợ còn ${n - t}">${icon(i)}<b>${n - t}</b>${t ? `<span class="plus">+${t}</span>` : ''}</button>`; }).join('');
+  }
 
-    const t = picked(), gain = i => received()[i]; let body, solo = 'solo';
-    if (st.guests) body = `<p class="ask">Có ${st.guests.length} khách muốn ghé. Chọn một người:</p><div class="who">${st.guests.map(v => `<button data-act="visitor:${v}" aria-pressed="${sel.visitor === v}">${img(Art.visitor(v))}${D.VISITORS[v].name}</button>`).join('')}</div>`;
-    else if (t) {
-      const d = D.DISHES[t.id], pay = payment(), miss = E.missing(me, t.id, t.row), full = me.held.length >= R.hold, buying = sel.type === 'held' || sel.act === 'buy';
-      const line = buying ? (pay ? `Nộp: ${costs(pay) || 'không cần gì'}` : `Còn thiếu: ${costs(miss)}`) : full ? `Đã giữ đủ ${R.hold} giấy phép.` : `Giữ giấy phép${S.supply[W] ? ' và nhận 1 wasabi' : '. Chợ đã hết wasabi'}.${over() ? ` Sau đó trả lại ${over()} nguyên liệu.` : ''}`;
-      const swaps = buying && pay && me.tok[W] ? E.autoPay(me, t.id, t.row).map((n, i) => i < 5 && n ? `<button data-act="swap:${i}" data-tip="swap" aria-pressed="${sel.swap[i] > 0}" aria-label="Nộp wasabi thay cho ${D.ING[i].name}">${icon(i)}→${icon(W)}</button>` : '').join('') : '';
-      body = `<div class="pick">${img(Art.dish(t.id))}<div><h3>${d.name}</h3><p class="list-line">★${d.pts} · quen tay ${D.ING[d.gives].name}. <span style="display:inline-flex;vertical-align:middle;gap:4px">${line}</span></p></div><div class="acts">${sel.type === 'dish' ? `<button data-act="mode:buy" data-tip="buy" aria-pressed="${sel.act === 'buy'}" class="${pay ? '' : 'faded'}">Nấu</button><button data-act="mode:hold" data-tip="hold" aria-pressed="${sel.act === 'hold'}" class="${full ? 'faded' : ''}">Giữ</button>` : ''}${swaps}</div></div>`;
-    } else { solo = pvp ? 'solo' : ''; body = `${pvp ? `<p class="ask"><i>${SYM[view]}</i> Lượt của ${nameOf(view)}${S.last ? ' · Vòng cuối!' : ''}${sum(take) ? ` · ${sum(me.tok) + sum(take)}/${R.tokens} nguyên liệu` : ''}</p>` : `<div class="has">${me.tok.map((n, i) => `<div class="cell" tabindex="0" data-tip="has:${i}">${icon(i)}<b>${n + gain(i)}</b>${i < 5 && me.bonus[i] ? `<small>+${me.bonus[i]}</small>` : ''}${gain(i) ? `<span class="plus">+${gain(i)}</span>` : ''}</div>`).join('')}</div>`}<div class="holds">${[0, 1, 2].map(i => { const h = me.held[i]; return h ? `<button class="heldcard lv${D.DISHES[h.id].counter} ${E.canBuy(me, h.id, h.row) ? 'can' : ''}" data-act="held:${i}" data-tip="held:${i}" aria-label="Giấy phép đang giữ: ${D.DISHES[h.id].name}">${img(Art.dish(h.id))}★${D.DISHES[h.id].pts}</button>` : '<div class="heldcard none" tabindex="0" data-tip="slot">Ô giấy phép</div>'; }).join('')}</div>`; }
-    const word = !sel ? 'Xác nhận' : sel.type === 'collect' ? `Lấy ${sum(sel.take)}` : sel.type === 'pass' ? 'Bỏ lượt' : sel.type === 'dish' && sel.act === 'hold' ? 'Giữ giấy phép' : 'Nấu món';
+  /* Bảng dưới đáy: chọn khách, xem món đang chọn, hoặc xem quán mình */
+  const guestsBody = guests => `<p class="ask">Có ${guests.length} khách muốn ghé. Chọn một người:</p><div class="who">${guests.map(v => `<button data-act="visitor:${v}" aria-pressed="${sel.visitor === v}">${img(Art.visitor(v))}${D.VISITORS[v].name}</button>`).join('')}</div>`;
+  function pickLine(t, pay, me) { // dòng nói phải nộp gì, hoặc giữ được gì
+    if (sel.type === 'held' || sel.act === 'buy') return pay ? `Nộp: ${costs(pay) || 'không cần gì'}` : `Còn thiếu: ${costs(E.missing(me, t.id, t.row))}`;
+    if (me.held.length >= R.hold) return `Đã giữ đủ ${R.hold} giấy phép.`;
+    return `Giữ giấy phép${S.supply[W] ? ' và nhận 1 wasabi' : '. Chợ đã hết wasabi'}.${over() ? ` Sau đó trả lại ${over()} nguyên liệu.` : ''}`;
+  }
+  function swapButtons(t, pay, me) { // đổi nguyên liệu sang wasabi khi nấu
+    const buying = sel.type === 'held' || sel.act === 'buy'; if (!buying || !pay || !me.tok[W]) return '';
+    return E.autoPay(me, t.id, t.row).map((n, i) => i < 5 && n ? `<button data-act="swap:${i}" data-tip="swap" aria-pressed="${sel.swap[i] > 0}" aria-label="Nộp wasabi thay cho ${D.ING[i].name}">${icon(i)}→${icon(W)}</button>` : '').join('');
+  }
+  function modeButtons(pay, full) {
+    if (sel.type !== 'dish') return '';
+    return `<button data-act="mode:buy" data-tip="buy" aria-pressed="${sel.act === 'buy'}" class="${pay ? '' : 'faded'}">Nấu</button><button data-act="mode:hold" data-tip="hold" aria-pressed="${sel.act === 'hold'}" class="${full ? 'faded' : ''}">Giữ</button>`;
+  }
+  function pickBody(t, me) {
+    const d = D.DISHES[t.id], pay = payment();
+    return `<div class="pick">${img(Art.dish(t.id))}<div><h3>${d.name}</h3><p class="list-line">★${d.pts} · quen tay ${D.ING[d.gives].name}. <span style="display:inline-flex;vertical-align:middle;gap:4px">${pickLine(t, pay, me)}</span></p></div><div class="acts">${modeButtons(pay, me.held.length >= R.hold)}${swapButtons(t, pay, me)}</div></div>`;
+  }
+  const carried = (me, take) => sum(me.tok) + sum(take); // số nguyên liệu nếu xác nhận
+  function hasCells(me) {
+    const got = received();
+    return `<div class="has">${me.tok.map((n, i) => `<div class="cell" tabindex="0" data-tip="has:${i}">${icon(i)}<b>${n + got[i]}</b>${i < 5 && me.bonus[i] ? `<small>+${me.bonus[i]}</small>` : ''}${got[i] ? `<span class="plus">+${got[i]}</span>` : ''}</div>`).join('')}</div>`;
+  }
+  function heldSlot(me, i) {
+    const h = me.held[i]; if (!h) return '<div class="heldcard none" tabindex="0" data-tip="slot">Ô giấy phép</div>';
+    const d = D.DISHES[h.id];
+    return `<button class="heldcard lv${d.counter} ${E.canBuy(me, h.id, h.row) ? 'can' : ''}" data-act="held:${i}" data-tip="held:${i}" aria-label="Giấy phép đang giữ: ${d.name}">${img(Art.dish(h.id))}★${d.pts}</button>`;
+  }
+  function ownBody(me, take, pvp) {
+    const ask = () => `<p class="ask"><i>${SYM[view]}</i> Lượt của ${nameOf(view)}${S.last ? ' · Vòng cuối!' : ''}${sum(take) ? ` · ${carried(me, take)}/${R.tokens} nguyên liệu` : ''}</p>`;
+    return `${pvp ? ask() : hasCells(me)}<div class="holds">${[0, 1, 2].map(i => heldSlot(me, i)).join('')}</div>`;
+  }
+  function panelBody(st, me, take, pvp) {
+    if (st.guests) return { body: guestsBody(st.guests), solo: 'solo' };
+    const t = picked(); if (t) return { body: pickBody(t, me), solo: 'solo' };
+    return { body: ownBody(me, take, pvp), solo: pvp ? 'solo' : '' };
+  }
+  function confirmWord() {
+    if (!sel) return 'Xác nhận';
+    if (sel.type === 'collect') return `Lấy ${sum(sel.take)}`;
+    if (sel.type === 'pass') return 'Bỏ lượt';
+    return sel.type === 'dish' && sel.act === 'hold' ? 'Giữ giấy phép' : 'Nấu món';
+  }
+  function headHtml(me, take) {
+    return `<div class="head"><i>${SYM[view]}</i><span class="name">${nameOf(view)}</span><span class="score" tabindex="0" data-tip="score">★${me.pts}/${R.target}</span>${S.last ? '<span>Vòng cuối!</span>' : ''}<span class="count" tabindex="0" data-tip="count">${carried(me, take)}/${R.tokens}</span></div>`;
+  }
+  function renderPanel(st, take, pvp) {
+    const me = S.players[view], { body, solo } = panelBody(st, me, take, pvp);
     $('panel').className = `seat${view}`; if (pvp) delete $('panel').dataset.player; else $('panel').dataset.player = view;
-    $('panel').innerHTML = `${pvp ? '' : `<div class="head"><i>${SYM[view]}</i><span class="name">${nameOf(view)}</span><span class="score" tabindex="0" data-tip="score">★${me.pts}/${R.target}</span>${S.last ? '<span>Vòng cuối!</span>' : ''}<span class="count" tabindex="0" data-tip="count">${sum(me.tok) + sum(take)}/${R.tokens}</span></div>`}<div class="body ${solo}">${body}</div><div class="go"><button class="btn soft" data-act="undo" data-tip="undo" aria-disabled="${!sel || locked}">Bỏ chọn</button>${pvp ? '' : `<button class="btn soft mine" data-act="opp:${view}" data-tip="mine">Thực đơn <b>${me.dishes.length}</b></button>`}<button class="btn" data-act="confirm" data-tip="confirm" aria-disabled="${!st.m}">${word}</button></div>`;
-    if (focus) { const e = document.querySelector(`#game [data-act="${focus}"]`); if (e) { Tips.muted = true; e.focus({ preventScroll: true }); Tips.muted = false; } }
+    $('panel').innerHTML = `${pvp ? '' : headHtml(me, take)}<div class="body ${solo}">${body}</div><div class="go"><button class="btn soft" data-act="undo" data-tip="undo" aria-disabled="${!sel || locked}">Bỏ chọn</button>${pvp ? '' : `<button class="btn soft mine" data-act="opp:${view}" data-tip="mine">Thực đơn <b>${me.dishes.length}</b></button>`}<button class="btn" data-act="confirm" data-tip="confirm" aria-disabled="${!st.m}">${confirmWord()}</button></div>`;
+  }
+  const focusedAct = () => document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.act : null;
+  function refocus(act) { // vẽ lại xong thì đưa tiêu điểm về nút cũ
+    const e = act && document.querySelector(`#game [data-act="${act}"]`);
+    if (e) { Tips.muted = true; e.focus({ preventScroll: true }); Tips.muted = false; }
+  }
+  function render() {
+    const focus = focusedAct(); Tips.hide();
+    const pvp = meta.mode === 'pvp'; $('game').className = pvp ? `pvp n${S.players.length}` : ''; // chơi cùng bạn: mọi quán có ô giống hệt nhau và đứng yên một chỗ
+    const st = status(); $('game').setAttribute('aria-busy', locked);
+    $('opps').innerHTML = oppsHtml(pvp);
+    $('guests').innerHTML = guestsHtml();
+    $('market').innerHTML = marketHtml(); const take = sel && sel.type === 'collect' ? sel.take : zero(5);
+    $('supply').innerHTML = supplyHtml(take);
+    renderPanel(st, take, pvp);
+    refocus(focus);
   }
 
   /* ---------- Lời giải thích ---------- */
+  const FIXED_TIPS = {
+    help: '<b>Trợ giúp</b>Bật lên rồi chạm vào bất cứ thứ gì để xem giải thích.', menu: '<b>Menu</b>Luật chơi, nhạc nền, âm thanh, chuyển động và ván mới.', slot: `<b>Ô giấy phép</b>Giữ trước tối đa ${R.hold} giấy phép để quán khác không giành mất. Mỗi lần giữ nhận 1 wasabi nếu chợ còn.`,
+    buy: '<b>Nấu</b>Nộp đủ nguyên liệu để được cấp phép nấu món. Món vào thực đơn, cho điểm và giúp bếp quen tay.', hold: '<b>Giữ</b>Giữ trước giấy phép món này cho quán bạn, khóa mức bớt của hàng hiện tại, và nhận 1 wasabi nếu còn. Nấu sau khi đủ nguyên liệu.', swap: '<b>Đổi sang wasabi</b>Nộp wasabi thay cho nguyên liệu này, để dành nguyên liệu lại.', mine: '<b>Thực đơn của quán</b>Xem các món quán đã được cấp phép nấu, giấy phép đang giữ và khách đã ghé.', undo: '<b>Bỏ chọn</b>Xóa lựa chọn hiện tại. Lượt đã xác nhận thì không lấy lại được.' };
+  const cooked = (p, c) => p.dishes.filter(d => D.DISHES[d].counter === c).length;
+  function dishTip(me, t, held) {
+    if (!t || t.id === null) return '';
+    const d = D.DISHES[t.id], miss = E.missing(me, t.id, t.row), lack = Math.max(0, sum(miss) - me.tok[W]);
+    const short = () => `Còn thiếu: ${costs(miss)}${me.tok[W] ? `(đã có ${me.tok[W]} wasabi bù vào)` : ''}`;
+    return `<b>${d.name}</b>★${d.pts} điểm. Nấu xong, bếp quen tay: các món sau cần ít hơn 1 ${D.ING[d.gives].name}.<br>Công thức gốc: ${costs(d.cost)}<br>Quán bạn cần: ${costs(E.priceFor(me, t.id, t.row)) || 'không cần gì'}<br>${lack ? short() : '<strong>Đủ nguyên liệu để xin giấy phép!</strong>'}${held ? `<br>Đã khóa mức bớt ${t.row} ${D.ING[d.main].name} của hàng.` : ''}`;
+  }
+  // Lời giải thích cần tới ván đang chơi. me là quán đang xem.
+  const LIVE_TIPS = {
+    ing: (me, a) => +a === W ? `<b>Wasabi</b>Thay được cho mọi nguyên liệu. Chỉ nhận khi giữ giấy phép. Chợ còn ${S.supply[W]}.` : `<b>${D.ING[a].name}</b>Chợ còn ${S.supply[a]}. Quán có ${me.tok[a]}, bếp quen tay bớt ${me.bonus[a]}.<br>Mỗi lượt lấy tối đa ${R.take} loại khác nhau, mỗi loại 1 cái, hoặc chỉ lấy ${R.alike} cái cùng loại nếu chợ còn ít nhất ${R.alikeFrom}.`,
+    has: (me, a) => +a === W ? `<b>Wasabi: ${me.tok[W]}</b>Mỗi cái thay cho một nguyên liệu bất kỳ.` : `<b>${D.ING[a].name}: ${me.tok[a]}</b>Bếp quen tay: mỗi món nấu sau này cần ít hơn ${me.bonus[a]} ${D.ING[a].name}.`,
+    dish: (me, a, b) => dishTip(me, { id: S.market[a][b], row: +b }, false),
+    held: (me, a) => dishTip(me, me.held[a], true),
+    row: (me, a) => +a ? `<b>Bớt ${a}</b>Món ở hàng này bớt ${a} nguyên liệu chính. Món càng trượt xuống thấp càng dễ xin giấy phép.` : '<b>Hàng mới</b>Món vừa ra, cần đủ nguyên liệu. Khi món bên dưới rời đi, món này trượt xuống và cần ít hơn.',
+    counter: (me, a) => `<b>${D.COUNTERS[a].name}</b>${['Món dễ nấu, chủ yếu để bếp quen tay.', 'Món tầm trung, 1 đến 3 điểm.', 'Món khó nấu, 4 đến 5 điểm.'][a]} Còn ${S.decks[a].length} món chưa ra.`,
+    guest(me, a) { const v = D.VISITORS[a]; return `<b>${v.name}: ★${R.visitorPoints}</b>Ghé quán đầu tiên đã nấu đủ các món này (quán bạn có / cần):<br>${[...v.ing.map((n, i) => n ? `${Math.min(n, me.bonus[i])}/${n} món quen tay ${D.ING[i].name}` : ''), ...v.counter.map((n, c) => n ? `${Math.min(n, cooked(me, c))}/${n} món ${D.COUNTERS[c].name}` : '')].filter(Boolean).join('<br>')}`; },
+    opp(me, a) { const p = S.players[a]; return `<b>${nameOf(a)}</b>★${p.pts} điểm, đang giữ ${p.held.length} giấy phép (▯).<br>Nguyên liệu (${sum(p.tok)}/${R.tokens}): ${costs(p.tok) || 'chưa có'}<br>Bếp quen tay, bớt mãi mãi: ${costs(p.bonus) || 'chưa có'}<br>Chạm để xem chi tiết.`; },
+    count: me => `<b>Nguyên liệu: ${sum(me.tok)}/${R.tokens}</b>Cuối lượt chỉ được có tối đa ${R.tokens}, tính cả wasabi. Nếu dư, bạn chọn cái để trả lại.`,
+    score: me => `<b>${me.pts} điểm</b>Quán nào đạt ${R.target} điểm thì cả bàn chơi nốt vòng đó, rồi so điểm.`,
+    confirm() { const st = status(); return `<b>${st.m ? 'Sẵn sàng' : 'Chưa xác nhận được'}</b>${st.why || 'Bấm để hoàn tất lượt. Sau đó không lấy lại được.'}`; },
+  };
   function tipText(key) {
-    const [k, a, b] = key.split(':'), fixed = {
-      help: '<b>Trợ giúp</b>Bật lên rồi chạm vào bất cứ thứ gì để xem giải thích.', menu: '<b>Menu</b>Luật chơi, nhạc nền, âm thanh, chuyển động và ván mới.', slot: `<b>Ô giấy phép</b>Giữ trước tối đa ${R.hold} giấy phép để quán khác không giành mất. Mỗi lần giữ nhận 1 wasabi nếu chợ còn.`,
-      buy: '<b>Nấu</b>Nộp đủ nguyên liệu để được cấp phép nấu món. Món vào thực đơn, cho điểm và giúp bếp quen tay.', hold: '<b>Giữ</b>Giữ trước giấy phép món này cho quán bạn, khóa mức bớt của hàng hiện tại, và nhận 1 wasabi nếu còn. Nấu sau khi đủ nguyên liệu.', swap: '<b>Đổi sang wasabi</b>Nộp wasabi thay cho nguyên liệu này, để dành nguyên liệu lại.', mine: '<b>Thực đơn của quán</b>Xem các món quán đã được cấp phép nấu, giấy phép đang giữ và khách đã ghé.', undo: '<b>Bỏ chọn</b>Xóa lựa chọn hiện tại. Lượt đã xác nhận thì không lấy lại được.' };
-    if (fixed[k]) return fixed[k]; if (!S) return ''; const me = S.players[view];
-    if (k === 'ing') return +a === W ? `<b>Wasabi</b>Thay được cho mọi nguyên liệu. Chỉ nhận khi giữ giấy phép. Chợ còn ${S.supply[W]}.` : `<b>${D.ING[a].name}</b>Chợ còn ${S.supply[a]}. Quán có ${me.tok[a]}, bếp quen tay bớt ${me.bonus[a]}.<br>Mỗi lượt lấy tối đa ${R.take} loại khác nhau, mỗi loại 1 cái, hoặc chỉ lấy ${R.alike} cái cùng loại nếu chợ còn ít nhất ${R.alikeFrom}.`;
-    if (k === 'has') return +a === W ? `<b>Wasabi: ${me.tok[W]}</b>Mỗi cái thay cho một nguyên liệu bất kỳ.` : `<b>${D.ING[a].name}: ${me.tok[a]}</b>Bếp quen tay: mỗi món nấu sau này cần ít hơn ${me.bonus[a]} ${D.ING[a].name}.`;
-    if (k === 'dish' || k === 'held') {
-      const t = k === 'held' ? me.held[a] : { id: S.market[a][b], row: +b }; if (!t || t.id === null) return ''; const d = D.DISHES[t.id], miss = E.missing(me, t.id, t.row), lack = Math.max(0, sum(miss) - me.tok[W]);
-      return `<b>${d.name}</b>★${d.pts} điểm. Nấu xong, bếp quen tay: các món sau cần ít hơn 1 ${D.ING[d.gives].name}.<br>Công thức gốc: ${costs(d.cost)}<br>Quán bạn cần: ${costs(E.priceFor(me, t.id, t.row)) || 'không cần gì'}<br>${lack ? `Còn thiếu: ${costs(miss)}${me.tok[W] ? `(đã có ${me.tok[W]} wasabi bù vào)` : ''}` : '<strong>Đủ nguyên liệu để xin giấy phép!</strong>'}${k === 'held' ? `<br>Đã khóa mức bớt ${t.row} ${D.ING[d.main].name} của hàng.` : ''}`;
-    }
-    if (k === 'row') return +a ? `<b>Bớt ${a}</b>Món ở hàng này bớt ${a} nguyên liệu chính. Món càng trượt xuống thấp càng dễ xin giấy phép.` : '<b>Hàng mới</b>Món vừa ra, cần đủ nguyên liệu. Khi món bên dưới rời đi, món này trượt xuống và cần ít hơn.';
-    if (k === 'counter') return `<b>${D.COUNTERS[a].name}</b>${['Món dễ nấu, chủ yếu để bếp quen tay.', 'Món tầm trung, 1 đến 3 điểm.', 'Món khó nấu, 4 đến 5 điểm.'][a]} Còn ${S.decks[a].length} món chưa ra.`;
-    if (k === 'guest') { const v = D.VISITORS[a], have = c => me.dishes.filter(d => D.DISHES[d].counter === c).length; return `<b>${v.name}: ★${R.visitorPoints}</b>Ghé quán đầu tiên đã nấu đủ các món này (quán bạn có / cần):<br>${[...v.ing.map((n, i) => n ? `${Math.min(n, me.bonus[i])}/${n} món quen tay ${D.ING[i].name}` : ''), ...v.counter.map((n, c) => n ? `${Math.min(n, have(c))}/${n} món ${D.COUNTERS[c].name}` : '')].filter(Boolean).join('<br>')}`; }
-    if (k === 'opp') { const p = S.players[a]; return `<b>${nameOf(a)}</b>★${p.pts} điểm, đang giữ ${p.held.length} giấy phép (▯).<br>Nguyên liệu (${sum(p.tok)}/${R.tokens}): ${costs(p.tok) || 'chưa có'}<br>Bếp quen tay, bớt mãi mãi: ${costs(p.bonus) || 'chưa có'}<br>Chạm để xem chi tiết.`; }
-    if (k === 'count') return `<b>Nguyên liệu: ${sum(me.tok)}/${R.tokens}</b>Cuối lượt chỉ được có tối đa ${R.tokens}, tính cả wasabi. Nếu dư, bạn chọn cái để trả lại.`;
-    if (k === 'score') return `<b>${me.pts} điểm</b>Quán nào đạt ${R.target} điểm thì cả bàn chơi nốt vòng đó, rồi so điểm.`;
-    if (k === 'confirm') { const st = status(); return `<b>${st.m ? 'Sẵn sàng' : 'Chưa xác nhận được'}</b>${st.why || 'Bấm để hoàn tất lượt. Sau đó không lấy lại được.'}`; }
-    return '';
+    const [k, a, b] = key.split(':');
+    if (Object.hasOwn(FIXED_TIPS, k)) return FIXED_TIPS[k];
+    if (!S || !Object.hasOwn(LIVE_TIPS, k)) return '';
+    return LIVE_TIPS[k](S.players[view], a, b);
   }
 
   /* ---------- Lượt chơi ---------- */

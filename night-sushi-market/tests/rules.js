@@ -31,7 +31,7 @@ test('trả lại loại nào cũng được, kể cả loại vừa lấy và w
   assert.deepEqual(go(s, { type: 'hold', col: 0, row: 0, back: [0, 0, 0, 0, 0, 1] }).players[0].tok, [3, 3, 3, 0, 0, 1]);
 });
 test('giữ món: nhận wasabi, tối đa 3, hết wasabi vẫn giữ được', () => {
-  let s = fresh(); const id = s.market[0][2]; let g = go(s, { type: 'hold', col: 0, row: 2 });
+  let s = fresh(); const id = s.market[0][2]; const g = go(s, { type: 'hold', col: 0, row: 2 });
   assert.deepEqual(g.players[0].held, [{ id, row: 2 }]); assert.equal(g.players[0].tok[5], 1); assert.equal(g.supply[5], 4);
   s = fresh(); s.supply[5] = 0; assert.equal(go(s, { type: 'hold', col: 0, row: 0 }).players[0].tok[5], 0);
   s.players[0].held = [1, 2, 3].map(x => ({ id: x, row: 0 })); assert.ok(E.problem(s, { type: 'hold', col: 0, row: 0 }));

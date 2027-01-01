@@ -20,23 +20,42 @@
   const outline = (c, { x, box }) => { const { width: w, height: h } = c, d = x.getImageData(0, 0, w, h).data, on = (i, j) => i >= 0 && j >= 0 && i < w && j < h && d[(j * w + i) * 4 + 3] > 0; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (!on(i, j) && (on(i - 1, j) || on(i + 1, j) || on(i, j - 1) || on(i, j + 1))) box(i, j, 1, 1, INK); };
 
   /* ---------- Hình nhỏ ---------- */
-  const lamp = (r, col) => layer(r * 2 + 3, r * 2 + 6, ({ box, oval }) => { const m = r + 1; oval(m, m + 2, r + .4, r + .4, (i, j) => Math.abs(i - m) < 1 ? '#fff3c4' : Math.abs(i - m) < r * .6 ? '#ffd98a' : col); for (let j = 3; j < r * 2 + 2; j += 3) box(m - r + 1, j + 1, r * 2 - 1, 1, col); box(m - 1, 0, 3, 2, INK); box(m - 1, r * 2 + 3, 3, 1, INK); box(m, r * 2 + 4, 1, 2, '#ffd23f'); });
+  const lamp = (r, col) => layer(r * 2 + 3, r * 2 + 6, ({ box, oval }) => { const m = r + 1; oval(m, m + 2, r + .4, r + .4, i => Math.abs(i - m) < 1 ? '#fff3c4' : Math.abs(i - m) < r * .6 ? '#ffd98a' : col); for (let j = 3; j < r * 2 + 2; j += 3) box(m - r + 1, j + 1, r * 2 - 1, 1, col); box(m - 1, 0, 3, 2, INK); box(m - 1, r * 2 + 3, 3, 1, INK); box(m, r * 2 + 4, 1, 2, '#ffd23f'); });
   const glow = (r, col, power) => layer(r * 2, r * 2, ({ x, box }) => { for (let j = 0; j < r * 2; j++) for (let i = 0; i < r * 2; i++) { const k = 1 - Math.hypot(i - r + .5, j - r + .5) / r; if (k > 0) { x.globalAlpha = Math.round(k * k * 6 + grain(i, j) - .5) / 6 * power; box(i, j, 1, 1, col); } } });
   const LAMPS = LAMP.map(c => lamp(4, c)), BULBS = LAMP.map(c => lamp(3, c)), HALO = glow(20, '#ff9c4a', .5), SMALL = glow(12, '#ffb55c', .4);
 
   // Khách: da, tóc, áo, quần hoặc váy, kiểu đầu, đồ cầm tay, trẻ em.
   const GUEST = [['#f0c49c', '#3a2233', '#ff8a7a', '#38406e', 'long', 'cup'], ['#d9a273', '#241a2c', '#4fb7c9', '#2d2a4a', 'short', ''], ['#eebb90', '#6a3b2c', '#ffd23f', '#7a4f8f', 'bun', 'skewer'], ['#c58b60', '#2b1f33', '#e8e2f2', '#4a5a86', 'cap', 'bag'], ['#e8b48c', '#d9dbe6', '#8a6bb8', '#3b2f4c', 'non', 'bag'], ['#f3cba5', '#4a2b3f', '#6cc48d', '#c65a78', 'long', ''], ['#b97f56', '#1f1a26', '#ff9d4c', '#33406b', 'short', 'skewer'], ['#f0c49c', '#a34a2c', '#7db8f0', '#e0d3e6', 'bun', 'cup'], ['#efc7a2', '#3a2233', '#ff6b57', '#355c8a', 'cap', 'lamp', 1], ['#d9a273', '#2b1f33', '#a8dc5a', '#5a3a6e', 'bun', 'lamp', 1]];
+  function legs(box, { open, f, hip, low }) {
+    if (!open) { box(9, hip, 5, 32 - hip, low); box(9, 31, 6, 1, '#fff1d6'); return; }
+    box(7, hip, 3, 32 - hip, f ? low : INK); box(13, hip, 3, 32 - hip, f ? INK : low); box(7, 31, 4, 1, '#fff1d6'); box(13, 31, 4, 1, '#fff1d6');
+  }
+  const HAIR = { // kiểu đầu
+    short() {},
+    long: ({ box }, { y, hair }) => box(7, y + 3, 3, 9, hair),
+    bun: ({ box }, { y, hair }) => box(7, y - 3, 5, 3, hair),
+    cap: ({ box }, { y, top }) => { box(8, y - 1, 8, 3, top); box(15, y + 1, 4, 1, top); },
+    non: ({ box }, { y }) => { for (let j = 0; j < 5; j++) box(11 - j * 1.6, y - 3 + j, 2 + Math.round(j * 3.2), 1, j === 4 ? '#c99b52' : '#f1d78a'); }, // nón lá
+  };
+  const ITEMS = { // đồ cầm tay
+    bag: ({ box }, neck) => { box(6, neck + 4, 4, 5, '#c9743a'); box(7, neck + 2, 1, 2, '#c9743a'); },
+    cup: ({ box }, neck) => { box(18, neck - 2, 3, 4, '#eaf6f4'); box(19, neck - 4, 1, 2, '#ff6b57'); },
+    skewer: ({ box }, neck) => { box(18, neck - 6, 1, 8, '#e8c9a0'); box(17, neck - 6, 3, 2, '#ff9fb0'); box(17, neck - 3, 3, 2, '#8a4a2c'); },
+    lamp: ({ box, oval }, neck) => { box(18, neck - 3, 1, 4, '#c9946a'); oval(19, neck + 3, 2, 2, '#ffd98a'); },
+  };
+  function arms(box, { f, item, neck, tall, top, skin }) {
+    if (item && item !== 'bag') { box(14, neck + 2, 4, 2, top); box(17, neck + 1, 2, 2, skin); return; }
+    const arm = [14, 11, 8, 11][f]; box(arm, neck + 1, 2, tall - 4, '#0003'); box(arm, neck + tall - 3, 2, 2, skin);
+  }
   function guest([skin, hair, top, low, style, item, kid], f) { // f: 0 và 2 là bước, 1 và 3 là khép chân
     return layer(24, 34, (g, c) => {
       const { box, oval } = g, leg = kid ? 4 : 7, tall = kid ? 6 : 9, open = f % 2 === 0, hip = 32 - leg + (open ? 1 : 0), neck = hip - tall, y = neck - 8, dress = style === 'long' || style === 'bun';
-      if (open) { box(7, hip, 3, 32 - hip, f ? low : INK); box(13, hip, 3, 32 - hip, f ? INK : low); box(7, 31, 4, 1, '#fff1d6'); box(13, 31, 4, 1, '#fff1d6'); } else { box(9, hip, 5, 32 - hip, low); box(9, 31, 6, 1, '#fff1d6'); }
+      legs(box, { open, f, hip, low });
       box(8, neck, 8, tall, top); box(8, neck, 2, tall, '#0002'); if (dress) { box(8, hip - 3, 8, 3, low); box(7, hip - 1, 10, 2, low); }
       oval(11.5, y + 4, 4.6, 4.4, skin); box(8, y, 8, 3, hair); box(7, y + 1, 3, 5, hair); box(14, y + 4, 1, 2, INK); box(13, y + 6, 2, 1, '#e88a7a');
-      if (style === 'long') box(7, y + 3, 3, 9, hair); if (style === 'bun') box(7, y - 3, 5, 3, hair); if (style === 'cap') { box(8, y - 1, 8, 3, top); box(15, y + 1, 4, 1, top); }
-      if (style === 'non') for (let j = 0; j < 5; j++) box(11 - j * 1.6, y - 3 + j, 2 + Math.round(j * 3.2), 1, j === 4 ? '#c99b52' : '#f1d78a'); // nón lá
-      const arm = [14, 11, 8, 11][f]; if (item && item !== 'bag') { box(14, neck + 2, 4, 2, top); box(17, neck + 1, 2, 2, skin); } else { box(arm, neck + 1, 2, tall - 4, '#0003'); box(arm, neck + tall - 3, 2, 2, skin); }
-      if (item === 'bag') { box(6, neck + 4, 4, 5, '#c9743a'); box(7, neck + 2, 1, 2, '#c9743a'); } if (item === 'cup') { box(18, neck - 2, 3, 4, '#eaf6f4'); box(19, neck - 4, 1, 2, '#ff6b57'); }
-      if (item === 'skewer') { box(18, neck - 6, 1, 8, '#e8c9a0'); box(17, neck - 6, 3, 2, '#ff9fb0'); box(17, neck - 3, 3, 2, '#8a4a2c'); } if (item === 'lamp') { box(18, neck - 3, 1, 4, '#c9946a'); oval(19, neck + 3, 2, 2, '#ffd98a'); }
+      HAIR[style](g, { y, hair, top });
+      arms(box, { f, item, neck, tall, top, skin });
+      ITEMS[item]?.(g, neck);
       outline(c, g);
     });
   }
@@ -58,7 +77,7 @@
     ({ box }, x, y) => { for (let i = 0; i < 6; i++) { box(x + 3 + i * 6, y - 6, 4, 6, ['#ff9fb0', '#a8dc5a', '#ffd23f', '#7db8f0'][i % 4]); box(x + 3 + i * 6, y - 6, 4, 1, '#ffffff'); box(x + 5 + i * 6, y - 9, 1, 3, '#fff1d6'); } },
     ({ box }, x, y) => { box(x + 2, y - 2, 34, 2, '#cfeaf5'); for (let i = 0; i < 12; i++) box(x + 2 + i * 3, y - 3, 2, 1, '#eaf9ff'); for (let i = 0; i < 4; i++) { const c = ['#7db8f0', '#ff8a7a'][i % 2]; box(x + 5 + i * 8, y - 5, 5, 2, c); box(x + 10 + i * 8, y - 6, 1, 4, c); box(x + 5 + i * 8, y - 5, 1, 1, INK); } },
     ({ box }, x, y) => { box(x + 4, y - 7, 12, 7, '#6d6a85'); box(x + 3, y - 8, 14, 2, '#a5a3bd'); for (let i = 0; i < 3; i++) { box(x + 20 + i * 6, y - 3, 5, 3, '#e2504a'); box(x + 20 + i * 6, y - 4, 5, 1, '#fff1d6'); } },
-    ({ box, oval }, x, y) => { for (let i = 0; i < 6; i++) oval(x + 5 + i * 6, y - 2, 2.4, 2.2, ['#ff9fb0', '#fff8ea', '#a8dc5a'][i % 3]); for (let i = 0; i < 3; i++) oval(x + 11 + i * 6, y - 5, 2.4, 2.2, ['#fff8ea', '#a8dc5a', '#ff9fb0'][i]); },
+    ({ oval }, x, y) => { for (let i = 0; i < 6; i++) oval(x + 5 + i * 6, y - 2, 2.4, 2.2, ['#ff9fb0', '#fff8ea', '#a8dc5a'][i % 3]); for (let i = 0; i < 3; i++) oval(x + 11 + i * 6, y - 5, 2.4, 2.2, ['#fff8ea', '#a8dc5a', '#ff9fb0'][i]); },
   ];
 
   /* ---------- Dựng cảnh theo cỡ màn hình ---------- */
@@ -91,7 +110,7 @@
     box(cape + 16, Z - 17, 3, 12, '#d9cbe0'); box(cape + 16, Z - 13, 3, 2, '#e2504a'); box(cape + 15, Z - 19, 5, 2, '#5a3a6e'); box(cape + 16, Z - 19, 3, 1, '#ffe9a0');
     for (let k = 0; k < W; k++) box(r() * W, shore() + 6 + r() * (G - shore() - 6), 1, 1, r() < .5 ? '#c79c8c' : '#66506a');
   }
-  function paintMid({ x, box, oval }) { // dừa và thuyền thúng trên bãi, phần sau lưng chủ quán, ánh đèn đổ xuống sàn
+  function paintMid({ box, oval }) { // dừa và thuyền thúng trên bãi, phần sau lưng chủ quán, ánh đèn đổ xuống sàn
     roofs.forEach(({ x: a }, i) => { // khoảng trống giữa hai mái: lần lượt cây dừa và thuyền thúng
       const cx = a + ROOF + GAP / 2, y = G - 6;
       if (i % 2) {
@@ -122,33 +141,42 @@
   }
 
   /* ---------- Vẽ từng khung hình ---------- */
+  function drawSea(box, t, mx) { // gợn sóng, càng gần bờ càng dài
+    for (let j = 2; j < 52; j += 2) {
+      const gap = 16 + j * .7, len = 2 + j / 7, run = hash(j, 5) * gap + t * (1 + j * .07) * (j % 4 ? 1 : -1), row = Math.floor(run / gap); for (let i = -1; i < W / gap + 1; i++) if (hash(i - row, j) < .55) box(i * gap + run - row * gap, Z + j, Math.round(len), 1, j < 14 ? '#3a5a92' : j < 28 ? '#3f82a4' : '#5fb0b8');
+      const wide = 2 + j * .22, sway = Math.sin(t * 1.6 + j * 1.9) * wide * .5; if (hash(j, Math.floor(t * 2.5)) < .8) box(mx - wide / 2 + sway, Z + j, Math.round(wide), 1, j % 4 ? '#ffe9b8' : '#c9b8b0'); // vệt trăng
+    }
+  }
+  function drawBreakers(box, t) { // con sóng bạc đầu lăn vào bờ
+    for (let k = 0; k < 3; k++) {
+      const p = (t / 8 + k / 3) % 1, y = Z + 18 + p * p * 35; for (let i = 0; i < W; i += 2) { const h = Math.sin(i * .05 + k * 2) * 1.6 + Math.sin(i * .13 + k) * .8; if (hash(i >> 3, k + Math.floor(t / 8 + k / 3) * 7) < .3 + p * .65) { box(i, y + h, 2, p > .55 ? 2 : 1, p > .3 ? '#e4f4f2' : '#8fc6cf'); box(i, y + h + (p > .55 ? 2 : 1), 2, 1, '#1f4f74'); } }
+    }
+  }
+  function drawEdge(box, t, edge) { // mép nước liếm lên cát rồi rút xuống, để lại cát ướt
+    for (let i = 0; i < W; i++) {
+      const base = Math.sin(i * .045) * 2 + Math.sin(i * .15 + t * .5) * .8, y = Math.round(edge + 3 + base + 5 * Math.sin(t * .78)), wet = Math.round(edge + 9 + base); if (y < wet) box(i, y, 1, wet - y, '#5b4a66'); box(i, edge - 4, 1, Math.max(0, y - edge + 4), '#3f8c9c'); box(i, y - 1, 1, 2, '#f2fbf8'); if (hash(i >> 1, 9) < .55) box(i, y - 4, 1, 1, '#bfe6e4');
+    }
+  }
   function draw() {
     const t = now, { box } = pen(ctx), [mx] = moon(), edge = shore(); ctx.drawImage(far, 0, 0);
     for (let k = 0; k < W * Z / 900; k++) if (Math.sin(t * 1.5 + k * 2.3) > .75) box(hash(k, 1) * W, hash(k, 2) * Math.max(1, Z - 14), 1, 1, '#fff8e0'); // sao nhấp nháy
     if (t % 6 < 3) { ctx.globalAlpha = .5 * Math.sin(t % 6 / 3 * Math.PI); ctx.drawImage(SMALL, Math.round(W * .7) + 5, Z - 31); ctx.globalAlpha = 1; } // hải đăng
-    for (let j = 2; j < 52; j += 2) { // gợn sóng, càng gần bờ càng dài
-      const gap = 16 + j * .7, len = 2 + j / 7, run = hash(j, 5) * gap + t * (1 + j * .07) * (j % 4 ? 1 : -1), row = Math.floor(run / gap); for (let i = -1; i < W / gap + 1; i++) if (hash(i - row, j) < .55) box(i * gap + run - row * gap, Z + j, Math.round(len), 1, j < 14 ? '#3a5a92' : j < 28 ? '#3f82a4' : '#5fb0b8');
-      const wide = 2 + j * .22, sway = Math.sin(t * 1.6 + j * 1.9) * wide * .5; if (hash(j, Math.floor(t * 2.5)) < .8) box(mx - wide / 2 + sway, Z + j, Math.round(wide), 1, j % 4 ? '#ffe9b8' : '#c9b8b0'); // vệt trăng
-    }
+    drawSea(box, t, mx);
     [[.32, 9, .5], [.55, 5, 1.7], [.9, 12, 3.1]].forEach(([p, dy, ph]) => { const bx = Math.round((p * W + t * .5) % (W + 30) - 10), by = Z + dy + Math.round(Math.sin(t * .9 + ph)); box(bx, by, 11, 2, '#2a1526'); box(bx + 1, by + 2, 9, 1, '#1a0e22'); box(bx + 3, by - 3, 4, 3, '#5a3a4c'); box(bx + 8, by - 5, 1, 5, '#2a1526'); box(bx + 7, by - 6, 3, 2, '#fff0b0'); ctx.drawImage(SMALL, bx - 4, by - 17); for (let q = 4; q < 9; q += 2) box(bx + 7 + Math.sin(t * 2 + q), by + q, 3, 1, '#ffcf87'); }); // thuyền câu
-    for (let k = 0; k < 3; k++) { // con sóng bạc đầu lăn vào bờ
-      const p = (t / 8 + k / 3) % 1, y = Z + 18 + p * p * 35; for (let i = 0; i < W; i += 2) { const h = Math.sin(i * .05 + k * 2) * 1.6 + Math.sin(i * .13 + k) * .8; if (hash(i >> 3, k + Math.floor(t / 8 + k / 3) * 7) < .3 + p * .65) { box(i, y + h, 2, p > .55 ? 2 : 1, p > .3 ? '#e4f4f2' : '#8fc6cf'); box(i, y + h + (p > .55 ? 2 : 1), 2, 1, '#1f4f74'); } }
-    }
-    for (let i = 0; i < W; i++) { // mép nước liếm lên cát rồi rút xuống, để lại cát ướt
-      const base = Math.sin(i * .045) * 2 + Math.sin(i * .15 + t * .5) * .8, y = Math.round(edge + 3 + base + 5 * Math.sin(t * .78)), wet = Math.round(edge + 9 + base); if (y < wet) box(i, y, 1, wet - y, '#5b4a66'); box(i, edge - 4, 1, Math.max(0, y - edge + 4), '#3f8c9c'); box(i, y - 1, 1, 2, '#f2fbf8'); if (hash(i >> 1, 9) < .55) box(i, y - 4, 1, 1, '#bfe6e4');
-    }
+    drawBreakers(box, t);
+    drawEdge(box, t, edge);
     ctx.drawImage(mid, 0, 0);
     stalls.forEach(({ x, kind, until }, k) => { const f = until > t ? 1 + Math.floor(t * 4) % 2 : 0; ctx.drawImage(KEEPERS[(kind + (k >> 2)) % 6][f], x + 6, G - 45 + (Math.sin(t * 1.4 + k * 2) > .4 ? 1 : 0)); });
     ctx.drawImage(near, 0, 0);
     stalls.forEach(({ x, kind }, k) => { if (kind === 1 || kind === 4) for (let i = 0; i < 6; i++) { const p = (t * .35 + i / 6 + k * .13) % 1; ctx.globalAlpha = .4 * (1 - p); box(x + (kind === 1 ? 20 : 9) + Math.sin(p * 6 + i) * 3, G - 28 - p * 20, 2 + p * 2, 2 + p * 2, '#fff1d6'); ctx.globalAlpha = 1; } }); // khói bếp
     roofs.forEach(({ x }, i) => {
-      const a = x + ROOF + 2, w = GAP - 4, dip = u => G - 60 + 4 * 6 * u * (1 - u); for (let k = 0; k <= w; k++) box(a + k, dip(k / w), 1, 1, '#1a0e22'); [.2, .5, .8].forEach((u, k) => hang(BULBS[(i + k) % 3], SMALL, a + u * w, dip(u), 1, i * 1.9 + k * 1.1));
-      [8, 42, 76].forEach((p, k) => hang(LAMPS[(i + k * 2) % 3], HALO, x + p, G - 52, 3, i * 2.3 + k * .9));
+      const a = x + ROOF + 2, w = GAP - 4, dip = u => G - 60 + 4 * 6 * u * (1 - u); for (let k = 0; k <= w; k++) box(a + k, dip(k / w), 1, 1, '#1a0e22'); [.2, .5, .8].forEach((u, k) => hang(BULBS[(i + k) % 3], SMALL, [a + u * w, dip(u)], 1, i * 1.9 + k * 1.1));
+      [8, 42, 76].forEach((p, k) => hang(LAMPS[(i + k * 2) % 3], HALO, [x + p, G - 52], 3, i * 2.3 + k * .9));
     });
     for (const c of crowd) { const y = G + 9 + c.lane * 5, f = c.stop > t ? 1 : Math.floor(t * c.pace * .45 + c.who) % 4; ctx.globalAlpha = .35; box(c.x - 6, y - 1, 13, 2, '#1a0e22'); ctx.globalAlpha = 1; ctx.save(); ctx.translate(Math.round(c.x), 0); ctx.scale(c.dir, 1); ctx.drawImage(GUESTS[c.who][f], -12, y - 32); ctx.restore(); }
     roofs.forEach(({ x }) => [-2, ROOF].forEach(p => { box(x + p - 1, G - 54, 4, 88, INK); box(x + p, G - 54, 2, 87, '#8f5a48'); box(x + p, G - 54, 1, 87, '#c98d5a'); })); // cột trước, che khách đi phía sau
   }
-  function hang(pic, halo, x, y, cord, phase) { // đèn treo đung đưa theo gió: càng xuống dưới càng lệch nhiều
+  function hang(pic, halo, [x, y], cord, phase) { // đèn treo đung đưa theo gió: càng xuống dưới càng lệch nhiều
     const gust = 1 + .5 * Math.sin(now * .23 + x * .01), a = (still ? .12 : .22 * Math.sin(now * 1.7 + phase) * gust), { width: w, height: h } = pic, cut = h >> 1, left = Math.round(x - w / 2), dx = d => Math.round(a * d);
     ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(halo, left + (w >> 1) - halo.width / 2 + dx(cord + cut), Math.round(y) + cord + cut - halo.height / 2); ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = INK; for (let j = 0; j < cord; j++) ctx.fillRect(Math.round(x) + dx(j) - 1, Math.round(y) + j, 1, 1);
