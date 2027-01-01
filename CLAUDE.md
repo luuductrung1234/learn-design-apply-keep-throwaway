@@ -20,7 +20,7 @@ Trước khi sửa một app, đọc `README.md` của app đó.
 ## Pull request
 
 - Được phép tự tạo pull request, không cần hỏi, khi một tính năng hoặc bản sửa đã xong, qua kiểm tra và đã push.
-- Luôn dùng skill `create-pull-request` (`.claude/skills/create-pull-request/`). Skill này cũng được phép tạo issue/sub-issue, nhãn và gắn vào Projects board.
+- Luôn dùng skill `create-pull-request` (`.claude/skills/create-pull-request/`). Skill này cũng được phép tạo issue/sub-issue, nhãn, gắn vào Projects board và bật cài đặt tự xoá nhánh sau khi merge.
 - Không tự merge pull request.
 
 ## Quy ước code

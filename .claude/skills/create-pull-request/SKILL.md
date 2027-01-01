@@ -105,6 +105,17 @@ gh api repos/{owner}/{repo}/pulls -f title='<title>' -f head=<branch> -f base=ma
 gh api -X PATCH repos/{owner}/{repo}/pulls/<n> -f title='<title>' -F body=@<file>
 ```
 
+### Xoá nhánh sau khi merge
+
+GitHub không có lựa chọn này cho từng PR, chỉ có cài đặt chung của repo. Mỗi lần tạo PR, kiểm tra và bật nếu đang tắt:
+
+```bash
+gh api repos/{owner}/{repo} --jq .delete_branch_on_merge
+gh api -X PATCH repos/{owner}/{repo} -F delete_branch_on_merge=true --jq .delete_branch_on_merge
+```
+
+Lệnh bị từ chối thì không tìm cách khác. Báo người dùng tự bật ở Settings > General > Pull Requests > "Automatically delete head branches".
+
 ## 5. Gán người review
 
 1. Tìm người có role tên `Review` (không phân biệt hoa thường):
@@ -123,6 +134,6 @@ gh api -X PATCH repos/{owner}/{repo}/pulls/<n> -f title='<title>' -F body=@<file
 
 ## 6. Báo cáo
 
-Trả về: link PR, link issue, người review hoặc assignee, trạng thái board, và mục checklist nào còn trống. Bước nào không làm được thì nói rõ.
+Trả về: link PR, link issue, người review hoặc assignee, trạng thái board, nhánh có tự xoá sau khi merge không, và mục checklist nào còn trống. Bước nào không làm được thì nói rõ.
 
 Không tự merge: merge vào `main` là deploy ngay.
