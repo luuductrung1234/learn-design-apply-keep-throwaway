@@ -79,15 +79,17 @@ Mô tả...
 
 `GITHUB_TOKEN` có sẵn của Actions không truy cập được Projects, và fine-grained token không truy cập được Projects của tài khoản cá nhân. Vì vậy cần **classic token**.
 
-1. Đăng nhập bằng tài khoản sở hữu board, mở <https://github.com/settings/tokens/new?scopes=project&description=projects-as-code>
+1. Đăng nhập bằng tài khoản sở hữu board, mở <https://github.com/settings/tokens/new?scopes=project,public_repo&description=projects-as-code>
    (hoặc: ảnh đại diện → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token (classic)).
-2. Chọn **Expiration**, ví dụ 90 ngày. Chỉ đánh dấu scope **`project`**.
+2. Chọn **Expiration**, ví dụ 90 ngày. Đánh dấu đúng hai scope **`project`** và **`public_repo`**.
 3. Bấm **Generate token** và copy token. Đừng dán vào chat, issue hay file trong repo.
 4. Mở <https://github.com/luuductrung1234/learn-design-apply-keep-throwaway/settings/secrets/actions/new>
    (hoặc: repo → Settings → Secrets and variables → Actions → Secrets → New repository secret).
 5. **Name**: `PROJECTS_TOKEN`. **Secret**: dán token. Bấm **Add secret**.
 
-Tài liệu GitHub dùng `project` và `repo`. Repo này công khai và issue dùng `GITHUB_TOKEN`, nên chỉ cấp `project`. Nếu log báo thiếu quyền, thêm scope `public_repo`.
+`project` để tạo và sửa board, `public_repo` để liên kết board mới với repo. Thiếu `public_repo` thì board vẫn được tạo và job vẫn qua, nhưng không hiện ở tab Projects của repo, log chỉ có cảnh báo `Chưa liên kết được board`. Tài liệu GitHub dùng `repo`, nhưng repo này công khai nên `public_repo` là đủ.
+
+Workflow chỉ liên kết lúc tạo board, chạy lại không liên kết bù.
 
 Token hết hạn thì workflow báo lỗi 401: tạo token mới và cập nhật secret.
 
