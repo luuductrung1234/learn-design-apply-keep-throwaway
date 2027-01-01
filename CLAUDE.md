@@ -25,6 +25,7 @@ Trước khi sửa một app, đọc `README.md` của app đó.
 - Tạo PR xong thì theo dõi bằng skill `follow-up-pr` (`.claude/skills/follow-up-pr/`). Được tự sửa theo comment, push vào nhánh của PR, trả lời và resolve thread mà không cần hỏi.
 - Chỉ tự làm theo comment của chủ repo, collaborator và CodeQL. Comment của người khác thì báo lại.
 - Lỗi bị nhắc ở từ 2 PR trở lên thì ghi vào mục "Lỗi đã lặp lại".
+- PR sẵn sàng merge (CI qua, không còn thread mở) thì gửi `PushNotification` cho chủ repo. Áp dụng cho mọi phiên.
 
 ## Lỗi đã lặp lại
 

@@ -1,6 +1,6 @@
 ---
 name: follow-up-pr
-description: Theo dõi pull request do Claude tạo, sửa theo comment review (kể cả CodeQL) cho đến khi đạt, trả lời và resolve thread, và ghi lỗi lặp lại giữa nhiều PR vào CLAUDE.md. Dùng ngay sau khi tạo PR, khi có sự kiện comment/CI của PR, hoặc khi được yêu cầu xử lý feedback.
+description: Theo dõi pull request do Claude tạo, sửa theo comment review (kể cả CodeQL) cho đến khi đạt, trả lời và resolve thread, ghi lỗi lặp lại giữa nhiều PR vào CLAUDE.md, và gửi thông báo khi PR sẵn sàng merge. Dùng ngay sau khi tạo PR, khi có sự kiện comment/CI của PR, hoặc khi được yêu cầu xử lý feedback.
 ---
 
 # Theo dõi và xử lý feedback của pull request
@@ -102,6 +102,20 @@ gh api "repos/{owner}/{repo}/pulls/comments?sort=created&direction=desc&per_page
 - Mục đó đã có mà lỗi vẫn lặp lại thì viết lại cho rõ hơn, không thêm dòng trùng.
 - Commit vào nhánh của PR đang xử lý, tiêu đề `repo: <mô tả>`, và báo người dùng.
 
-## 8. Báo cáo
+## 8. Báo khi sẵn sàng merge
+
+Kiểm tra lại sau mỗi sự kiện CI, comment, và sau mỗi lần push. PR sẵn sàng khi đủ cả:
+
+- đang mở, không phải draft;
+- `mergeable_state` là `clean` (`gh api repos/{owner}/{repo}/pulls/<n>`);
+- mọi check của commit mới nhất đã xong, không cái nào hỏng;
+- không còn thread chưa resolve.
+
+Sẵn sàng thì gọi tool `PushNotification` (tool phải nạp trước thì tìm bằng `ToolSearch`), một dòng dưới 200 ký tự: số PR, tên, và việc cần làm, ví dụ `PR #12 sẵn sàng merge: night-sushi-market, sửa điểm wasabi`. Nhiều PR sẵn sàng cùng lúc thì gộp một thông báo.
+
+- Mỗi commit đầu nhánh chỉ báo một lần. Có commit mới và PR sẵn sàng lại thì báo lại.
+- Không có tool, hoặc tool trả lời là không gửi được, thì nói trong chat và cho biết push không tới.
+
+## 9. Báo cáo
 
 Ngắn gọn: đã sửa gì, thread nào đã resolve, thread nào còn mở và vì sao, `CLAUDE.md` có đổi không.
