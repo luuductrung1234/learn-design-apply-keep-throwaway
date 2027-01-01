@@ -1,0 +1,78 @@
+# GitHub Projects as Code
+
+Sửa [`projects.json`](projects.json) để đổi cách board hoạt động. Workflow [`projects.yml`](workflows/projects.yml) chạy [`scripts/projects.mjs`](scripts/projects.mjs) để thực thi.
+
+## Luật
+
+| Khóa | Khi nào | Làm gì |
+|---|---|---|
+| `spec_added` | Push file trong `docs/superpowers/specs/`, ở bất kỳ nhánh nào | Tạo issue và sub-issue, đặt status ban đầu |
+| `pr_opened` | Mở hoặc sửa PR có nhắc tới issue | Đổi status của issue đó |
+| `pr_merged` | Merge PR có `Part of #n` hoặc `Refs #n` | Đổi status của issue đó |
+| `issue_closed` | Đóng issue | Đổi status của issue |
+
+Xóa một khóa trong `rules` là tắt luật đó.
+
+- `owner`: tài khoản sở hữu board.
+- `boards`: tên các board, trùng tên app (không phân biệt hoa thường).
+- `status`: phải trùng một lựa chọn trong field **Status** của board (không phân biệt hoa thường).
+- `create`: `"issue+sub-issues"` hoặc `"issue"`.
+
+### `Closes` hay `Part of`
+
+- `Part of #n`: merge xong, issue vẫn mở và sang **In review**. Bạn kiểm tra, đóng issue, nó sang **Done**.
+- `Closes #n`: merge xong, issue tự đóng và sang thẳng **Done**.
+
+## Viết spec
+
+```markdown
+---
+app: night-sushi-market
+---
+# Tên tính năng
+
+Mô tả...
+
+## Tasks
+- [ ] Việc thứ nhất
+- [ ] Việc thứ hai
+```
+
+- Spec không có `app:` thì bị bỏ qua.
+- Dòng `# ...` đầu tiên làm tên issue. Mỗi dòng `- [ ]` dưới `## Tasks` thành một sub-issue.
+- Push lại không tạo trùng. Thêm việc mới vào `## Tasks` thì có thêm sub-issue.
+- Đổi tên file spec, hoặc sửa chữ của một việc, thì issue mới được tạo và issue cũ phải đóng tay.
+
+## Thiết lập `PROJECTS_TOKEN`
+
+`GITHUB_TOKEN` có sẵn của Actions không truy cập được Projects, và fine-grained token không truy cập được Projects của tài khoản cá nhân. Vì vậy cần **classic token**.
+
+1. Đăng nhập bằng tài khoản sở hữu board, mở <https://github.com/settings/tokens/new?scopes=project&description=projects-as-code>
+   (hoặc: ảnh đại diện → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token (classic)).
+2. Chọn **Expiration**, ví dụ 90 ngày. Chỉ đánh dấu scope **`project`**.
+3. Bấm **Generate token** và copy token. Đừng dán vào chat, issue hay file trong repo.
+4. Mở <https://github.com/luuductrung1234/learn-design-apply-keep-throwaway/settings/secrets/actions/new>
+   (hoặc: repo → Settings → Secrets and variables → Actions → Secrets → New repository secret).
+5. **Name**: `PROJECTS_TOKEN`. **Secret**: dán token. Bấm **Add secret**.
+
+Tài liệu GitHub dùng `project` và `repo`. Repo này công khai và issue dùng `GITHUB_TOKEN`, nên chỉ cấp `project`. Nếu log báo thiếu quyền, thêm scope `public_repo`.
+
+Token hết hạn thì workflow báo lỗi 401: tạo token mới và cập nhật secret.
+
+## Chỉnh board
+
+Với mỗi board trong `boards`:
+
+1. Field **Status** phải có `Backlog`, `In progress`, `In review`, `Done` (hoặc sửa `projects.json` cho khớp tên cột đang có).
+2. Vào ⋯ → Workflows, tắt **Item added to project**. Workflow này đặt status mặc định và có thể ghi đè `Backlog`.
+
+## Kiểm tra
+
+Mở tab **Actions** → **Projects board** → lần chạy gần nhất. Log liệt kê từng board tìm được và các lựa chọn Status của nó. Vừa thêm secret xong thì bấm **Re-run jobs**. Sau khi workflow có trên `main`, có thể chạy tay bằng **Run workflow**.
+
+## Giới hạn
+
+- Kéo thẻ trên board không kích hoạt Actions.
+- `issue_closed` và **Run workflow** chỉ hoạt động sau khi workflow có trên `main`.
+- PR từ fork bị bỏ qua.
+- Workflow có sẵn của GitHub Projects không tạo hay sửa được qua API.

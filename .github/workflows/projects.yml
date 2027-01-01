@@ -1,0 +1,35 @@
+# Copyright (c) 2026 Trung Luu. All rights reserved. See LICENSE in the repository.
+# Đồng bộ GitHub Projects theo .github/projects.json. Hướng dẫn: .github/PROJECTS.md
+name: Projects board
+
+on:
+  push:
+    branches: ['**']
+    paths: ['docs/superpowers/specs/**']
+  pull_request:
+    types: [opened, reopened, edited, ready_for_review, closed]
+  issues:
+    types: [closed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  sync:
+    # PR từ fork không có secret và không được đụng tới board.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    # Hai lần push cùng nhánh không được chạy song song, kẻo tạo trùng issue.
+    concurrency:
+      group: projects-${{ github.event_name == 'push' && github.ref || github.run_id }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: node .github/scripts/projects.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PROJECTS_TOKEN: ${{ secrets.PROJECTS_TOKEN }}
