@@ -115,4 +115,4 @@ Mod có sẵn nằm ở `PRESETS` trong `public/game.js`.
 
 - Ván đang chơi, số ván thắng, chuỗi câu đố và cài đặt chỉ lưu trong trình duyệt của từng người (`localStorage`).
 - Phông chữ tải từ Google Fonts. Khi không có mạng, game vẫn chạy với phông mặc định.
-- Chế độ Hai người dùng chung một thiết bị. Chơi online giữa hai người sẽ cần thêm backend, và nên hỏi luật sư về giấy phép game G1 trước khi phát hành ở Việt Nam.
+- Chế độ Hai người dùng chung một thiết bị, hai người ngồi đối diện nên quân xanh được vẽ xoay 180°. Chơi online giữa hai người sẽ cần thêm backend, và nên hỏi luật sư về giấy phép game G1 trước khi phát hành ở Việt Nam.
