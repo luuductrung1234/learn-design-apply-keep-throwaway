@@ -42,7 +42,7 @@ const shared = (dir) => {
 const apps = ['night-sushi-market/public/', 'shaken-raft-v1/public/', 'shaken-raft-v2/public/', 'unfound-galaxy/'];
 
 export default [
-  { ignores: ['_site/**', '.claude/worktrees/**', '.github/modernize/**'] },
+  { ignores: ['_site/**', 'e2e/.*/**', '.claude/worktrees/**', '.github/modernize/**'] },
   { linterOptions: { reportUnusedDisableDirectives: 'warn' } },
   {
     rules: {
@@ -72,4 +72,6 @@ export default [
   // Node: tests, build scripts and repo tooling.
   { files: ['*/tests/**/*.js'], languageOptions: { sourceType: 'commonjs', globals: globals.node } },
   { files: ['**/*.mjs'], languageOptions: { sourceType: 'module', globals: globals.node } },
+  // UI tests run in Node, and hand functions to the page that use browser names.
+  { files: ['e2e/**/*.mjs'], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
 ];

@@ -39,7 +39,7 @@ Skill `follow-up-pr` ghi vào đây. Đọc trước khi viết code.
 ## Quy ước code
 
 - HTML, CSS và JavaScript thuần: không framework, không thư viện, không bước build, không backend. Muốn đổi điều này thì hỏi trước.
-- Ngoại lệ: khi deploy, `home/minify.mjs` minify `.js` và `.css` trong `_site/` bằng esbuild (chỉ dùng lúc build), và ESLint (`eslint.config.mjs`) kiểm tra code. Cả hai chỉ là công cụ phát triển. Code không được dựa vào tên hàm hay biến cục bộ lúc chạy (`fn.name`, `Function.toString()`).
+- Ngoại lệ: khi deploy, `home/minify.mjs` minify `.js` và `.css` trong `_site/` bằng esbuild (chỉ dùng lúc build), và ESLint (`eslint.config.mjs`) kiểm tra code. Test giao diện dùng Playwright (`e2e/`). Cả ba chỉ là công cụ phát triển. Code không được dựa vào tên hàm hay biến cục bộ lúc chạy (`fn.name`, `Function.toString()`).
 - Đường dẫn tương đối (`style.css`, không phải `/style.css`), vì trang chạy dưới tên repo.
 - Mọi file nằm cạnh `index.html` đều được công khai khi deploy.
 - Các app chung một origin, nên mỗi app dùng khóa `localStorage` riêng.
@@ -63,6 +63,8 @@ Workflow `Checks` chạy lại các bài này trên mỗi PR, nên đổi bảng
 
 Kiểm tra clean code (từ thư mục gốc): `npm ci --ignore-scripts && npm run lint`. ESLint chỉ cảnh báo và không tự chặn merge, nhưng PR phải không còn cảnh báo nào (xem mục "Pull request").
 
+Test giao diện cho trang chủ và mọi app nằm ở `e2e/` (từ thư mục gốc): `npm ci --ignore-scripts && npm run test:ui`. Chúng chạy trên bản build đã minify, ở cỡ máy tính và điện thoại. Máy cá nhân dùng Google Chrome đã cài; muốn dùng Chromium của Playwright thì `npx playwright install chromium` rồi đặt `E2E_CHANNEL=chromium`. Workflow `Checks` chạy lại trên mỗi PR.
+
 Sửa giao diện thì mở app trên trình duyệt và thử cả kích thước điện thoại. Xem thử cả trang (từ thư mục gốc):
 
 ```bash
@@ -75,5 +77,6 @@ Sửa `home/` hoặc dùng cú pháp JavaScript, CSS mới thì xem thử cả b
 ## Khi xong việc
 
 - Đổi yêu cầu (functional hoặc non-functional requirement) thì cập nhật `README.md` của app và phần hướng dẫn trong app (nếu có). App là game thì cập nhật thêm `HUONG-DAN-CHOI.md`.
+- Thêm, đổi hoặc bỏ tính năng nhìn thấy được thì sửa test giao diện trong `e2e/` trong cùng PR. App mới phải có test trong `e2e/`.
 - Thêm app mới hoặc bài kiểm tra mới thì cập nhật file này và `.github/workflows/checks.yml`. App mới nằm ngoài các thư mục sẵn có thì thêm vào `apps` trong `eslint.config.mjs`.
 - App mới được workflow `Projects board` tạo board tự động (`.github/PROJECTS.md`). Check của nó hỏng trên PR thì làm theo comment.

@@ -60,7 +60,7 @@ flowchart TD
     A[git fetch origin main] --> B["Tạo nhánh feat/, fix/ hoặc chore/"]
     B --> C[Đọc mục Lỗi đã lặp lại, rồi sửa code]
     C --> D[Cập nhật README, hướng dẫn, spec khi đổi yêu cầu]
-    D --> E[Chạy bài kiểm tra của app, thử giao diện]
+    D --> E[Chạy bài kiểm tra của app và test giao diện]
     E --> F{Qua?}
     F -- không --> C
     F -- có --> G["Commit: app: mô tả, rồi push"]
@@ -87,7 +87,7 @@ flowchart LR
     MAIN[Push vào main] --> DPD[Deploy Pages: build và deploy]
     MAN --> DPD
 
-    PR --> CK["Checks: ESLint và bài kiểm tra từng app"]
+    PR --> CK["Checks: ESLint, bài kiểm tra từng app, test giao diện"]
     MAN --> CK
 
     PR --> CQ["CodeQL: actions, javascript-typescript"]

@@ -27,4 +27,4 @@ Ruleset của `main` chặn PR khi CodeQL báo cảnh báo mức `error`, hoặc
 ## Giới hạn
 
 - Script nằm trong HTML không được lint.
-- `unfound-galaxy` chưa có bài kiểm tra.
+- `unfound-galaxy` chưa có bài kiểm tra luật. Giao diện của mọi app được test theo [spec test giao diện](2027-01-02-ui-tests-design.md).
