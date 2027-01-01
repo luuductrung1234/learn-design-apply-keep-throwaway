@@ -73,6 +73,14 @@ function slideAll(b, x, dr, dc) {
   return { b: next, path, fell };
 }
 // Trạng thái sau nước đi, kèm những gì đã xảy ra để giao diện diễn lại.
+// Đợt vỡ: ô đang nứt thành lỗ, quân đứng trên đó rơi xuống biển. Sửa thẳng x và b.
+function breakCells(cells, x, b) {
+  const fell = [];
+  for (const i of cells) { x[i] = HOLE; if (b[i]) { fell.push([i, b[i]]); b[i] = 0; } }
+  return { cells, fell };
+}
+// Có quân bị ăn hoặc bị rơi thì đếm lại từ đầu.
+const quietAfter = (g, m, slide, broke) => m.cap || (slide && slide.fell.length) || (broke && broke.fell.length) ? 0 : g.quiet + 1;
 function play(g, m) {
   let b = g.b.slice(), ns = g.ns, ew = g.ew, slide = null;
   const w = WEIGHT[Math.abs(b[m.from])], lim = limitAt(g.n, g.r);
@@ -90,11 +98,10 @@ function play(g, m) {
   let x = g.x, crack = g.crack, broke = null;
   if (over === null && crack.length && (g.n + 1) % BREAK_EVERY === 0) {
     x = x.slice(); if (!slide) b = b.slice();
-    broke = { cells: crack, fell: [] };
-    for (const i of crack) { x[i] = HOLE; if (b[i]) { broke.fell.push([i, b[i]]); b[i] = 0; } }
+    broke = breakCells(crack, x, b);
     crack = []; over = won();
   }
-  const quiet = m.cap || (slide && slide.fell.length) || (broke && broke.fell.length) ? 0 : g.quiet + 1;
+  const quiet = quietAfter(g, m, slide, broke);
   if (over === null && quiet >= QUIET) over = 0;
   return { b, ns, ew, turn: -g.turn, quiet, n: g.n + 1, over, r: g.r, x, wear: g.wear, crack, seed: g.seed, slide, broke, peak };
 }
@@ -129,7 +136,8 @@ function score(g) {
   return s * g.turn;
 }
 // Tìm nước đi. budget giới hạn số thế cờ được xét, để máy yếu hay mạnh đều chơi ngang sức nhau.
-let nodes = 0, budget = Infinity, history = new Float64Array(N ** 4);
+let nodes = 0, budget = Infinity;
+const history = new Float64Array(N ** 4);
 function search(g, depth, a, b) {
   if (g.over !== null) return g.over * g.turn * (5000 + depth);
   if (!depth) return score(g);

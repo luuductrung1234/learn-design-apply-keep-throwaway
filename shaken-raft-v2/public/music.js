@@ -37,11 +37,11 @@
     hall.buffer = buffer(ROOM, d => { for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3; }, 2); hall.connect(mix);
     const channel = (vol, wet, pan = 0) => { const g = gain(vol, mix); g.connect(gain(wet, hall)); if (!pan || !ctx.createStereoPanner) return g; const p = ctx.createStereoPanner(); p.pan.value = pan; p.connect(g); return p; };
     const osc = (type, f, t, end, to) => { const o = ctx.createOscillator(); o.type = type; o.frequency.value = f; o.connect(to); o.start(t); o.stop(end); return o; };
-    const env = (t, vol, attack, hold, fall, to) => { const g = gain(0, to), p = g.gain; p.setValueAtTime(0, t); p.linearRampToValueAtTime(vol, t + attack); p.setValueAtTime(vol, t + attack + hold); p.setTargetAtTime(0, t + attack + hold, fall / 4); return g; };
+    const env = (t, vol, [attack, hold, fall], to) => { const g = gain(0, to), p = g.gain; p.setValueAtTime(0, t); p.linearRampToValueAtTime(vol, t + attack); p.setValueAtTime(vol, t + attack + hold); p.setTargetAtTime(0, t + attack + hold, fall / 4); return g; };
     const noise = buffer(3, d => { for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; });
     const hiss = (t, end, to) => { const s = ctx.createBufferSource(); s.buffer = noise; s.loop = true; s.connect(to); s.start(t, Math.random() * 2); if (end) s.stop(end); };
     const strings = {}; // dây gảy (Karplus-Strong): dây bị kéo lệch thành hình tam giác rồi rung và tắt dần, nhớ lại theo từng cao độ
-    function pluck(t, m, vol, to, ring, crisp) {
+    function pluck(t, m, vol, to, [ring, crisp]) {
       const n = Math.round(rate / hz(m) - .5), s = ctx.createBufferSource();
       s.buffer = strings[m] = strings[m] || buffer(ring, d => {
         let mean = 0, top = 0; const keep = 10 ** (-3 / (hz(m) * ring)), at = n * .2;
@@ -55,11 +55,11 @@
     const sea = filter('lowpass', 600, channel(.06, .1)), swell = gain(.6, sea); hiss(ctx.currentTime, 0, swell); // sóng xa
     const tide = ctx.createOscillator(); tide.frequency.value = .13; tide.connect(gain(.4, swell.gain)); tide.start();
     const play = {
-      marimba(t, m, len, v) { const f = hz(m); osc('sine', f, t, t + 1.4, env(t, v, .004, 0, .95, marimba)); osc('sine', f * 3.93, t, t + .3, env(t, v * .28, .002, 0, .16, marimba)); osc('sine', f * 9.2, t, t + .1, env(t, v * .07, .001, 0, .05, marimba)); },
-      huyt(t, m, len, v) { const f = hz(m), end = t + len + .4, g = env(t, v, .07, Math.max(.05, len - .14), .22, huyt), o = osc('sine', f, t, end, g); o.frequency.setValueAtTime(f * .97, t); o.frequency.setTargetAtTime(f, t, .03); osc('sine', 5.6, t, end, env(t, f * .008, Math.min(.35, len * .6), len, .2, o.frequency)); hiss(t, end, filter('bandpass', f, gain(.06, g), 6)); },
-      uke: (t, m, len, v) => pluck(t, m, v, uke, 1.1, .3),
-      bass(t, m, len, v) { const g = env(t, v, .015, len * .35, .35, bass), end = t + len + .5; osc('sine', hz(m), t, end, g); osc('triangle', hz(m), t, end, gain(.3, g)); },
-      shaker: (t, m, len, v) => hiss(t, t + .15, env(t, v, .015, 0, .07, shaker)),
+      marimba(t, m, len, v) { const f = hz(m); osc('sine', f, t, t + 1.4, env(t, v, [.004, 0, .95], marimba)); osc('sine', f * 3.93, t, t + .3, env(t, v * .28, [.002, 0, .16], marimba)); osc('sine', f * 9.2, t, t + .1, env(t, v * .07, [.001, 0, .05], marimba)); },
+      huyt(t, m, len, v) { const f = hz(m), end = t + len + .4, g = env(t, v, [.07, Math.max(.05, len - .14), .22], huyt), o = osc('sine', f, t, end, g); o.frequency.setValueAtTime(f * .97, t); o.frequency.setTargetAtTime(f, t, .03); osc('sine', 5.6, t, end, env(t, f * .008, [Math.min(.35, len * .6), len, .2], o.frequency)); hiss(t, end, filter('bandpass', f, gain(.06, g), 6)); },
+      uke: (t, m, len, v) => pluck(t, m, v, uke, [1.1, .3]),
+      bass(t, m, len, v) { const g = env(t, v, [.015, len * .35, .35], bass), end = t + len + .5; osc('sine', hz(m), t, end, g); osc('triangle', hz(m), t, end, gain(.3, g)); },
+      shaker: (t, m, len, v) => hiss(t, t + .15, env(t, v, [.015, 0, .07], shaker)),
     };
     return { master, play: (e, t) => play[e.inst](t, e.m, e.len * 60 / BPM, e.vol) };
   }
