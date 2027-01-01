@@ -8,6 +8,8 @@ Mỗi thư mục có `index.html` (ngay trong đó hoặc trong `public/`) là m
 
 Trước khi sửa một app, đọc `README.md` của app đó.
 
+Quy tắc bổ sung cho Claude nằm ở `.claude/rules/`. Cấu hình Claude Project được ghi lại ở `.claude/claude-project.md`.
+
 ## Quy tắc Git
 
 - Mỗi tính năng làm trên một nhánh riêng, đặt theo tên tính năng, dạng `feat/<ten-tinh-nang>` (tiếng Anh, chữ thường, nối bằng dấu gạch ngang). Ví dụ: `feat/return-tokens-reach-limit`.

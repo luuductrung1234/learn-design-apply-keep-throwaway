@@ -1,0 +1,12 @@
+<!-- Copyright (c) 2026 Trung Luu. All rights reserved. See LICENSE in the repository. -->
+
+# Thỏa thuận làm việc
+
+Bổ sung cho `CLAUDE.md`, áp dụng cho mọi phiên Claude làm việc trong repo.
+
+- Trả lời chủ repo bằng tiếng Việt. Tiêu đề commit và PR viết bằng tiếng Anh.
+- PR gắn với issue và spec của công việc.
+- Đổi luật chơi thì cập nhật cả spec trong `docs/superpowers/specs/`, cùng các file hướng dẫn nêu ở mục "Khi xong việc".
+- Ghi rõ phần nào chưa kiểm tra.
+- Repo công khai: không đưa secret hay thông tin cá nhân vào code, issue hoặc PR.
+- Cấu hình Claude nào lưu được trong repo thì lưu trong repo, đổi qua pull request.
