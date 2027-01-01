@@ -84,7 +84,7 @@ Spec: <link, or "none">
 ## Verification
 - [ ] Tests for each changed app pass (list the commands and results)
 - [ ] UI checked in a browser, including phone size (or "not applicable")
-- [ ] Rules, README and HUONG-DAN-CHOI updated (or "not applicable")
+- [ ] Spec and app docs updated for changed functional or non-functional requirements (or "not applicable")
 - [ ] `?v=` bumped where `index.html` uses it (or "not applicable")
 - [ ] Copyright headers kept and added to new files
 - [ ] No secrets or personal data in the diff

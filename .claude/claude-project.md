@@ -33,7 +33,7 @@ Claude Code chạy `.claude/scripts/github-mcp-headers.sh` mỗi lần kết n�
 
 | Cài đặt | Giá trị hiện tại |
 |---|---|
-| Tên | Keep Throwaway Apps |
+| Tên | Keep or Throwaway Apps |
 | Repo | `learn-design-apply-keep-throwaway` |
 | Cloud environment | `Default`, không cần setup script |
 | Tác vụ định kỳ | Không có |
