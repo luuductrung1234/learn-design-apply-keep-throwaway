@@ -60,6 +60,6 @@ Commit `glossary.md` changes together with the spec, so both are reviewed at onc
 
 Leave the status as `Draft`. When the approver named in the profile approves it, set `Approved` with their name and the date. High-risk specs also need a technical reviewer.
 
-Commit and push on the feature's branch. Where the project creates issues from specs, the push does that, so tell the person.
+Commit and push on the feature's branch. After the approval, **ask whether to open a pull request** for the spec, together with its design and prototype. Ask every time, also when the design or prototype is approved or changed on its own, and don't open one without a yes. On yes, use `create-pull-request` (a stage PR). No issues are created at this step: they come with the plan.
 
 Next step for the person: in a fresh session, run `/write-plan <feature folder>`.

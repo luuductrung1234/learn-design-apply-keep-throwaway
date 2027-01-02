@@ -36,6 +36,7 @@ Người duyệt, ngôn ngữ, khu vực nhạy cảm và nơi đặt tài liệ
 - Mỗi tính năng làm trên một nhánh riêng, dạng `feat/<ten-tinh-nang>` (tiếng Anh, chữ thường, nối bằng dấu gạch ngang).
 - Sửa lỗi dùng `fix/<ten-loi>`, việc lặt vặt (cấu hình, tài liệu) dùng `chore/<ten-viec>`.
 - Tạo nhánh từ `origin/main` mới nhất, trước khi sửa file đầu tiên.
+- Một tính năng có thể có nhiều PR (intent, spec, plan, code). PR trước đã merge thì dựng lại nhánh cùng tên từ `origin/main`.
 - Quy tắc đặt tên này áp dụng thay cho tên nhánh tự sinh (ví dụ `claude/...`).
 - Không push thẳng vào `main`: mọi thay đổi đi qua pull request.
 - Tiêu đề commit: `<app>: <mô tả ngắn>`, tiếng Anh.
@@ -43,6 +44,8 @@ Người duyệt, ngôn ngữ, khu vực nhạy cảm và nơi đặt tài liệ
 ## Pull request
 
 - Được phép tự tạo pull request, không cần hỏi, khi một tính năng hoặc bản sửa đã xong, qua kiểm tra và đã push.
+- Sau khi intent được nhận, và sau khi spec (kèm design, prototype) được duyệt: **hỏi** chủ repo có tạo PR không. Không tự tạo.
+- Sau khi plan được nhận: tạo PR plan, không cần hỏi. Merge PR này thì issue và sub-issue được tạo trên board. Chưa merge thì chưa build.
 - Luôn dùng skill `create-pull-request`. Skill này cũng được phép tạo issue/sub-issue, nhãn và bật cài đặt tự xoá nhánh sau khi merge.
 - Không tự merge pull request.
 - CodeQL báo mức `error`, lint báo cảnh báo hoặc bài kiểm tra hỏng trên PR thì sửa ngay, không chờ nhắc. Check `Checks` xanh chưa đủ, vì cảnh báo lint có thể không làm nó hỏng.

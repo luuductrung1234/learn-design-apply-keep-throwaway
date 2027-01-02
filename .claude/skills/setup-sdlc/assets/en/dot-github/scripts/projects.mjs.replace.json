@@ -238,5 +238,13 @@
   [
     "Nhãn là tên app thì issue lên board của app đó. Nhãn khác, ví dụ \"repo\" hay \"bug\", bỏ qua.",
     "A label that is an app name puts the issue on that board. Other labels, such as \"repo\" or \"bug\", are ignored."
+  ],
+  [
+    "// Spec chưa có việc nào (chưa qua bước plan) thì chưa tạo issue.",
+    "// A spec without tasks has not been planned yet, so it gets no issue."
+  ],
+  [
+    "log(`Bỏ qua ${path}: \"## Tasks\" còn trống.`);",
+    "log(`Skipping ${path}: \"## Tasks\" is empty.`);"
   ]
 ]

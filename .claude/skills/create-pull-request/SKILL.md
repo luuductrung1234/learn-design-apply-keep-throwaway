@@ -37,6 +37,22 @@ Repo này công khai: không đưa khóa bí mật, thông tin cá nhân hay đ�
    gh api "repos/{owner}/{repo}/pulls?head=<owner>:<branch>&state=open"
    ```
 
+### PR giai đoạn (intent, spec, plan)
+
+PR chỉ chứa tài liệu của quy trình SDLC trong `docs/specs/` (kèm glossary, ADR, prototype) là PR giai đoạn:
+
+| Giai đoạn | Khi nào mở | Tiêu đề |
+|---|---|---|
+| Intent | Sau khi intent được nhận **và** chủ repo đồng ý mở PR | `<app>: intent for <feature>` |
+| Spec, design, prototype | Sau khi được duyệt **và** chủ repo đồng ý mở PR | `<app>: spec for <feature>` |
+| Plan | Ngay sau khi plan được nhận, không cần hỏi | `<app>: plan for <feature>` |
+
+- **Bỏ qua bước 2 và 3:** không tìm, không tạo issue. Merge PR plan thì workflow `Projects board` tạo issue và sub-issue từ `## Tasks` của spec. Tạo tay ở đây sẽ bị trùng.
+- Mô tả PR không dùng `Closes`, `Part of` hay `Refs`. Mục `Related` ghi link tới intent, spec, plan.
+- Vẫn gắn nhãn phạm vi, yêu cầu review và theo dõi như mọi PR.
+- PR giai đoạn trước còn mở thì không tạo PR mới: cập nhật tiêu đề và mô tả của PR đó.
+- PR giai đoạn trước đã merge thì dựng lại nhánh cùng tên từ `origin/main` trước khi làm giai đoạn tiếp theo.
+
 ## 2. Tìm issue/sub-issue
 
 Mỗi issue mang một nhãn phạm vi (tên app hoặc `repo`), và issue mang nhãn app thì nằm trên board của app đó. Vì vậy tìm trong issue của repo là đủ để không tạo trùng, không cần đọc board.

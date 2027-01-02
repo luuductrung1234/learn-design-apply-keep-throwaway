@@ -1,8 +1,8 @@
 {
-  "CLAUDE.md": "d436fc32a2376611",
+  "CLAUDE.md": "de7610140958fefd",
   "README.md": "8f7fbd606851807d",
   "docs/sdlc-profile.md": "b4a0838fbfe0da65",
-  "docs/WORKFLOW.md": "18d3b01ee7f34434",
+  "docs/WORKFLOW.md": "25631e0346482500",
   ".claude/claude-project.md": "eab4dcf78c3b3bfb",
   ".claude/tokens.json": "0ea0509b00533ef0",
   ".mcp.json": "ce24f88cb942363d",
@@ -10,17 +10,17 @@
   ".github/projects.json": "3feea7b889e8fa96",
   ".github/workflows/checks.yml": "a5120aab022b4193",
   ".github/workflows/codeql.yml": "ac220c999ecdda06",
-  "en:CLAUDE.md.tmpl": "33e5718aac1af4d3",
+  "en:CLAUDE.md.tmpl": "368e7f082e782637",
   "en:README.md.tmpl": "fa88c6172fa1865c",
   "en:docs/GETTING-STARTED.md.tmpl": "f6391f5856039edb",
-  "en:docs/WORKFLOW.md.tmpl": "ab396ace1c1edc1d",
+  "en:docs/WORKFLOW.md.tmpl": "2466eadc0ae5c164",
   "en:docs/sdlc-profile.md.tmpl": "00aa3d1e4a6c70ae",
   "en:docs/smoke-spec.md.tmpl": "fc5479993382820f",
   "en:dot-claude/claude-project.md.tmpl": "c72c2f6d8985d624",
   "en:dot-claude/rules/tokens.md.tmpl": "e25a23a790568f08",
-  "en:dot-claude/rules/working-agreements.md.tmpl": "b0955f2d63e0123b",
-  "en:dot-claude/skills/create-pull-request/SKILL.md.tmpl": "e82f973afa15f866",
+  "en:dot-claude/rules/working-agreements.md.tmpl": "8f079fb84b9b3d7d",
+  "en:dot-claude/skills/create-pull-request/SKILL.md.tmpl": "d59e984b84b6db40",
   "en:dot-claude/skills/follow-up-pr/SKILL.md.tmpl": "450f3518fec0278d",
   "en:dot-claude/skills/onboard-project/SKILL.md.tmpl": "c2b53c7eb87cd5ed",
-  "en:dot-github/PROJECTS.md.tmpl": "789915238c8b46bf"
+  "en:dot-github/PROJECTS.md.tmpl": "e07863ec1e99473f"
 }

@@ -98,6 +98,6 @@ Before showing it, confirm that:
 
 Then show the file and ask what you misunderstood. Correct it.
 
-Leave the status as `draft`. Accepting an intent is a person's decision. When the person named in the profile says so, set the status to `accepted` with their name and the date. Then commit and push on the feature's branch. Don't open a pull request for the intent alone unless asked. Don't start the spec or code in the same session.
+Leave the status as `draft`. Accepting an intent is a person's decision. When the person named in the profile says so, set the status to `accepted` with their name and the date. Then commit and push on the feature's branch, and **ask whether to open a pull request** for the intent. Ask every time, and don't open one without a yes. On yes, use `create-pull-request` (a stage PR). On no, the work stays on the branch. Don't start the spec or code in the same session.
 
 Next step for the person: once accepted, start a fresh session and run `/write-spec NNNNN-short-name`.

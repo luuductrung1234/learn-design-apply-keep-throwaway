@@ -35,6 +35,16 @@ flowchart TD
     OB --> X
 ```
 
+## The pull requests of a feature
+
+```mermaid
+flowchart LR
+    I[Intent accepted] -- ask first --> P1[Intent PR]
+    S[Spec, design, prototype approved] -- ask first --> P2[Spec PR]
+    L[Plan accepted] -- always --> P3[Plan PR]
+    P3 -- merge --> B[Issue and sub-issues on the board] --> C[build-slice, code PR]
+```
+
 ## From spec to issues on the board
 
 ```mermaid
@@ -43,7 +53,7 @@ sequenceDiagram
     participant GH as GitHub
     participant WF as Projects board
     participant BD as GitHub Projects
-    Dev->>GH: push docs/specs/NNNNN-name/spec.md
+    Dev->>GH: merge the plan PR into main (spec.md has Tasks)
     GH->>WF: push event
     WF->>GH: create the parent issue and one sub-issue per task
     WF->>BD: create the app's board if missing, set Backlog

@@ -23,7 +23,7 @@ Nguồn: [`CLAUDE.md`](../CLAUDE.md), [`.claude/`](../.claude/), [`.github/workf
 flowchart TD
     A([Chủ repo nêu yêu cầu]) --> B[Claude mở phiên, đọc CLAUDE.md và rules]
     B --> C{Lối đi?}
-    C -- "chuẩn, rủi ro cao" --> D["Nhánh feat, intent, spec, plan (sơ đồ 9). Push spec thì workflow tạo issue"]
+    C -- "chuẩn, rủi ro cao" --> D["Nhánh feat, intent, spec, plan (sơ đồ 9). Merge PR plan thì workflow tạo issue"]
     C -- nhanh --> E[Nhánh feat, fix hoặc chore từ origin/main]
     D --> F[Sửa code, chạy kiểm tra, commit, push]
     E --> F
@@ -82,7 +82,7 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-    P1[Push nhánh có sửa spec] --> PB[Projects board]
+    P1[Push vào main có sửa spec] --> PB[Projects board]
     P2[PR mở, sửa, push thêm, đóng] --> PB
     I1[Issue được gắn nhãn hoặc đóng] --> PB
     MAN[Run workflow bằng tay] --> PB
@@ -115,10 +115,12 @@ sequenceDiagram
     participant GH as GitHub
     participant WF as Projects board
     participant BD as GitHub Projects
-    Dev->>GH: push docs/specs/NNNNN-ten/spec.md (hoặc spec cũ)
+    Dev->>GH: merge PR plan vào main (spec.md có Tasks)
     GH->>WF: sự kiện push
     WF->>WF: đọc app, tiêu đề, mục Tasks
     alt không có app
+        WF-->>GH: bỏ qua spec
+    else Tasks còn trống và chưa có issue
         WF-->>GH: bỏ qua spec
     else có app
         WF->>GH: tạo nhãn app (nếu chưa có)
@@ -138,7 +140,7 @@ App là thư mục có `index.html` (hoặc `public/index.html`), hoặc tên �
 
 ```mermaid
 flowchart TD
-    A[Spec được push] --> E
+    A[Spec có Tasks vào main] --> E
     B[Issue được gắn nhãn tên app] --> E
     C[PR thêm index.html mới, hoặc spec của app chưa có code] --> E
     E{App đã có board?}
@@ -191,7 +193,7 @@ Chỉ áp dụng cho issue của một app, theo [`.github/projects.json`](../.g
 stateDiagram-v2
     state "In progress" as P
     state "In review" as R
-    [*] --> Backlog: tạo từ spec hoặc gắn nhãn app
+    [*] --> Backlog: merge PR plan, hoặc gắn nhãn app
     Backlog --> P: mở PR có nhắc issue
     P --> R: merge PR có Part of hoặc Refs
     R --> P: mở PR khác nhắc issue
@@ -210,13 +212,20 @@ flowchart TD
     A([Ý tưởng]) --> B["capture-intent (hoặc grill-me-to-capture-intent): intent.md"]
     B --> C{Chủ repo nhận?}
     C -- chưa --> B
-    C -- rồi --> D["write-spec: spec.md"]
+    C -- rồi --> C1{Hỏi: tạo PR intent?}
+    C1 -- có --> C2[PR intent] --> D
+    C1 -- không --> D["write-spec: spec.md, design, prototype"]
     D --> E{Chủ repo duyệt?}
     E -- chưa --> D
-    E -- rồi --> F["write-plan: plan.md, điền Tasks trong spec"]
+    E -- rồi --> E1{Hỏi: tạo PR spec?}
+    E1 -- có --> E2[PR spec] --> F
+    E1 -- không --> F["write-plan: plan.md, điền Tasks trong spec"]
     F --> G{Chủ repo nhận plan?}
     G -- chưa --> F
-    G -- rồi --> H["build-slice: test trước, code, chứng minh"]
+    G -- rồi --> G1[Tạo PR plan, không cần hỏi]
+    G1 --> G2([Chủ repo merge PR plan])
+    G2 --> G3[Workflow tạo issue và sub-issue trên board]
+    G3 --> H["build-slice: test trước, code, chứng minh"]
     H --> I[PR theo sơ đồ 3 và 7]
     I --> J{Còn slice?}
     J -- "có, làm lần lượt" --> H
@@ -226,6 +235,8 @@ flowchart TD
     M([Đổi yêu cầu sau khi duyệt]) --> N["change-requirement: spec, plan, test, code"]
     N --> H
 ```
+
+PR intent, spec và plan là PR giai đoạn: không tạo hay đóng issue. PR trước còn mở thì giai đoạn sau cập nhật luôn PR đó; đã merge thì dựng lại nhánh cùng tên từ `origin/main`.
 
 Mỗi bước nên chạy trong một phiên mới và đọc file của bước trước. `build-slice`, `split-work` và `grill-me-to-capture-intent` chỉ chạy khi chủ repo gõ lệnh.
 

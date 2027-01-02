@@ -14,5 +14,9 @@
   [
     "# Chạy lần lượt, kẻo tạo trùng issue hoặc board. queue: max giữ mọi lượt đang chờ.",
     "# Run one at a time to avoid duplicate issues or boards. queue: max keeps every pending run."
+  ],
+  [
+    "# Issue được tạo khi PR plan vào main. chore/setup-smoke là nhánh thử lúc thiết lập repo.",
+    "# Issues are created when the plan PR reaches main. chore/setup-smoke is the trial branch used during setup."
   ]
 ]

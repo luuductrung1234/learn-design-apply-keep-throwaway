@@ -18,7 +18,7 @@ The spec is in `docs/specs/`, or in an older location the profile names. Update 
 4. **Update in this order:** spec, then `plan.md`, then tests, then code. Keep them in one PR where practical, on a branch named the way `CLAUDE.md` says.
    - Update the app's docs and in-app guide as `CLAUDE.md` requires
    - Update the affected drawings, following `.claude/skills/write-spec/assets/design-tools.md`. If you can't, list them as still out of date
-   - Keep the `## Tasks` lines that already have issues. Add new ones at the end
+   - Keep the `## Tasks` lines that already have issues. Add new ones at the end. Their issues are created when the change is merged into the main branch
    - Never renumber or reuse an ID. Mark a dropped requirement or criterion `(withdrawn)`, and add new ones at the end
    - Add a line to the spec's change log: date, change, reason, approver
    - If it reverses an ADR, write a new one that supersedes it
