@@ -11,10 +11,11 @@ Build slice `$1` of `docs/specs/$0`. Current branch: !`git branch --show-current
 
 ## 1. Check the start
 
-Read `spec.md`, `plan.md`, any `design.md`, `docs/sdlc-profile.md`, and the policy skills that apply. The project's checks and tests are the commands in `CLAUDE.md`. **Stop and say so if:**
+Read `spec.md`, `plan.md`, any `design.md`, `docs/sdlc-profile.md`, and the policy skills that apply. Pick up where the last session stopped: the slice statuses in `plan.md`, the recent `git log`, and the slice's issue. The project's checks and tests are the commands in `CLAUDE.md`. **Stop and say so if:**
 
 - the folder or slice is missing from your request
 - the spec isn't `Approved`, or the plan isn't accepted
+- `plan.md` isn't on the main branch yet (`git cat-file -e origin/main:docs/specs/$0/plan.md` after a fetch): the plan pull request has to be merged first, because merging it creates the issues
 - we are on the main branch (create a branch named the way `CLAUDE.md` says)
 - the project's checks already fail before you start
 

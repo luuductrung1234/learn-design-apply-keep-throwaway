@@ -363,6 +363,11 @@ async function syncSpecs(boards) {
 
     const marker = `<!-- spec: ${path} -->`;
     let parent = find(marker);
+    // Spec chưa có việc nào (chưa qua bước plan) thì chưa tạo issue.
+    if (!parent && !tasks.length) {
+      log(`Bỏ qua ${path}: "## Tasks" còn trống.`);
+      continue;
+    }
     const isNew = !parent;
     parent ??= await createIssue(app, title ?? path.replace(/^docs\/(?:superpowers\/)?specs\//, ''), `Tạo tự động từ spec: [${path}](${url})\n\n${marker}`);
     // Không đọc được board thì chỉ báo lỗi với app vừa có issue đầu tiên, vì app cũ có thể đã có board.

@@ -37,6 +37,23 @@ If the repo is public, never put secret keys, personal information or local mach
    gh api "repos/{owner}/{repo}/pulls?head=<owner>:<branch>&state=open"
    ```
 
+### Stage PRs (intent, spec, plan)
+
+A PR that holds only SDLC documents in `docs/specs/` (with the glossary, ADRs, prototype) is a stage PR:
+
+| Stage | When to open | Title |
+|---|---|---|
+| Intent | After the intent is accepted **and** the repo owner says yes to a PR | `<app>: intent for <feature>` |
+| Spec, design, prototype | After approval **and** the repo owner says yes to a PR | `<app>: spec for <feature>` |
+| Plan | Right after the plan is accepted, without asking | `<app>: plan for <feature>` |
+
+- **Skip steps 2 and 3:** don't search for or create issues. For a spec with `app:`, merging the plan PR makes the `Projects board` workflow create the issue and sub-issues from `## Tasks`. Creating them by hand makes duplicates.
+- **Exception, the plan PR of `repo` scope** (a spec without `app:`): the workflow skips that spec, so do steps 2 and 3 yourself when opening the plan PR: one `repo` issue for the feature and one sub-issue per line in `## Tasks`, titled `repo: <task>`. Reuse existing ones. Don't add them to a Projects board.
+- Don't use `Closes`, `Part of` or `Refs` in the description. Under `Related`, link the intent, spec and plan.
+- Still add the scope label, request review and follow up as for any PR.
+- If the previous stage PR is still open, don't create a new one: update its title and description.
+- If the previous stage PR was merged, recreate the branch with the same name from `origin/main` before the next stage.
+
 ## 2. Find the issue or sub-issue
 
 Every issue carries one scope label (an app name or `repo`), and an issue with an app label is on that app's board. So searching the repo's issues is enough to avoid duplicates; you need not read the board.

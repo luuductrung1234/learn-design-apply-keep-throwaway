@@ -6,7 +6,7 @@ Edit [`projects.json`](projects.json) to change how the boards behave. The [`pro
 
 | Key | When | What happens |
 |---|---|---|
-| `spec_added` | A spec is pushed, on any branch (see [Writing specs](#writing-specs)) | Create the issue and sub-issues, set the initial status |
+| `spec_added` | A spec with tasks under `## Tasks` reaches `main`, usually when the plan PR is merged (see [Writing specs](#writing-specs)) | Create the issue and sub-issues, set the initial status |
 | `issue_labeled` | An issue gets a label matching a board name | Add the issue to that board, set the initial status if it has none |
 | `pr_opened` | A PR mentioning an issue is opened or edited | Change that issue's status |
 | `pr_merged` | A PR with `Part of #n` or `Refs #n` is merged | Change that issue's status |
@@ -36,7 +36,7 @@ Each app has a board with the same name (case insensitive). An app is a name in 
 
 The workflow creates a missing board when:
 
-- the app's spec is pushed and the workflow creates and labels the issue;
+- the app's spec reaches `main` and the workflow creates and labels the issue;
 - an issue gets a label that is an app name;
 - a PR adds an app to `apps`, or adds the spec of a new app.
 
@@ -74,6 +74,7 @@ Description...
 ```
 
 - A spec without `app:` is ignored.
+- A spec with nothing under `## Tasks` is ignored too, so the intent and spec PRs create no issues. Issues are created when the plan PR is merged into `main`.
 - The first `# ...` line becomes the issue title. Each `- [ ]` line under `## Tasks` becomes a sub-issue. The `write-plan` skill fills in one line per slice.
 - Pushing again creates no duplicates. New lines in `## Tasks` add sub-issues.
 - Renaming a spec file, or rewording a task, creates a new issue; close the old one by hand.

@@ -6,7 +6,7 @@ Sửa [`projects.json`](projects.json) để đổi cách board hoạt động. 
 
 | Khóa | Khi nào | Làm gì |
 |---|---|---|
-| `spec_added` | Push spec, ở bất kỳ nhánh nào (xem [Viết spec](#viết-spec)) | Tạo issue và sub-issue, đặt status ban đầu |
+| `spec_added` | Spec có việc trong `## Tasks` vào `main`, thường là khi merge PR plan (xem [Viết spec](#viết-spec)) | Tạo issue và sub-issue, đặt status ban đầu |
 | `issue_labeled` | Issue được gắn nhãn trùng tên board | Thêm issue vào board đó, đặt status ban đầu nếu chưa có |
 | `pr_opened` | Mở hoặc sửa PR có nhắc tới issue | Đổi status của issue đó |
 | `pr_merged` | Merge PR có `Part of #n` hoặc `Refs #n` | Đổi status của issue đó |
@@ -36,7 +36,7 @@ Mỗi app có một board cùng tên (không phân biệt hoa thường). App l�
 
 Workflow tạo board còn thiếu khi:
 
-- spec của app được push và workflow tạo issue, gắn nhãn;
+- spec của app vào `main` và workflow tạo issue, gắn nhãn;
 - một issue được gắn nhãn là tên thư mục app;
 - một PR thêm app mới (`index.html` mới, hoặc spec của app chưa có code).
 
@@ -81,6 +81,7 @@ Mô tả...
 ```
 
 - Spec không có `app:` thì bị bỏ qua.
+- Spec chưa có việc nào trong `## Tasks` cũng bị bỏ qua, nên PR intent và PR spec không tạo issue. Issue được tạo khi PR plan được merge vào `main`.
 - Dòng `# ...` đầu tiên làm tên issue. Mỗi dòng `- [ ]` dưới `## Tasks` thành một sub-issue. Với spec mới, skill `write-plan` điền mỗi slice một dòng.
 - Push lại không tạo trùng. Thêm việc mới vào `## Tasks` thì có thêm sub-issue.
 - Đổi tên file spec, hoặc sửa chữ của một việc, thì issue mới được tạo và issue cũ phải đóng tay.

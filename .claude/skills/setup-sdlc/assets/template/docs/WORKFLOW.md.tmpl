@@ -35,6 +35,16 @@ flowchart TD
     OB --> X
 ```
 
+## Các PR của một tính năng
+
+```mermaid
+flowchart LR
+    I[Nhận intent] -- hỏi rồi mới tạo --> P1[PR intent]
+    S[Duyệt spec, design, prototype] -- hỏi rồi mới tạo --> P2[PR spec]
+    L[Nhận plan] -- tạo luôn --> P3[PR plan]
+    P3 -- merge --> B[Issue và sub-issue trên board] --> C[build-slice, PR code]
+```
+
 ## Spec thành issue trên board
 
 ```mermaid
@@ -43,7 +53,7 @@ sequenceDiagram
     participant GH as GitHub
     participant WF as Projects board
     participant BD as GitHub Projects
-    Dev->>GH: push docs/specs/NNNNN-ten/spec.md
+    Dev->>GH: merge PR plan vào main (spec.md có Tasks)
     GH->>WF: sự kiện push
     WF->>GH: tạo issue cha và sub-issue theo Tasks
     WF->>BD: tạo board của app nếu chưa có, đặt Backlog
