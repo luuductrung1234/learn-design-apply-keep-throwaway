@@ -44,7 +44,7 @@ Project: Keep or Throwaway Apps, repo `learn-design-apply-keep-throwaway`. Netwo
 | `.claude/skills/` | Skill của repo | Được nạp |
 | `.claude/agents/`, `.claude/commands/` | Chưa có | Được nạp nếu thêm |
 | `.claude/settings.json` | Cài đặt Claude Code | `hooks`, quyền và `env` không được áp dụng |
-| `.mcp.json` | GitHub MCP server | Không được nạp |
+| `.mcp.json` | MCP server GitHub, Figma, Miro | Không được nạp |
 
 Nguồn: [Projects: What threads pick up from your repositories](https://code.claude.com/docs/en/claude-projects#what-threads-pick-up-from-your-repositories).
 
@@ -59,6 +59,16 @@ Thiết lập một lần, dùng được trong VS Code (extension Claude Code) 
 3. Gõ `/mcp` để kiểm tra kết nối.
 
 Claude Code chạy `.claude/scripts/github-mcp-headers.sh` mỗi lần kết nối để đọc token từ `.env`. Đổi token thì kết nối lại trong `/mcp`.
+
+## Figma và Miro MCP
+
+Khai báo trong `.mcp.json`, đăng nhập bằng OAuth trên trình duyệt, không dùng PAT nên không có gì phải thêm vào `.env` hay `.claude/tokens.json`.
+
+Thiết lập một lần trên mỗi máy: mở repo, chấp nhận server `figma` và `miro`, gõ `/mcp`, chọn từng server rồi đăng nhập. Miro hỏi chọn một team. Tổ chức Miro gói Enterprise có thể cần admin bật MCP.
+
+Thread cloud của Project không nạp `.mcp.json`. Muốn dùng ở đó thì bật connector Figma và Miro tại https://claude.ai/customize/connectors.
+
+Nguồn: [Figma](https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/), [Miro](https://developers.miro.com/docs/miro-mcp-server-frequently-asked-questions).
 
 ## Project instructions
 

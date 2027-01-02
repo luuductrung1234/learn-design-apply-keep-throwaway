@@ -4,6 +4,14 @@
       "type": "http",
       "url": "https://api.githubcopilot.com/mcp",
       "headersHelper": "sh .claude/scripts/github-mcp-headers.sh"
+    },
+    "figma": {
+      "type": "http",
+      "url": "https://mcp.figma.com/mcp"
+    },
+    "miro": {
+      "type": "http",
+      "url": "https://mcp.miro.com/"
     }
   }
 }
