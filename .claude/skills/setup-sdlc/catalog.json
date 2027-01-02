@@ -29,11 +29,20 @@
     {
       "id": "figma",
       "label": "Figma",
-      "purpose": "Đọc thiết kế từ Figma",
-      "status": "Chưa chạy thật ở repo mẫu",
+      "purpose": "Vẽ và đọc thiết kế UI ở bước spec và build (gói miễn phí giới hạn lượt gọi)",
+      "status": "Đã đăng nhập ở repo mẫu, chưa thử vẽ",
       "server": { "type": "http", "url": "https://mcp.figma.com/mcp" },
       "auth": "OAuth: gõ /mcp rồi đăng nhập",
-      "tryIt": "Gọi một tool chỉ đọc, ví dụ thông tin tài khoản"
+      "tryIt": "Gọi tool whoami"
+    },
+    {
+      "id": "miro",
+      "label": "Miro",
+      "purpose": "Vẽ sơ đồ kiến trúc và hành trình người dùng ở bước intent và spec",
+      "status": "Đã đăng nhập ở repo mẫu, chưa thử vẽ",
+      "server": { "type": "http", "url": "https://mcp.miro.com/" },
+      "auth": "OAuth: gõ /mcp, đăng nhập rồi chọn team",
+      "tryIt": "Gọi tool user_who_am_i"
     },
     {
       "id": "sentry",

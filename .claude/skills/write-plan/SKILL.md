@@ -15,6 +15,7 @@ Feature: $ARGUMENTS
 3. **Draft the plan** from [assets/plan.md](assets/plan.md):
    - Thin vertical slices, riskiest first. Each fits one reviewable PR and leaves main releasable
    - For each slice: criteria, files, tests to write first, and one command that proves it. Take commands from `CLAUDE.md`
+   - For a UI slice, link the frames or the prototype screens it builds, from the spec
    - Write files as exact repo-relative paths in backticks, with `/` at the end for a whole folder
    - Migrations, feature flags, infrastructure and monitoring are slices too
    - Mark slices that share no files, so they can be built in parallel

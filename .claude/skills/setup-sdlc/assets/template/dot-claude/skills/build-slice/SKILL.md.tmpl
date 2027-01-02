@@ -24,7 +24,7 @@ Set the slice's status to `In progress` in `plan.md` and commit that on its own.
 
 1. Write the tests from the slice's acceptance criteria first. Cite the IDs. Run them, and show that each fails for the expected reason.
 2. Implement the smallest change that makes them pass. Run the checks as you go and fix what they find.
-3. For UI: build, screenshot, compare with the mockup, adjust. Cover every state in the spec.
+3. For UI: build, screenshot, compare with the design linked in the slice (Figma frames or `prototype.html`), adjust. Cover every state in the spec. Follow `.claude/skills/write-spec/assets/design-tools.md`. If the design can't be opened, build from the spec and say that the comparison was not made.
 4. Commit after each green step.
 
 **Stay honest:**

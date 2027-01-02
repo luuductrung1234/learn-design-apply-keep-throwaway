@@ -37,6 +37,7 @@ Rules:
 - If the person proposes a solution, ask what problem it solves. Keep the solution under "Ideas mentioned".
 - Mark claims as evidence, assumption or opinion.
 - If one unknown could sink the idea, suggest a spike: a time limit, one question, throwaway code.
+- If a user journey or problem map would help, you may draw it in Miro when it is connected. Link it under "Problem", and keep the findings in words. See `.claude/skills/write-spec/assets/design-tools.md`. No UI design at this step.
 - If nobody is available to answer, for example in an automated run, write what the evidence supports and list the rest as open questions.
 
 ## 3. Write the file

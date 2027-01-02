@@ -7,6 +7,7 @@ Spec: spec.md at commit <sha>
 
 ### S00001 What a user can do afterwards
 - Requirements: REQ-NNNNN-01
+- Design: link to the frames or prototype screens, or none
 - Files: `src/path/new-or-changed.ts`, `src/whole/folder/`
 - Tests first: AC-NNNNN-01-1, AC-NNNNN-01-2
 - Proof: the command, and what a healthy result looks like

@@ -70,6 +70,8 @@ Thread cloud của Project không nạp `.mcp.json`. Muốn dùng ở đó thì 
 
 Nguồn: [Figma](https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/), [Miro](https://developers.miro.com/docs/miro-mcp-server-frequently-asked-questions).
 
+Figma và Miro được dùng ở bước nào: xem [`design-tools.md`](skills/write-spec/assets/design-tools.md).
+
 ## Project instructions
 
 Quy tắc nằm trong repo, nên ô này chỉ trỏ vào đó. Riêng dòng cuối chọn máy chạy thread, là việc đặt trên claude.ai. Nội dung để dán vào **Project settings > General > Project instructions**:
