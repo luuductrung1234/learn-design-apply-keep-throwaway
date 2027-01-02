@@ -72,7 +72,7 @@ main{display:grid;gap:12px 40px;justify-content:center;padding:14px max(3vw,12px
 .pop.pU{left:50%;top:26px;translate:-50% 0}.pop.pD{left:50%;bottom:44px;translate:-50% 0}.pop.pL{left:24px;top:46%;translate:0 -50%}.pop.pR{right:24px;top:46%;translate:0 -50%}
 .persp{perspective:900px;grid-area:2/2}
 .raft{position:relative;aspect-ratio:1;border-radius:14px;transition:transform .45s cubic-bezier(.3,1.5,.5,1);background:repeating-linear-gradient(90deg,#0000 0 calc(100%/21 - 2px),var(--seam) calc(100%/21 - 2px) calc(100%/21)),repeating-linear-gradient(90deg,var(--bamboo) 0,var(--bamboo-hi) calc(100%/42),var(--bamboo2) calc(100%/21));box-shadow:0 0 0 5px var(--wood),0 16px 0 2px var(--deep),0 24px 40px #0006}
-.grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr);border-radius:14px;overflow:hidden}
+.grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--n,7),1fr);border-radius:14px;overflow:hidden}
 .grid button{position:relative;border:0;padding:0;aspect-ratio:1;background:#0000;box-shadow:inset 0 0 0 1px var(--cell);border-radius:0}
 .grid button.dk{background:var(--cell-dk)}.grid button.last{background:var(--last)}.grid button.sel,.grid button.tip{background:var(--pick)}
 .grid button:focus-visible{outline-offset:-4px;outline-color:var(--board-focus)}
@@ -82,8 +82,14 @@ main{display:grid;gap:12px 40px;justify-content:center;padding:14px max(3vw,12px
 .grid.blue .hit::after{border-color:var(--blue)}
 .grid .slip::before{content:"≋";position:absolute;right:4%;top:0;font:800 19px/1 "Baloo 2",sans-serif;color:#fff;background:var(--slip);border-radius:6px;padding:1px 3px;z-index:3}
 .grid .doom::before{content:"✕";background:var(--red2)}
+/* Đại Chiến: ô có quân sẽ bị húc có vòng đứt nét */
+.grid .shove::after,.grid.blue .shove::after{inset:0;z-index:3;background:#0000;border:4px dashed #fff;box-shadow:0 0 0 2px var(--red)}.grid.blue .shove::after{box-shadow:0 0 0 2px var(--blue)}
+/* Bàn 9x9: thu hẹp thước nghiêng và các dấu để ô cờ đủ to trên điện thoại */
+.stage.big{grid-template-columns:16px minmax(0,1fr) 16px;gap:3px}
+.big .pips{gap:5px}.big .pips i{width:18px;height:9px}.big .pips.v i{width:9px;height:18px}
+.big .grid .slip::before{font-size:13px;padding:0 2px}.big .grid .go::after{box-shadow:0 0 0 2px #fff}.big .grid .hit::after,.big .grid .shove::after{border-width:3px}
 .men{position:absolute;inset:0;pointer-events:none;z-index:2}
-.man{position:absolute;left:0;top:0;width:14.2857%;height:14.2857%;transition:transform .34s ease-in-out}
+.man{position:absolute;left:0;top:0;width:calc(100% / var(--n,7));height:calc(100% / var(--n,7));transition:transform .34s ease-in-out}
 .man svg{width:100%;height:100%;display:block;transition:transform .5s,opacity .5s}
 /* Hai người ngồi đối diện: quân xanh ở phía trên quay mặt về người cầm nó */
 .two .man[data-p^="-"] svg{rotate:180deg}
@@ -114,6 +120,7 @@ main{display:grid;gap:12px 40px;justify-content:center;padding:14px max(3vw,12px
 .sw b,.sw small{display:block}.sw small{font-size:14px;line-height:1.4}
 .sw input{appearance:none;width:54px;height:32px;border-radius:16px;background:#7f9aa0;position:relative;margin:0;cursor:pointer;transition:background .2s}
 .sw input::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:translate .2s}
+.sw:has(:disabled){opacity:.45;cursor:default}
 .sw input:checked{background:var(--red)}.sw input:checked::after{translate:22px 0}
 dialog{border:0;border-radius:22px;padding:24px;width:min(430px,calc(100vw - 32px));background:var(--panel);color:var(--panel-ink);box-shadow:0 20px 60px #0009}
 dialog::backdrop{background:#021c22b0}dialog form{display:grid;gap:18px}dialog h2{font-size:30px}dialog p{margin:0;min-height:1.5em}
