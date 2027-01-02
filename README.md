@@ -8,7 +8,7 @@ The whole workflow, from request to deployment, is drawn in [docs/WORKFLOW.md](d
 The [`setup-sdlc`](.claude/skills/setup-sdlc/SKILL.md) skill sets this workflow up in a new, empty repository, step by step, in Vietnamese or English, and checks every step before the next one. It needs Git, Node.js 22, the GitHub CLI and Claude Code. Run this inside the folder of the new repository:
 
 ```bash
-npx setup-sdlc
+npx @luuductrung10697/ai-sdlc-v1
 ```
 
 Then open Claude Code in that folder and type `/setup-sdlc`. The package is built and published by the [`Package`](.github/workflows/package.yml) workflow; until the first publish ([docs/PUBLISHING.md](docs/PUBLISHING.md)), install from a clone of this repository by running `node <clone>/.claude/skills/setup-sdlc/scripts/install.mjs` inside the new folder.

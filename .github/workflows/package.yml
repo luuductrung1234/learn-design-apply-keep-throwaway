@@ -5,10 +5,18 @@ name: Package
 on:
   pull_request:
     branches: [main]
-    paths: ['.claude/skills/setup-sdlc/**', '.github/workflows/package.yml', 'LICENSE']
+    paths: &sdlc
+      - '.claude/**'
+      - '.github/**'
+      - 'CLAUDE.md'
+      - 'AGENTS.md'
+      - 'LICENSE'
+      - '.mcp.json'
+      - 'docs/WORKFLOW.md'
+      - 'docs/sdlc-profile.md'
   push:
     branches: [main]
-    paths: ['.claude/skills/setup-sdlc/**', '.github/workflows/package.yml', 'LICENSE']
+    paths: *sdlc
   workflow_dispatch:
 
 permissions:
@@ -41,6 +49,9 @@ jobs:
       id-token: write # npm trusted publishing (OIDC), không cần token
     concurrency:
       group: npm-publish
+    outputs:
+      name: ${{ steps.publish.outputs.name }}
+      version: ${{ steps.publish.outputs.version }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -50,15 +61,47 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
       - name: Publish
+        id: publish
         env:
           RUN: ${{ github.run_number }}
         run: |
           meta=.claude/skills/setup-sdlc/package.meta.json
           name=$(jq -r .name "$meta")
           version="$(jq -r .versionBase "$meta").$RUN"
+          { echo "name=$name"; echo "version=$version"; } >> "$GITHUB_OUTPUT"
           if [ -n "$(npm view "$name@$version" version 2>/dev/null)" ]; then
             echo "$name@$version đã publish rồi."
             exit 0
           fi
           node .claude/skills/setup-sdlc/scripts/pack.mjs "$RUNNER_TEMP/package" "$version"
           npm publish "$RUNNER_TEMP/package"
+
+  release:
+    name: GitHub Release
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # tạo tag và Release
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ needs.publish.outputs.name }}
+          VERSION: ${{ needs.publish.outputs.version }}
+        run: |
+          tag="${NAME##*/}@$VERSION"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag đã có."
+            exit 0
+          fi
+          node .claude/skills/setup-sdlc/scripts/pack.mjs "$RUNNER_TEMP/package" "$VERSION"
+          (cd "$RUNNER_TEMP/package" && npm pack --pack-destination "$RUNNER_TEMP")
+          printf '```bash\nnpx %s@%s\n```\n\nhttps://www.npmjs.com/package/%s/v/%s\n' "$NAME" "$VERSION" "$NAME" "$VERSION" > "$RUNNER_TEMP/notes.md"
+          gh release create "$tag" "$RUNNER_TEMP"/*.tgz --target "$GITHUB_SHA" --title "$tag" --notes-file "$RUNNER_TEMP/notes.md" --generate-notes

@@ -6,7 +6,7 @@ import { homedir } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const USAGE = `setup-sdlc: cài skill /setup-sdlc cho Claude Code / installs the /setup-sdlc skill for Claude Code
+const USAGE = `ai-sdlc: cài skill /setup-sdlc cho Claude Code / installs the /setup-sdlc skill for Claude Code
 
   (mặc định / default)  vào ./.claude/skills/setup-sdlc   into the current folder
   --global              vào ~/.claude/skills/setup-sdlc   for every folder

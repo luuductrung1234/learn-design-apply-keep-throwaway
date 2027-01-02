@@ -18,7 +18,7 @@ try {
   const pkg = join(temp, 'pkg');
   run('node', [join(skill, 'scripts', 'pack.mjs'), pkg]);
   const [{ filename }] = JSON.parse(run('npm', ['pack', '--json', '--pack-destination', temp], pkg));
-  const npx = (cwd, ...args) => run('npm', ['exec', '--yes', `--package=${join(temp, filename)}`, '--', meta.name, ...args], cwd);
+  const npx = (cwd, ...args) => run('npm', ['exec', '--yes', `--package=${join(temp, filename)}`, '--', meta.name.split('/').pop(), ...args], cwd);
   const expected = walk(skill).filter((file) => !meta.exclude.includes(file) && !file.endsWith('.DS_Store')).sort();
 
   for (const language of ['vi', 'en']) {

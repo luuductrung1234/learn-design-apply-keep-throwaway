@@ -8,5 +8,5 @@
 - Cài đặt chỉ có trên web (GitHub, claude.ai) thì sync không thấy: sửa `scripts/checks.mjs`, `scripts/setup.mjs` và `SKILL.md` bằng tay.
 - Thêm MCP thì thêm vào `catalog.json`.
 - Check `Setup skill` trong workflow `Checks` hỏng khi file mẫu lệch.
-- Skill được phát hành qua npm (`npx setup-sdlc`) bằng workflow `Package`, xem `docs/PUBLISHING.md`. Thêm file chỉ dùng ở repo mẫu thì thêm vào `exclude` trong `package.meta.json`.
+- Skill được phát hành qua npm (`npx @luuductrung10697/ai-sdlc-v1`) bằng workflow `Package`, xem `docs/PUBLISHING.md`. Thêm file chỉ dùng ở repo mẫu thì thêm vào `exclude` trong `package.meta.json`.
 - Skill tạo dự án bằng tiếng Việt hoặc tiếng Anh. Đổi một file mẫu thì đổi cả bản tiếng Anh trong `.claude/skills/setup-sdlc/assets/en/`; `sync.mjs --check` báo lỗi nếu quên.

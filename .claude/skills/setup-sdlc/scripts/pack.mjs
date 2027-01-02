@@ -21,11 +21,13 @@ cpSync(skill, join(resolve(out), 'skill'), {
 });
 cpSync(join(root, 'LICENSE'), join(out, 'LICENSE'));
 
+// Tên lệnh là tên package bỏ phần scope.
+const command = meta.name.split('/').pop();
 writeFileSync(join(out, 'package.json'), `${JSON.stringify({
   name: meta.name,
   version,
   description: 'Installs the /setup-sdlc skill for Claude Code: an interactive AI SDLC setup for a new repository.',
-  bin: { [meta.name]: 'skill/scripts/install.mjs' },
+  bin: { [command]: 'skill/scripts/install.mjs' },
   files: ['skill'],
   engines: { node: '>=22' },
   license: 'SEE LICENSE IN LICENSE',
