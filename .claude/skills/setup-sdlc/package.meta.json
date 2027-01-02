@@ -1,0 +1,7 @@
+{
+  "name": "@luuductrung10697/ai-sdlc-v1",
+  "versionBase": "1.0",
+  "access": "public",
+  "repository": "git+https://github.com/luuductrung1234/learn-design-apply-keep-throwaway.git",
+  "exclude": ["package.meta.json", "scripts/sync.mjs", "scripts/pack.mjs", "scripts/test-package.mjs", "assets/sources.json"]
+}

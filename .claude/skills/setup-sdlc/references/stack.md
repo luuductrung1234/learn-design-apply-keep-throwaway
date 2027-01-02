@@ -13,7 +13,7 @@ Không có mẫu app. Developer chọn công nghệ, bạn dựng nó bằng cô
 ## Làm
 
 1. Tạo app đầu tiên đủ nhỏ, có một hành vi thật, một unit test và một e2e kiểm tra hành vi đó. Viết `README.md` của app.
-2. Cấu hình lint để cảnh báo cũng làm lệnh hỏng, nếu công cụ cho phép.
+2. Cấu hình lint để cảnh báo cũng làm lệnh hỏng, nếu công cụ cho phép. Cho lint và test bỏ qua `.claude/`, vì skill setup nằm ở đó.
 3. Điền `.github/sdlc.json`:
 
 | Khóa | Ý nghĩa |

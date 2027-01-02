@@ -91,6 +91,8 @@ flowchart LR
     MAN --> DPD
 
     PR --> CK["Checks: ESLint, bài kiểm tra từng app, test giao diện"]
+    PR --> PK["Package: đóng gói và cài thử setup-sdlc"]
+    MAIN --> PKG["Package: publish npm, khi NPM_PUBLISH bật"]
     MAN --> CK
 
     PR --> CQ["CodeQL: actions, javascript-typescript"]
