@@ -3,7 +3,7 @@
 {
 const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const wait = ms => new Promise(r => setTimeout(r, ms));
-const NAMES = ['', 'Thuyền trưởng', 'Trâu', 'Vịt', 'Cua'], SIDES = { pU: 'trên', pD: 'dưới', pL: 'trái', pR: 'phải' };
+const NAMES = ['', 'Thuyền trưởng', 'Trâu', 'Vịt', 'Cua', 'Khỉ', 'Hải âu', 'Cá kiếm', 'Rùa'], SIDES = { pU: 'trên', pD: 'dưới', pL: 'trái', pR: 'phải' };
 const KEY = 'chiecbe';
 let NAME = NAMES; // tên quân theo giao diện đang chọn, xem restyle()
 
@@ -14,7 +14,7 @@ const BLOCK = ['',
   `<svg viewBox="0 0 64 64"><path d="M7 14l9-6 8 3 9-5 10 4 10-1 4 11 1 11-3 10 2 10-11 6-10-2-9 4-11-4-10 1-2-12 3-11-3-10z" fill="var(--hole-rim)"/><path d="M11 17l9-5 7 3 8-4 9 4 8-1 3 9v10l-3 9 1 7-9 4-9-2-8 3-9-3-8 1-1-10 3-9-3-9z" fill="var(--hole)"/><path d="M17 27q5-4 9 0t9 0 9 0M20 39q5-4 9 0t9 0 7-1" stroke="#a5e3dd" stroke-width="2.500" fill="none" stroke-linecap="round"/></svg>`];
 
 /* ---------- Trạng thái ---------- */
-let mode = 'ai', level = 2, stat = { w: 0, l: 0, d: 0 }, solved = { day: 0, streak: 0 }, set = { shuffle: true, superstorm: true, breaks: true };
+let mode = 'ai', level = 2, stat = { w: 0, l: 0, d: 0 }, solved = { day: 0, streak: 0 }, set = { shuffle: true, superstorm: true, breaks: true, battle: false };
 let mod = { reach: 3, start: 5, crab: false, map: '0'.repeat(14) }; // bản đang chỉnh
 let live = { ...mod };                                                // bản đang chơi
 let g, hist = [], last = null, log = [], puz = null, seen = false;
@@ -26,19 +26,30 @@ const today = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFull
 const streak = () => solved.day >= today() - 1 ? solved.streak : 0;
 const goodMod = m => m && [2, 3, 4].includes(m.reach) && [4, 5, 6].includes(m.start) && /^[012]{14}$/.test(m.map);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ v: 2, stat, level, mode, side, theme, music, solved, set, mod, live, game: { g, hist, last, log, puz } })); } catch {} };
-const rules = () => ({ ...live, ...set });
+const rules = () => set.battle ? BATTLE : { ...live, ...set }; // Đại Chiến có luật cố định
 const me = () => mode === 'ai' ? side : 1; // câu đố luôn cầm quân đỏ
 const who = p => mode === 'two' ? (p > 0 ? 'Đỏ' : 'Xanh') : p * me() > 0 ? 'Bạn' : 'Máy';
 
 /* ---------- Vẽ ---------- */
-$('grid').innerHTML = Array.from({ length: 49 }, (_, i) => `<button id="c${i}"${i % 2 ? ' class="dk"' : ''}></button>`).join('');
+let S = 0, btns = [], cells = [];                                     // S: cỡ bàn đang vẽ, 7 hoặc 9 (Đại Chiến)
 $('lv').innerHTML = LEVELS.map((l, k) => `<button id="lv${k}">${l.name}</button>`).join('');
 // Quân bạn cầm luôn ở phía dưới: khi bạn cầm quân xanh thì lật ngược các hàng. Cột giữ nguyên nên trái, phải không đổi.
 // Chỉ phần vẽ bị lật, engine và ván đã lưu vẫn dùng toạ độ cũ. btns xếp theo màn hình, cells xếp theo engine.
-const btns = [...$('grid').children], row = y => me() < 0 ? 6 - y : y, view = i => row(i / 7 | 0) * 7 + i % 7;
-let cells = btns;
+const row = y => me() < 0 ? S - 1 - y : y, view = i => row(i / S | 0) * S + i % S;
 const put = (e, y, x) => { e.style.transform = `translate(${x * 100}%,${row(y) * 100}%)`; };
-const kinds = () => { $('kinds').innerHTML = [[1, 'Đi một ô theo mọi hướng. Nặng 2. Mất quân này là thua.'], [2, 'Đi một ô theo mọi hướng. Nặng 3, làm bè chao mạnh nhất.'], [3, 'Đi thẳng tối đa ba ô, không đi chéo, không nhảy qua quân khác. Nặng 1.'], [4, 'Chỉ có trong mod. Đi ngang tối đa ba ô, hoặc lên xuống một ô. Nặng 2, không bao giờ bị trượt.']].map(([t, s]) => `<div>${art(t)}<div><h3>${NAME[t]}</h3><p>${s}</p></div></div>`).join(''); };
+const place = (e, i) => put(e, i / S | 0, i % S);
+function board(size) { // dựng lại lưới khi đổi cỡ bàn
+  if (size === S) return;
+  S = size;
+  $('grid').innerHTML = Array.from({ length: S * S }, (_, i) => `<button id="c${i}"${i % 2 ? ' class="dk"' : ''}></button>`).join('');
+  $('grid').setAttribute('aria-label', `Bàn cờ ${S} nhân ${S}`);
+  btns = [...$('grid').children];
+  $('stage').style.setProperty('--n', S); $('stage').classList.toggle('big', S > 7);
+}
+const ABOUT = {
+  classic: [[1, 'Đi một ô theo mọi hướng. Nặng 2. Mất quân này là thua.'], [2, 'Đi một ô theo mọi hướng. Nặng 3, làm bè chao mạnh nhất.'], [3, 'Đi thẳng tối đa ba ô, không đi chéo, không nhảy qua quân khác. Nặng 1.'], [4, 'Chỉ có trong mod. Đi ngang tối đa ba ô, hoặc lên xuống một ô. Nặng 2, không bao giờ bị trượt.']],
+  battle: [[1, 'Đi một ô theo mọi hướng. Nặng 2. Mất quân này là thua.'], [2, 'Đi một ô. Đi chéo vào quân địch thì ăn. Đi thẳng vào thì húc nó lùi một ô, đang ở mép thì xuống biển. Nặng 3.'], [3, 'Đi thẳng tối đa ba ô, không nhảy qua quân khác. Nặng 1.'], [5, 'Đi thẳng một ô, hoặc nhảy qua một quân đứng kề theo hướng bất kỳ. Nặng 1.'], [6, 'Nhảy như quân mã và làm bè nghiêng cả hai hướng. Nặng 1.'], [7, 'Đi chéo tối đa ba ô, không nhảy qua quân khác. Nặng 1.'], [8, 'Đi thẳng một ô. Không bao giờ bị trượt, và giữ luôn quân mình đứng kề cạnh. Nặng 3.']] };
+const kinds = () => { $('kinds').innerHTML = ABOUT[g && g.r.battle ? 'battle' : 'classic'].map(([t, s]) => `<div>${art(t)}<div><h3>${NAME[t]}</h3><p>${s}</p></div></div>`).join(''); };
 
 const parts = v => ({ pU: Math.max(-v.ns * me(), 0), pD: Math.max(v.ns * me(), 0), pL: Math.max(-v.ew, 0), pR: Math.max(v.ew, 0) });
 function lean(v, lim, pre) {
@@ -50,9 +61,10 @@ function lean(v, lim, pre) {
   if (!pre) $('raft').style.transform = `rotateX(${-v.ns * me() * 2.6}deg) rotateY(${v.ew * 2.6}deg)`;
 }
 function build() {
+  board(sizeOf(g.b)); kinds();
   cells = btns.map((_, i) => btns[view(i)]);
-  $('men').innerHTML = ''; men = Array(49).fill(null);
-  g.b.forEach((p, i) => { if (!p) return; const e = document.createElement('div'); e.className = 'man'; e.dataset.p = p; e.innerHTML = art(p); put(e, i / 7 | 0, i % 7); $('men').append(e); men[i] = e; });
+  $('men').innerHTML = ''; men = Array(g.b.length).fill(null);
+  g.b.forEach((p, i) => { if (!p) return; const e = document.createElement('div'); e.className = 'man'; e.dataset.p = p; e.innerHTML = art(p); place(e, i); $('men').append(e); men[i] = e; });
   floor(g);
 }
 // Mặt bè: đá, lỗ, vết mòn và ô đang nứt
@@ -60,11 +72,11 @@ const SCUFF = '<path d="M14 20l13 4M35 14l12 3" />', SCUFFS = [SCUFF, SCUFF + '<
 const CRACK = '<svg viewBox="0 0 64 64"><g fill="none" stroke-linejoin="round"><path d="M3 5l12 9 2 10 9 5 1 9-10 7-3 14M61 4L50 15l1 9-12 5-3 10 9 7 4 15M26 29l13 0M2 40l12 5M62 38l-12 3" stroke="var(--crack-hi)" stroke-width="6"/><path d="M3 5l12 9 2 10 9 5 1 9-10 7-3 14M61 4L50 15l1 9-12 5-3 10 9 7 4 15M26 29l13 0M2 40l12 5M62 38l-12 3" stroke="var(--crack)" stroke-width="3.500"/></g></svg>';
 function floor(s) {
   $('blocks').innerHTML = '';
-  for (let i = 0; i < 49; i++) {
+  for (let i = 0; i < s.b.length; i++) {
     const w = s.r.breaks && !s.x[i] ? s.wear[i] : 0, broken = s.crack.includes(i);
     const html = s.x[i] ? BLOCK[s.x[i]] : broken ? CRACK : w ? `<svg viewBox="0 0 64 64"><g stroke="var(--scuff)" stroke-width="3" stroke-linecap="round" opacity="${Math.min(.75, .3 + w * .06)}">${SCUFFS[w < 3 ? 0 : w < 6 ? 1 : 2]}</g></svg>` : '';
     if (!html) continue;
-    const e = document.createElement('div'); e.className = `man${broken ? ' crack' : ''}`; e.innerHTML = html; put(e, i / 7 | 0, i % 7); $('blocks').append(e);
+    const e = document.createElement('div'); e.className = `man${broken ? ' crack' : ''}`; e.innerHTML = html; place(e, i); $('blocks').append(e);
   }
 }
 const toBreak = s => 5 - s.n % 5; // còn mấy nước nữa đến đợt vỡ kế tiếp
@@ -72,15 +84,16 @@ const GROUND = ['trống', 'đá ngầm', 'lỗ thủng'];
 const toggle = (el, classes) => { for (const [name, on] of Object.entries(classes)) el.classList.toggle(name, on); };
 function cellLabel(i, m, nx) { // đọc cho trình đọc màn hình
   const p = g.b[i], has = p ? NAME[Math.abs(p)] + (p > 0 ? ' đỏ' : ' xanh') : GROUND[g.x[i]];
-  const more = [g.crack.includes(i) && 'đang nứt', m && 'đi được', nx && nx.slide && 'bè sẽ trượt', nx && nx.over === -g.turn && 'đi vào là thua'];
-  return `Hàng ${row(i / 7 | 0) + 1}, cột ${i % 7 + 1}: ${[has, ...more.filter(Boolean)].join(', ')}`;
+  const more = [g.crack.includes(i) && 'đang nứt', m && 'đi được', m && m.push !== undefined && 'sẽ húc quân địch', nx && nx.slide && 'bè sẽ trượt', nx && nx.over === -g.turn && 'đi vào là thua'];
+  return `Hàng ${row(i / S | 0) + 1}, cột ${i % S + 1}: ${[has, ...more.filter(Boolean)].join(', ')}`;
 }
 function paintCell(c, i, ms) {
   const m = ms.find(m => m.to === i), nx = m && play(g, m);
-  toggle(c, { last: !!last && (last.from === i || last.to === i), sel: sel === i, tip: tip === i, go: !!m, hit: !!(m && m.cap), slip: !!(nx && nx.slide), doom: !!(nx && nx.over === -g.turn) });
+  toggle(c, { last: !!last && (last.from === i || last.to === i), sel: sel === i, tip: tip === i, go: !!m, hit: !!(m && m.cap), shove: !!(m && m.push !== undefined), slip: !!(nx && nx.slide), doom: !!(nx && nx.over === -g.turn) });
   c.setAttribute('aria-label', cellLabel(i, m, nx));
 }
 const seaName = lim => lim > 4 ? 'Biển êm' : lim > 3 ? 'Biển động' : lim > 2 ? 'Bão lớn' : 'Siêu bão';
+const seaText = lim => calmLeft(g) ? `Khai cuộc lặng sóng: còn ${calmLeft(g)} nước trước khi bè bắt đầu nghiêng.` : `${seaName(lim)}: một phía đủ ${lim} vạch là bè trượt.`;
 function breakText() {
   if (!g.r.breaks || g.over !== null) return '';
   if (g.crack.length) return `${g.crack.length} ô đang nứt, sẽ vỡ sau ${toBreak(g)} nước nữa.`;
@@ -88,7 +101,7 @@ function breakText() {
 }
 function statText() {
   if (mode === 'puz') return streak() ? `Chuỗi giải câu hôm nay: ${streak()} ngày.` : '';
-  return `Luật: ${modName(live)}.${mode === 'ai' && stat.w + stat.l + stat.d ? ` Bạn thắng ${stat.w}, máy thắng ${stat.l}, hòa ${stat.d}.` : ''}`;
+  return `Luật: ${g.r.battle ? 'Đại Chiến' : modName(live)}.${mode === 'ai' && stat.w + stat.l + stat.d ? ` Bạn thắng ${stat.w}, máy thắng ${stat.l}, hòa ${stat.d}.` : ''}`;
 }
 function paintControls() {
   for (const k of ['ai', 'two', 'puz']) $('m-' + k).setAttribute('aria-pressed', k === mode);
@@ -108,7 +121,7 @@ function paint() {
   cells.forEach((c, i) => paintCell(c, i, ms));
   lean(g, lim);
   document.body.dataset.storm = Math.max(0, 5 - lim);
-  $('seaT').textContent = `${seaName(lim)}: một phía đủ ${lim} vạch là bè trượt.`;
+  $('seaT').textContent = seaText(lim);
   $('brkT').textContent = breakText();
   showLog();
   paintControls();
@@ -134,11 +147,21 @@ function pops(diff) { // số +3 hoặc −1 hiện ngay cạnh thước nghiên
 const showLog = () => { $('log').innerHTML = log.map(l => `<li class="${l.p > 0 ? 'r' : 'b'}"><span>${l.t}</span></li>`).join(''); };
 const fallen = f => { const r = f.filter(p => p > 0).length, b = f.length - r; return [r && `${r} quân đỏ`, b && `${b} quân xanh`].filter(Boolean).join(' và '); }; // f: các quân đã rơi
 function moveLine(p, m, diff) {
-  return { p, t: `${who(p)}: ${NAME[Math.abs(p)]} đi ${heading(m)}, <b>${diff.map(([k, d]) => `${SIDES[k]} ${d > 0 ? '+' : '−'}${Math.abs(d)}`).join(', ')}</b>.${m.cap ? ` Ăn ${NAME[Math.abs(m.cap)]}.` : ''}` };
+  const tilted = diff.length ? `, <b>${diff.map(([k, d]) => `${SIDES[k]} ${d > 0 ? '+' : '−'}${Math.abs(d)}`).join(', ')}</b>` : '';
+  const shoved = m.push === undefined ? '' : ` Húc ${NAME[Math.abs(g.b[m.to])]}${m.push < 0 ? ' xuống biển' : ''}.`;
+  const taken = m.push === undefined && m.cap ? ` Ăn ${NAME[Math.abs(m.cap)]}.` : '';
+  return { p, t: `${who(p)}: ${NAME[Math.abs(p)]} đi ${heading(m)}${tilted}.${shoved}${taken}` };
+}
+function movePieces(m) { // dời hình quân đi, và quân bị ăn hoặc bị húc
+  const e = men[m.from], hit = men[m.to]; men[m.from] = null; men[m.to] = e; e.style.zIndex = 2; place(e, m.to);
+  if (!hit) return;
+  if (m.push === undefined) { hit.classList.add('gone'); return; }
+  if (m.push < 0) { put(hit, (m.to / S | 0) + m.dr, m.to % S + m.dc); hit.classList.add('sink'); return; }
+  men[m.push] = hit; place(hit, m.push);
 }
 function slideMen(s) {
-  const old = men; men = Array(49).fill(null);
-  for (const [i, y, x, fell] of s.path) { put(old[i], y, x); if (fell) old[i].classList.add('sink'); else men[y * 7 + x] = old[i]; }
+  const old = men; men = Array(S * S).fill(null);
+  for (const [i, y, x, fell] of s.path) { put(old[i], y, x); if (fell) old[i].classList.add('sink'); else men[y * S + x] = old[i]; }
 }
 function slideNote(s) {
   const f = s.fell.map(i => s.before[i]), to = [s.dr * me() < 0 ? 'lên' : s.dr * me() > 0 ? 'xuống' : '', s.dc < 0 ? 'sang trái' : s.dc > 0 ? 'sang phải' : ''].filter(Boolean).join(' và ');
@@ -149,18 +172,19 @@ function breakRaft(nx) { // ô nứt vỡ ra, quân trên đó chìm
   floor({ ...nx, crack: [] }); $('raft').classList.add('jolt'); setTimeout(() => $('raft').classList.remove('jolt'), 450);
 }
 const breakNote = ({ cells, fell }) => ` Bè vỡ ${cells.length} ô${fell.length ? `, rơi ${fallen(fell.map(q => q[1]))}` : ''}.`;
+// Ván kết thúc vì đâu: 'cap' Thuyền trưởng bị ăn, 'sea' rơi xuống biển, 'quiet' hòa.
+const ending = (m, over) => over === null ? '' : over === 0 ? 'quiet' : Math.abs(m.cap) === 1 && m.push === undefined ? 'cap' : 'sea';
 function settleMove(nx, m) { // nước đi diễn xong: nhận thế cờ mới
   g = nx; delete g.peak;
-  g.how = g.over === null ? '' : g.over === 0 ? 'quiet' : m.cap && Math.abs(m.cap) === 1 ? 'cap' : 'sea'; delete g.slide; delete g.broke;
+  g.how = ending(m, g.over); delete g.slide; delete g.broke;
   if (g.over === null && !allMoves(g).length) { g.over = -g.turn; g.how = 'stuck'; }
 }
 async function step(m) { // trả về false nếu ván đã đổi giữa chừng
   const id = gen, p = g.b[m.from], nx = advance(g, m), lim = limitAt(g.n, g.r), a = parts(g), z = parts(nx.peak);
   const diff = Object.keys(SIDES).map(k => [k, z[k] - a[k]]).filter(d => d[1]).sort((x, y) => x[1] - y[1]);
   sel = tip = null; last = m;
-  const e = men[m.from], hit = men[m.to]; men[m.from] = null; men[m.to] = e; e.style.zIndex = 2; put(e, m.to / 7 | 0, m.to % 7);
-  if (hit) hit.classList.add('gone');
-  cells.forEach((c, i) => { c.classList.remove('go', 'hit', 'slip', 'doom', 'sel', 'tip'); c.classList.toggle('last', i === m.from || i === m.to); });
+  movePieces(m);
+  cells.forEach((c, i) => { c.classList.remove('go', 'hit', 'shove', 'slip', 'doom', 'sel', 'tip'); c.classList.toggle('last', i === m.from || i === m.to); });
   const line = moveLine(p, m, diff);
   log = [...log, line].slice(-2);
   showLog(); await wait(360); if (id !== gen) return false;
@@ -186,7 +210,7 @@ function finishPuzzle(w) {
 }
 function endReason(w) {
   const lost = w > 0 ? 'xanh' : 'đỏ';
-  if (g.how === 'quiet') return '40 nước liền không có quân nào bị ăn hay bị rơi.';
+  if (g.how === 'quiet') return `${g.r.quiet || QUIET} nước liền không có quân nào bị ăn hay bị rơi.`;
   if (g.how === 'stuck') return `Quân ${lost} không còn nước nào để đi.`;
   return `${NAME[1]} ${lost} đã ${g.how === 'cap' ? 'bị ăn' : 'rơi xuống biển'} sau ${g.n} nước.`;
 }
@@ -290,17 +314,19 @@ $('map').onclick = e => {
 };
 $('code').oninput = e => { const m = fromCode(e.target.value); $('codeN').textContent = m ? 'Mã hợp lệ.' : 'Mã chưa đúng. Mã có dạng CB1-035-00000000000000.'; if (m) { mod = m; paintMod(true); } };
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText(toCode(mod)); $('codeN').textContent = 'Đã sao chép mã mod.'; } catch { $('code').select(); $('codeN').textContent = 'Mã đã được chọn, hãy sao chép bằng tay.'; } };
-$('use').onclick = () => {
+$('use').onclick = () => { // mod chơi trên bàn thường, nên tắt Đại Chiến
   if (!fromCode($('code').value)) { $('codeN').textContent = 'Mã mod chưa đúng nên chưa thể bắt đầu.'; return; }
-  live = { ...mod }; if (mode === 'puz') mode = 'ai'; fresh(); $('mode').scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
+  live = { ...mod }; set.battle = false; if (mode === 'puz') mode = 'ai'; fresh(); $('mode').scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
 };
 
 /* ---------- Cài đặt ---------- */
-$('open').onclick = () => { $('music').checked = music; $('shuffle').checked = set.shuffle; $('superstorm').checked = set.superstorm; $('breaks').checked = set.breaks; $('setN').textContent = ''; $('theme-' + theme).checked = true; $('set').showModal(); };
-for (const k of ['shuffle', 'superstorm', 'breaks']) $(k).onchange = e => {
-  set[k] = e.target.checked;
+const CLASSIC_ONLY = ['shuffle', 'superstorm', 'breaks'];
+const lockRules = () => { for (const k of CLASSIC_ONLY) $(k).disabled = set.battle; };
+$('open').onclick = () => { $('music').checked = music; for (const k of ['battle', ...CLASSIC_ONLY]) $(k).checked = set[k]; lockRules(); $('setN').textContent = ''; $('theme-' + theme).checked = true; $('set').showModal(); };
+for (const k of ['battle', ...CLASSIC_ONLY]) $(k).onchange = e => {
+  set[k] = e.target.checked; lockRules();
   if (mode !== 'puz' && !hist.length && !busy) { fresh(); $('setN').textContent = 'Đã áp dụng.'; }
-  else { save(); $('setN').textContent = 'Sẽ áp dụng từ ván mới.'; }
+  else { save(); $('setN').textContent = mode === 'puz' ? 'Áp dụng cho Đấu máy và Hai người. Câu đố luôn dùng bàn thường.' : 'Sẽ áp dụng từ ván mới.'; }
 };
 
 $('themes').innerHTML = Object.entries(THEMES).map(([k, t]) => `<label><input type="radio" name="theme" id="theme-${k}" value="${k}"><span class="swatch" data-theme="${k}">${art(1, k)}${art(-2, k)}</span>${t.name}</label>`).join('');
@@ -311,7 +337,7 @@ $('music').onchange = e => { music = e.target.checked; GameMusic.set(music); sav
 $('grid').addEventListener('click', e => { const i = cells.indexOf(e.target.closest('button')); if (i >= 0) tap(i); });
 const peek = e => { if (sel === null || busy) return; const i = cells.indexOf(e.target.closest('button')), m = movesFrom(g, sel).find(m => m.to === i); lean(g, limitAt(g.n, g.r), m ? play(g, m).peak : g); };
 $('grid').addEventListener('pointerover', peek); $('grid').addEventListener('focusin', peek);
-$('grid').addEventListener('keydown', e => { const d = { ArrowUp: -7, ArrowDown: 7, ArrowLeft: -1, ArrowRight: 1 }[e.key], i = btns.indexOf(e.target); if (!d || i < 0) return; e.preventDefault(); if (Math.abs(d) === 1 && (i / 7 | 0) !== ((i + d) / 7 | 0)) return; btns[i + d]?.focus(); });
+$('grid').addEventListener('keydown', e => { const d = { ArrowUp: -S, ArrowDown: S, ArrowLeft: -1, ArrowRight: 1 }[e.key], i = btns.indexOf(e.target); if (!d || i < 0) return; e.preventDefault(); if (Math.abs(d) === 1 && (i / S | 0) !== ((i + d) / S | 0)) return; btns[i + d]?.focus(); });
 $('mode').onclick = e => { const k = e.target.id?.slice(2); if (!['ai', 'two', 'puz'].includes(k) || k === mode) return; mode = k; puz = null; fresh(); };
 $('lv').onclick = e => { if (e.target.tagName !== 'BUTTON') return; level = +e.target.id.slice(2); paint(); };
 $('new').onclick = fresh; $('undo').onclick = undo; $('hint').onclick = hint;

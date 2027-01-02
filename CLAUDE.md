@@ -56,7 +56,7 @@ Chạy trong thư mục của app vừa sửa:
 |---|---|
 | `night-sushi-market` | `node tests/rules.js`, `node tests/balance.js 300` |
 | `shaken-raft-v1` | `node tests/balance.js` |
-| `shaken-raft-v2` | `node tests/balance.js`, `node tests/puzzles.js` |
+| `shaken-raft-v2` | `node tests/balance.js`, `node tests/puzzles.js`, `node tests/battle.js` |
 | `unfound-galaxy` | chưa có bài kiểm tra |
 
 Workflow `Checks` chạy lại các bài này trên mỗi PR, nên đổi bảng thì sửa cả `.github/workflows/checks.yml`.

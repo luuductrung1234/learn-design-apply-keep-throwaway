@@ -72,7 +72,7 @@ export const allowBoards = (page) =>
 ;{ const real = newGame; newGame = (...args) => {
   const game = real(...args), want = window.__board;
   if (!want) return game;
-  const b = Array(49).fill(0);
+  const b = Array(game.b.length).fill(0); // 49 cells, or 81 in the Grand Battle of shaken-raft-v2
   for (const [i, piece] of Object.entries(want.pieces)) b[i] = piece;
   return Object.assign(game, { ns: 0, ew: 0, turn: 1, quiet: 0, n: 0 }, want.state, { b });
 }; }`;

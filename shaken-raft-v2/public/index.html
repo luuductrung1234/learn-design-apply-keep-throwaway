@@ -2,7 +2,7 @@
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chiếc Bè</title>
-<meta name="description" content="Chiếc Bè: game cờ chiến thuật trên chiếc bè chao giữa biển. Đấu với máy, đấu hai người, giải câu đố mỗi ngày và tự chỉnh luật.">
+<meta name="description" content="Chiếc Bè: game cờ chiến thuật trên chiếc bè chao giữa biển. Đấu với máy, đấu hai người, giải câu đố mỗi ngày, tự chỉnh luật và chế độ Đại Chiến 9×9.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 <script>try{const t=JSON.parse(localStorage.getItem('chiecbe')).theme;if(['light','dark','roman'].includes(t))document.documentElement.dataset.theme=t}catch{}</script>
@@ -45,6 +45,7 @@
 <h2 id="setT">Cài đặt</h2>
 <fieldset><legend>Giao diện</legend><div class="themes" id="themes"></div></fieldset>
 <label class="sw"><span><b>Nhạc nền</b><small>Điệu nhạc đảo xa với marimba và ukulele.</small></span><input type="checkbox" role="switch" id="music"></label>
+<label class="sw"><span><b>Đại Chiến</b><small>Bàn 9×9, mỗi bên 18 quân và bốn loại quân mới. Dùng luật riêng nên ba mục dưới không áp dụng.</small></span><input type="checkbox" role="switch" id="battle"></label>
 <label class="sw"><span><b>Xếp quân ngẫu nhiên</b><small>Mỗi ván có thế khai cuộc khác nhau, hai bên luôn giống nhau.</small></span><input type="checkbox" role="switch" id="shuffle"></label>
 <label class="sw"><span><b>Siêu bão</b><small>Từ nước 33, chỉ cần 2 vạch là bè trượt. Giúp ván cờ căng thẳng hơn.</small></span><input type="checkbox" role="switch" id="superstorm"></label>
 <label class="sw"><span><b>Bè vỡ dần</b><small>Từ nước 25, các ô bắt đầu nứt rồi vỡ. Ô nào có nhiều quân đi qua thì càng dễ nứt.</small></span><input type="checkbox" role="switch" id="breaks"></label>
@@ -83,6 +84,7 @@
 <li>Bè vỡ dần nếu bật trong Cài đặt: từ nước 25, cứ 5 nước lại có vài ô nứt, và các ô đó vỡ thành lỗ sau 5 nước. Quân đứng trên ô vỡ sẽ rơi. Mỗi lượt quân đi qua làm ô đó dễ nứt hơn.</li>
 <li>Bạn thắng khi Thuyền trưởng địch bị ăn hoặc rơi xuống biển. Hai Thuyền trưởng cùng rơi thì bên vừa đi thua. Bên đến lượt mà hết nước đi cũng thua.</li>
 <li>Ván cờ hòa nếu 40 nước liền không có quân nào bị ăn hay bị rơi.</li>
+<li>Đại Chiến (bật trong Cài đặt): bàn 9×9, mỗi bên 18 quân xếp hai hàng. 21 nước đầu tính cả hai bên là khai cuộc lặng sóng: bè không nghiêng, vẫn ăn quân được nhưng chưa húc được quân xuống biển. Đỏ đi 11 nước, xanh đi 10, rồi xanh là bên làm bè nghiêng trước. Sau đó cần 5 vạch để bè trượt, từ nước thứ 13 sau khai cuộc cần 4, từ nước thứ 49 cần 2. Bè không nứt, và ván hòa sau 50 nước không mất quân.</li>
 <li>Trong mod: đá ngầm chặn đường đi và chặn cả quân đang trượt. Không ai đi qua được lỗ thủng, và quân trượt vào lỗ thủng sẽ rơi xuống biển.</li>
 </ol>
 </div></section>
