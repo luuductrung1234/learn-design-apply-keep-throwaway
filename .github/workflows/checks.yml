@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Trung Luu. All rights reserved. See LICENSE in the repository.
-# Chạy trên mỗi PR: ESLint (chỉ cảnh báo) và bài kiểm tra của từng app.
+# Chạy trên mỗi PR: ESLint (chỉ cảnh báo), bài kiểm tra của từng app và test giao diện.
 name: Checks
 
 on:
@@ -49,3 +49,27 @@ jobs:
           node-version: 22
       - run: ${{ matrix.run }}
         working-directory: ${{ matrix.app }}
+
+  ui:
+    name: UI tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:ui
+      # Screenshots and traces of the failed tests.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: ui-test-report
+          path: e2e/.report/
+          include-hidden-files: true
+          retention-days: 7
