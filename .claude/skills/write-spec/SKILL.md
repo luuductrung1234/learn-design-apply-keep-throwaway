@@ -31,8 +31,10 @@ Apply the project's standards: `CLAUDE.md`, `.claude/rules/` and every policy sk
 
 ## 3. Design
 
-1. Offer two or three approaches, including the simplest that could work. Compare complexity, cost, risk and how hard each is to undo. **Wait for a choice.**
-2. For UI, draft the flow and screens with every state: loading, empty, error, success, no permission. Use a design tool if one is available, or a simple HTML prototype.
+Read [assets/design-tools.md](assets/design-tools.md) first. It says when to draw, with which tool, and what to do without one.
+
+1. Offer two or three approaches, including the simplest that could work. Compare complexity, cost, risk and how hard each is to undo. When the choice is hard to see in text, draw the options side by side, in Miro if connected. **Wait for a choice.**
+2. For UI, draft the flow and screens with every state: loading, empty, error, success, no permission. Use Figma if connected, otherwise an HTML prototype. Skip this for a small change.
 3. Write the design section: contracts, data changes, failure handling, rollout and rollback. Add a Mermaid diagram only where it answers a question.
 4. Write an ADR from [assets/adr.md](assets/adr.md) for each decision that is expensive to reverse.
 5. **High-risk lane:** threat-model the design with STRIDE at each trust boundary. Turn each accepted mitigation into a requirement with criteria, or it won't be built. If the design no longer fits on about two pages, move it to `design.md` in the same folder and link it.

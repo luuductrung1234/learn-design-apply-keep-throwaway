@@ -15,6 +15,7 @@ Nguồn: [`CLAUDE.md`](../CLAUDE.md), [`.claude/`](../.claude/), [`.github/workf
 7. [Review, merge và deploy](#7-review-merge-và-deploy)
 8. [Trạng thái của issue](#8-trạng-thái-của-issue)
 9. [Từ ý tưởng tới slice](#9-từ-ý-tưởng-tới-slice)
+10. [Thiết kế UI và sơ đồ kiến trúc](#10-thiết-kế-ui-và-sơ-đồ-kiến-trúc)
 
 ## 1. Toàn cảnh
 
@@ -228,3 +229,32 @@ flowchart TD
 
 Mỗi bước nên chạy trong một phiên mới và đọc file của bước trước. `build-slice`, `split-work` và `grill-me-to-capture-intent` chỉ chạy khi chủ repo gõ lệnh.
 
+## 10. Thiết kế UI và sơ đồ kiến trúc
+
+Vẽ ở bước `write-spec`. Figma và Miro đều tuỳ chọn, không có thì quy trình vẫn chạy. Quy tắc đầy đủ: [`design-tools.md`](../.claude/skills/write-spec/assets/design-tools.md).
+
+```mermaid
+flowchart TD
+    A([write-spec: phần thiết kế]) --> S{Thay đổi cỡ nào?}
+    S -- nhỏ --> N[Chỉ mô tả trong spec]
+    S -- "màn hình mới" --> U[Prototype các trạng thái]
+    S -- "luồng hoặc app mới" --> F[UI/UX đầy đủ và sơ đồ so sánh phương án]
+    U --> T{"Figma kết nối và còn lượt?"}
+    F --> T
+    T -- có --> FG[Vẽ trên Figma]
+    T -- không --> H["prototype.html trong docs/specs/NNNNN-ten/"]
+    F --> M{"Miro kết nối?"}
+    M -- có --> MR[Sơ đồ trên Miro]
+    M -- không --> MM[Mermaid trong repo]
+    FG --> R["spec.md và ADR ghi quyết định bằng chữ, kèm link"]
+    H --> R
+    MR --> R
+    MM --> R
+    N --> R
+    R --> D{Chủ repo duyệt spec và thiết kế?}
+    D -- rồi --> P["write-plan ghi link vào slice, build-slice đối chiếu"]
+```
+
+- Repo là bản chuẩn: người không mở được Figma hay Miro vẫn phải code được từ spec.
+- `capture-intent` có thể dùng Miro cho hành trình người dùng, không thiết kế UI ở bước này.
+- Đổi thiết kế đã duyệt thì đi qua `change-requirement`.

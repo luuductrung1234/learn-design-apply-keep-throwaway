@@ -3,7 +3,7 @@ Status: Proposed / Accepted / Superseded by ADR-NNNNN
 Date:            Deciders:
 
 ## Context
-The forces at work, and the requirement IDs involved.
+The forces at work, and the requirement IDs involved. Link the diagram, if there is one.
 
 ## Decision
 We will ...

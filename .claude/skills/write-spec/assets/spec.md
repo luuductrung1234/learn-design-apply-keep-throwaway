@@ -32,10 +32,10 @@ Source: person, ticket or evidence
 ## Design
 
 ### Approach
-The chosen design, the main reason, and the options rejected.
+The chosen design, the main reason, and the options rejected. Link the diagram, if there is one.
 
 ### UI
-Flow, screens and every state. Link the prototype.
+Flow, screens and every state, in words. Link the Figma frames or `prototype.html`, or write "no drawing needed".
 
 ### API and data
 Contract changes, schema changes, migration steps. For personal data: why we hold it, who sees it, when it is deleted.
