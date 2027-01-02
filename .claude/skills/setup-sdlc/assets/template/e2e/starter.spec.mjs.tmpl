@@ -1,0 +1,9 @@
+// Copyright (c) {{YEAR}} {{HOLDER}}. All rights reserved. See LICENSE in the repository.
+import { test, expect, noSidewaysScroll } from './fixtures.mjs';
+
+test('counts up when the button is pressed', async ({ page }) => {
+  await page.goto('/{{APP}}/');
+  await page.getByRole('button', { name: 'Thêm 1' }).click();
+  await expect(page.getByRole('status')).toHaveText('1');
+  await noSidewaysScroll(page);
+});

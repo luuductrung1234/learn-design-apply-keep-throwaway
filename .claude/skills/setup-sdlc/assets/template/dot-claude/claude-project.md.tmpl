@@ -1,0 +1,40 @@
+<!-- Copyright (c) {{YEAR}} {{HOLDER}}. All rights reserved. See LICENSE in the repository. -->
+
+# Cấu hình Claude Project
+
+Claude Project không đọc cài đặt của chính nó từ file trong repo. File này ghi lại những gì đang đặt trên claude.ai. Đổi cài đặt thì sửa file này trong cùng lúc.
+
+## Nằm trong repo
+
+| File | Thread của Project trên cloud |
+|---|---|
+| `CLAUDE.md`, `AGENTS.md`, `.claude/rules/`, `.claude/skills/` | Được nạp |
+| `.claude/settings.json` | `hooks`, quyền và `env` không được áp dụng |
+| `.mcp.json` | Không được nạp |
+
+Nguồn: [Projects: What threads pick up from your repositories](https://code.claude.com/docs/en/claude-projects#what-threads-pick-up-from-your-repositories).
+
+## MCP
+
+`.mcp.json` dùng cho Claude Code trên máy, thread chạy qua Remote Control và phiên cloud ngoài Project. Token đọc từ `.env` (git không theo dõi). Kiểm tra kết nối bằng `/mcp`.
+
+## Chỉ đặt được trên claude.ai (Project settings)
+
+| Cài đặt | Giá trị |
+|---|---|
+| Tên | {{PROJECT_NAME}} |
+| Repo | `{{OWNER}}/{{REPO}}` |
+| Cloud environment | `Default`, không cần setup script |
+| Tác vụ định kỳ | Không có |
+| Project instructions | Xem bên dưới |
+
+## Project instructions
+
+Nội dung để dán vào **Project settings > General > Project instructions**:
+
+```text
+- Trả lời bằng {{LANGUAGE}}.
+- Làm theo CLAUDE.md, AGENTS.md và .claude/rules/ trong repo.
+- Muốn đổi quy tắc thì sửa trong repo qua pull request.
+- Mặc định chạy mọi thread mới trên laptop của developer, trong thư mục local của repo này. Chỉ dùng cloud khi laptop đang ngủ, mất kết nối hoặc đã thoát app.
+```

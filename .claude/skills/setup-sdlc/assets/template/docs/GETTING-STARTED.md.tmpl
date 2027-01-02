@@ -1,0 +1,22 @@
+<!-- Copyright (c) {{YEAR}} {{HOLDER}}. All rights reserved. See LICENSE in the repository. -->
+
+# Bắt đầu
+
+## Stakeholder
+
+| Muốn | Làm gì |
+|---|---|
+| Đề xuất tính năng hoặc báo lỗi | Tạo [issue](https://github.com/{{OWNER}}/{{REPO}}/issues/new), nói vấn đề gặp phải và kết quả mong muốn, không cần nêu cách làm |
+| Xem tiến độ | Board cùng tên app trong [GitHub Projects](https://github.com/{{OWNER}}?tab=projects) (người quản lý board cần cấp quyền nếu board private) |
+| Dùng thử | https://{{OWNER}}.github.io/{{REPO}}/ |
+
+Thẻ đi qua `Backlog` → `In progress` → `In review` → `Done`.
+
+## Developer
+
+1. Clone repo, `npm ci --ignore-scripts`.
+2. Chạy `cp .env.example .env`, điền `GITHUB_PAT` (token của chính mình). Không dán token vào chat.
+3. Mở Claude Code trong repo, chấp nhận thư mục tin cậy và MCP server, kiểm tra bằng `/mcp`.
+4. Nêu việc cần làm. Tính năng mới đi theo `/capture-intent` → `/write-spec` → `/write-plan` → `/build-slice`. Sửa lỗi và việc nhỏ thì nói thẳng.
+
+Người duyệt và khu vực nhạy cảm ghi ở [sdlc-profile.md](sdlc-profile.md).

@@ -1,0 +1,37 @@
+<!-- Copyright (c) {{YEAR}} {{HOLDER}}. All rights reserved. See LICENSE in the repository. -->
+
+# Hồ sơ dự án
+
+Các skill của quy trình SDLC đọc file này.
+
+## Dự án
+
+- Tên: {{REPO}}
+- Làm gì, cho ai: {{DESCRIPTION}}
+- Loại: chạy thật trên GitHub Pages
+- Một "app" (`app:` trong spec): tên thư mục của app, `home` là trang chủ
+
+## Người quyết định
+
+| Quyết định | Ai |
+|---|---|
+| Nhận intent, duyệt spec, nhận plan | {{REVIEWER}}, nói rõ trong chat |
+| Duyệt và merge PR | {{REVIEWER}} |
+| Phát hành | Merge vào `main` là deploy |
+
+Rủi ro cao thì "technical approver" cũng là {{REVIEWER}}, đổi dòng này nếu có người khác.
+
+## Khu vực nhạy cảm (luôn đi lối rủi ro cao)
+
+- Secret, token và workflow GitHub Actions có quyền ghi
+- Quyền của repo, ruleset và cấu hình deploy
+- Dữ liệu người dùng đã lưu trong `localStorage` khi đổi định dạng
+- Thu thập dữ liệu cá nhân hoặc gọi ra dịch vụ ngoài
+
+## Quy ước
+
+- Ngôn ngữ của intent, spec, plan: {{LANGUAGE}}. Giữ nguyên tiêu đề mục `## Tasks`, mã `REQ-`, `NFR-`, `AC-` và các giá trị status
+- Công nghệ, lệnh chạy và kiểm tra: xem `CLAUDE.md`
+- Intent, spec, plan: `docs/specs/NNN-ten/`
+- Issue: workflow `Projects board` tạo từ `spec.md`, xem `.github/PROJECTS.md`
+- Skill chính sách riêng (security, API, UX): chưa có. Áp dụng `CLAUDE.md` và `.claude/rules/`

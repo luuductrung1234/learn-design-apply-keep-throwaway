@@ -1,0 +1,24 @@
+// Copyright (c) {{YEAR}} {{HOLDER}}. All rights reserved. See LICENSE in the repository.
+// Unit test của mọi app: chạy từng file .js trong <app>/tests/. Usage: node .github/scripts/test-apps.mjs [app]
+import { spawnSync } from 'node:child_process';
+import { existsSync, readdirSync } from 'node:fs';
+
+const only = process.argv[2];
+const apps = readdirSync('.', { withFileTypes: true })
+  .filter((e) => e.isDirectory() && !e.name.startsWith('.') && e.name !== 'node_modules')
+  .map((e) => e.name)
+  .filter((name) => (!only || name === only) && existsSync(`${name}/tests`));
+
+let count = 0;
+let failed = 0;
+for (const app of apps) {
+  for (const file of readdirSync(`${app}/tests`).filter((f) => f.endsWith('.js')).sort()) {
+    console.log(`== ${app}/tests/${file}`);
+    const { status } = spawnSync(process.execPath, [`tests/${file}`], { cwd: app, stdio: 'inherit' });
+    count++;
+    if (status !== 0) failed++;
+  }
+}
+
+console.log(`${count} file test, ${failed} hỏng.`);
+if (failed || !count) process.exitCode = 1; // không có bài nào cũng là lỗi

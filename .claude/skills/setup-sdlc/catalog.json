@@ -1,0 +1,48 @@
+{
+  "repoTrackers": [
+    { "id": "github", "label": "GitHub", "supported": true },
+    { "id": "gitlab", "label": "GitLab", "supported": false }
+  ],
+  "taskTrackers": [
+    { "id": "github-issues", "label": "GitHub Issues + GitHub Projects", "supported": true },
+    { "id": "jira", "label": "Jira", "supported": false }
+  ],
+  "mcps": [
+    {
+      "id": "github",
+      "label": "GitHub",
+      "purpose": "Issue, PR, code trên GitHub",
+      "status": "Đã chạy thật ở repo mẫu",
+      "server": { "type": "http", "url": "https://api.githubcopilot.com/mcp", "headersHelper": "sh .claude/scripts/github-mcp-headers.sh" },
+      "auth": "GITHUB_PAT trong .env",
+      "tryIt": "Gọi tool get_me"
+    },
+    {
+      "id": "playwright",
+      "label": "Playwright",
+      "purpose": "Mở và điều khiển trình duyệt để thử app",
+      "status": "Chưa chạy thật ở repo mẫu",
+      "server": { "command": "npx", "args": ["-y", "@playwright/mcp@latest"] },
+      "auth": "Không cần",
+      "tryIt": "Mở trang chủ đang chạy ở máy"
+    },
+    {
+      "id": "figma",
+      "label": "Figma",
+      "purpose": "Đọc thiết kế từ Figma",
+      "status": "Chưa chạy thật ở repo mẫu",
+      "server": { "type": "http", "url": "https://mcp.figma.com/mcp" },
+      "auth": "OAuth: gõ /mcp rồi đăng nhập",
+      "tryIt": "Gọi một tool chỉ đọc, ví dụ thông tin tài khoản"
+    },
+    {
+      "id": "sentry",
+      "label": "Sentry",
+      "purpose": "Đọc lỗi đang xảy ra",
+      "status": "Chưa chạy thật ở repo mẫu",
+      "server": { "type": "http", "url": "https://mcp.sentry.dev/mcp" },
+      "auth": "OAuth: gõ /mcp rồi đăng nhập",
+      "tryIt": "Liệt kê tổ chức"
+    }
+  ]
+}

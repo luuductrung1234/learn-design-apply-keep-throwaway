@@ -1,0 +1,23 @@
+// Copyright (c) {{YEAR}} {{HOLDER}}. All rights reserved. See LICENSE in the repository.
+import { test, expect, noSidewaysScroll } from './fixtures.mjs';
+
+test('lists every built app and opens each one', async ({ page, request }) => {
+  const apps = await (await request.get('/apps.json')).json();
+  expect(apps.length).toBeGreaterThan(0);
+  await page.goto('/');
+  await expect(page.locator('#apps a')).toHaveCount(apps.length);
+  await noSidewaysScroll(page);
+  for (const app of apps) {
+    await page.goto('/');
+    await page.locator('#apps a', { hasText: app.folder }).click();
+    await expect(page).toHaveTitle(app.title);
+    await noSidewaysScroll(page);
+  }
+});
+
+test('says so when the app list cannot be loaded', async ({ page }) => {
+  page.expectedErrors.push(/JSON/);
+  await page.route('**/apps.json', (route) => route.fulfill({ body: 'not json' }));
+  await page.goto('/');
+  await expect(page.getByRole('status')).toHaveText('Could not load the app list. Please reload the page.');
+});

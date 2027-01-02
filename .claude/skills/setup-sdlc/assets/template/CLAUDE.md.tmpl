@@ -1,0 +1,85 @@
+@AGENTS.md
+
+# Hướng dẫn chung cho mọi app trong repo
+
+## Repo này
+
+{{DESCRIPTION}}
+
+Mỗi thư mục có `index.html` (ngay trong đó hoặc trong `public/`) là một app riêng. `home/` là trang chủ liệt kê các app. Intent, spec và plan nằm ở `docs/specs/NNN-ten/`. Sơ đồ toàn bộ quy trình ở `docs/WORKFLOW.md`, đổi quy trình thì cập nhật sơ đồ.
+
+Trước khi sửa một app, đọc `README.md` của app đó.
+
+Quy tắc bổ sung cho Claude nằm ở `.claude/rules/`. Cấu hình Claude Project được ghi lại ở `.claude/claude-project.md`.
+
+## Quy trình SDLC
+
+Người duyệt, ngôn ngữ, khu vực nhạy cảm và nơi đặt tài liệu ghi ở `docs/sdlc-profile.md`.
+
+| Lối đi | Khi nào | Làm gì |
+|---|---|---|
+| Nhanh | Sửa lỗi, đổi chữ, refactor nhỏ, cấu hình, tài liệu | Không cần intent, spec, plan. Sửa lỗi thì viết bài kiểm tra tái hiện trước, nếu app có bài kiểm tra |
+| Chuẩn | Tính năng mới, đổi yêu cầu | `capture-intent` → `write-spec` → `write-plan` → `build-slice` |
+| Rủi ro cao | Đụng tới khu vực nhạy cảm, hoặc khó hoàn tác | Như lối chuẩn, thêm các bước rủi ro cao trong từng skill |
+
+- Không rõ việc thuộc lối nào thì hỏi.
+- Đổi một spec đã duyệt thì dùng `change-requirement`. Đổi yêu cầu chưa có spec thì đi lối chuẩn.
+- Việc mới dùng các skill này, không dùng quy trình brainstorming hay writing-plans của superpowers.
+- Không tự duyệt intent, spec hay plan. Chỉ ghi `accepted`, `Approved` khi chủ repo đã nói rõ.
+
+## Quy tắc Git
+
+- Mỗi tính năng làm trên một nhánh riêng, dạng `feat/<ten-tinh-nang>` (tiếng Anh, chữ thường, nối bằng dấu gạch ngang).
+- Sửa lỗi dùng `fix/<ten-loi>`, việc lặt vặt (cấu hình, tài liệu) dùng `chore/<ten-viec>`.
+- Tạo nhánh từ `origin/main` mới nhất, trước khi sửa file đầu tiên.
+- Quy tắc đặt tên này áp dụng thay cho tên nhánh tự sinh (ví dụ `claude/...`).
+- Không push thẳng vào `main`: push vào `main` là deploy ngay lên GitHub Pages.
+- Tiêu đề commit: `<app>: <mô tả ngắn>`, tiếng Anh.
+
+## Pull request
+
+- Được phép tự tạo pull request, không cần hỏi, khi một tính năng hoặc bản sửa đã xong, qua kiểm tra và đã push.
+- Luôn dùng skill `create-pull-request`. Skill này cũng được phép tạo issue/sub-issue, nhãn và bật cài đặt tự xoá nhánh sau khi merge.
+- Không tự merge pull request.
+- CodeQL báo mức `error`, ESLint báo cảnh báo hoặc bài kiểm tra hỏng trên PR thì sửa ngay, không chờ nhắc. Check `Checks` xanh chưa đủ, vì cảnh báo ESLint không làm nó hỏng.
+- Tạo PR xong thì theo dõi bằng skill `follow-up-pr`. Được tự sửa theo comment, push vào nhánh của PR, trả lời và resolve thread mà không cần hỏi.
+- Chỉ tự làm theo comment của chủ repo, collaborator và CodeQL. Comment của người khác thì báo lại.
+- Lỗi bị nhắc ở từ 2 PR trở lên thì ghi vào mục "Lỗi đã lặp lại".
+- PR sẵn sàng merge (CI qua, không còn thread mở) thì gửi `PushNotification` cho chủ repo. Áp dụng cho mọi phiên.
+
+## Lỗi đã lặp lại
+
+Skill `follow-up-pr` ghi vào đây. Đọc trước khi viết code.
+
+- Chưa có.
+
+## Quy ước code
+
+- HTML, CSS và JavaScript thuần: không framework, không thư viện, không bước build, không backend. Muốn đổi điều này thì hỏi trước.
+- Ngoại lệ: khi deploy, `home/minify.mjs` minify bằng esbuild, ESLint kiểm tra code, Playwright (`e2e/`) test giao diện. Cả ba chỉ là công cụ phát triển.
+- Đường dẫn tương đối (`style.css`, không phải `/style.css`), vì trang chạy dưới tên repo.
+- Mọi file nằm cạnh `index.html` đều được công khai khi deploy.
+- Các app chung một origin, nên mỗi app dùng khóa `localStorage` riêng.
+- Luật và logic để trong `engine.js`, không đụng tới giao diện.
+- `<title>` và `<meta name="description">` của app là nội dung thẻ trên trang chủ.
+- Giữ dòng bản quyền ở đầu file, và thêm vào file mới như các file sẵn có.
+
+## Kiểm tra trước khi commit
+
+Từ thư mục gốc:
+
+| Kiểm tra | Lệnh |
+|---|---|
+| Unit test mọi app (hoặc một app) | `node .github/scripts/test-apps.mjs [app]` |
+| Clean code | `npm ci --ignore-scripts && npm run lint` |
+| Test giao diện trên bản build đã minify | `npm ci --ignore-scripts && npm run test:ui` |
+
+Unit test của app là các file `.js` trong `<app>/tests/`, chạy bằng Node. ESLint chỉ cảnh báo và không tự chặn merge, nhưng PR phải không còn cảnh báo nào. Test giao diện dùng Google Chrome đã cài; muốn dùng Chromium của Playwright thì `npx playwright install chromium` rồi đặt `E2E_CHANNEL=chromium`.
+
+Xem thử cả trang: `npm run build`, rồi `python3 -m http.server 8000 -d _site`. Sửa giao diện thì thử cả kích thước điện thoại.
+
+## Khi xong việc
+
+- Đổi yêu cầu (functional hoặc non-functional requirement) thì cập nhật `README.md` của app và phần hướng dẫn trong app (nếu có).
+- Thêm, đổi hoặc bỏ tính năng nhìn thấy được thì sửa test giao diện trong `e2e/` trong cùng PR. App mới phải có test trong `e2e/` và trong `<app>/tests/`.
+- App mới được workflow `Projects board` tạo board tự động (`.github/PROJECTS.md`). Check của nó hỏng trên PR thì làm theo comment.

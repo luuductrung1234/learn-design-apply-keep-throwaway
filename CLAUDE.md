@@ -76,6 +76,8 @@ Chạy trong thư mục của app vừa sửa:
 
 Workflow `Checks` chạy lại các bài này trên mỗi PR, nên đổi bảng thì sửa cả `.github/workflows/checks.yml`.
 
+Sửa quy trình, skill, cấu hình, workflow hoặc test thì chạy thêm `node .claude/skills/setup-sdlc/scripts/sync.mjs --check` (từ thư mục gốc). Xem `.claude/rules/setup-skill.md`.
+
 Kiểm tra clean code (từ thư mục gốc): `npm ci --ignore-scripts && npm run lint`. ESLint chỉ cảnh báo và không tự chặn merge, nhưng PR phải không còn cảnh báo nào (xem mục "Pull request").
 
 Test giao diện cho trang chủ và mọi app nằm ở `e2e/` (từ thư mục gốc): `npm ci --ignore-scripts && npm run test:ui`. Chúng chạy trên bản build đã minify, ở cỡ máy tính và điện thoại. Máy cá nhân dùng Google Chrome đã cài; muốn dùng Chromium của Playwright thì `npx playwright install chromium` rồi đặt `E2E_CHANNEL=chromium`. Workflow `Checks` chạy lại trên mỗi PR.

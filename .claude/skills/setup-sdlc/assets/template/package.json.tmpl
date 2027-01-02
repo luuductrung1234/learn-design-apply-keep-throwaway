@@ -1,0 +1,18 @@
+{
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Development tools only: esbuild minifies the deployed site, ESLint checks the code, Playwright tests the pages. The apps have no dependencies.",
+  "scripts": {
+    "build": "node home/build.mjs && node home/minify.mjs",
+    "lint": "eslint .",
+    "test:ui": "playwright test"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "espree": "11.2.0",
+    "globals": "17.15.1"
+  }
+}

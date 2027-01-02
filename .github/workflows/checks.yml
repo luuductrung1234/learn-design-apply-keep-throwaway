@@ -50,6 +50,19 @@ jobs:
       - run: ${{ matrix.run }}
         working-directory: ${{ matrix.app }}
 
+  setup-skill:
+    name: Setup skill
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # Fails when the files packaged in the setup-sdlc skill no longer match the repo.
+      - run: node .claude/skills/setup-sdlc/scripts/sync.mjs --check
+
   ui:
     name: UI tests
     runs-on: ubuntu-latest
