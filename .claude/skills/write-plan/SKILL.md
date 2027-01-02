@@ -26,9 +26,9 @@ Feature: $ARGUMENTS
 5. **Iterate with the person** until someone who never saw this conversation could build it from the file alone. Test that: give only the plan and spec to a fresh subagent and ask what is unclear.
 6. **Check coverage.** Every Must maps to a slice, and every slice to a requirement.
 7. **Save** as `plan.md` beside the spec. The person named in the profile accepts it. High-risk plans also need the technical approver. Once accepted, and before any code:
-   - add one line per slice under `## Tasks` in `spec.md`: `- [ ] S1 What a user can do`. Keep the text stable, because changing it creates a new issue
+   - add one line per slice under `## Tasks` in `spec.md`: `- [ ] S00001 What a user can do`. Keep the text stable, because changing it creates a new issue
    - commit and push both files on the feature's branch
 
 PR review will later compare the diff with this file. If the build departs from the plan, `plan.md` is updated in the same commit.
 
-Next step for the person: in a fresh session, run `/build-slice <feature folder> S1`, or `/split-work <feature folder>` when several slices are independent.
+Next step for the person: in a fresh session, run `/build-slice <feature folder> S00001`, or `/split-work <feature folder>` when several slices are independent.

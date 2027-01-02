@@ -4,6 +4,37 @@
 
 Claude Project không đọc cài đặt của chính nó từ file trong repo. File này ghi lại những gì đang đặt trên claude.ai để theo dõi được. Đổi cài đặt thì sửa file này trong cùng lúc.
 
+## Project mới tự nhận gì
+
+Tạo New Project tại https://claude.ai/code/projects (hoặc app desktop), thêm repo GitHub ở mục Context, rồi nhắn bất kỳ việc gì. Thư mục local tải lên Context chỉ là bản sao; muốn làm trên file ở máy thì dùng thread laptop (Work locally).
+
+| Thứ | Cách có |
+|---|---|
+| Ngữ cảnh, quy tắc, skill | Thread tự nạp từ repo |
+| Memory, tác vụ định kỳ | Thread đầu tiên chạy skill `onboard-project` (xem `CLAUDE.md`) |
+| Instructions, model mặc định của thread mới, repo | Người dùng yêu cầu ở chat chung của Project, bằng tin nhắn do `onboard-project` soạn |
+| Model của coordinator, cloud environment, thông báo, Remote Control | Người dùng đặt tay, theo bảng dưới |
+
+Việc đổi instructions và model từ chat chung chưa được thử trên một Project mới.
+
+## Chỉ người dùng đặt được
+
+Project: Keep or Throwaway Apps, repo `learn-design-apply-keep-throwaway`. Network, biến môi trường và setup script thuộc cloud environment. Connector và plugin thuộc tài khoản claude.ai. Project memory nằm trong Project.
+
+| Mục | Giá trị | Đường bấm |
+|---|---|---|
+| Model mặc định của thread mới | Mặc định của tài khoản | Yêu cầu ở chat chung, hoặc Project settings > General |
+| Model của coordinator | Mặc định của tài khoản | Project settings > General |
+| Cloud environment | `Default`, không cần setup script hay biến môi trường | Project settings > Environment |
+| Thông báo | Bật cả khi thread làm xong một lượt | App desktop: menu của Project ở thanh bên > Notifications |
+| Chạy trên laptop | Bật Remote Control, chọn Work locally khi giao việc | Terminal: `claude remote-control` trong thư mục repo, hoặc dropdown Remote Control của app desktop |
+
+## Tác vụ định kỳ
+
+| Tên | Lịch | Việc |
+|---|---|---|
+| Không có | | |
+
 ## Nằm trong repo
 
 | File | Nội dung | Thread của Project trên cloud |
@@ -28,19 +59,6 @@ Thiết lập một lần, dùng được trong VS Code (extension Claude Code) 
 3. Gõ `/mcp` để kiểm tra kết nối.
 
 Claude Code chạy `.claude/scripts/github-mcp-headers.sh` mỗi lần kết nối để đọc token từ `.env`. Đổi token thì kết nối lại trong `/mcp`.
-
-## Chỉ đặt được trên claude.ai (Project settings)
-
-| Cài đặt | Giá trị hiện tại |
-|---|---|
-| Tên | Keep or Throwaway Apps |
-| Repo | `learn-design-apply-keep-throwaway` |
-| Cloud environment | `Default`, không cần setup script |
-| Tác vụ định kỳ | Không có |
-| Model, effort | Chưa ghi lại |
-| Project instructions | Xem bên dưới |
-
-Network, biến môi trường và setup script thuộc cloud environment. Connector và plugin thuộc tài khoản claude.ai. Project memory nằm trong Project.
 
 ## Project instructions
 

@@ -1,0 +1,116 @@
+# GitHub Projects as Code
+
+Edit [`projects.json`](projects.json) to change how the boards behave. The [`projects.yml`](workflows/projects.yml) workflow runs [`scripts/projects.mjs`](scripts/projects.mjs) to apply it.
+
+## Rules
+
+| Key | When | What happens |
+|---|---|---|
+| `spec_added` | A spec is pushed, on any branch (see [Writing specs](#writing-specs)) | Create the issue and sub-issues, set the initial status |
+| `issue_labeled` | An issue gets a label matching a board name | Add the issue to that board, set the initial status if it has none |
+| `pr_opened` | A PR mentioning an issue is opened or edited | Change that issue's status |
+| `pr_merged` | A PR with `Part of #n` or `Refs #n` is merged | Change that issue's status |
+| `issue_closed` | An issue is closed | Change the issue's status |
+
+Remove a key from `rules` to turn that rule off.
+
+- `owner`: the account that owns the boards.
+- `template`: the board copied when creating a board for a new app.
+- `no_board`: labels that are not apps and never get a board.
+- `apps` (optional): list of app names. With this key, apps are not detected from folders.
+- `status`: must match an option of the board's **Status** field (case insensitive).
+- `create`: `"issue+sub-issues"` or `"issue"`.
+
+### `Closes` or `Part of`
+
+- `Part of #n`: after the merge the issue stays open and moves to **In review**. You check it, close it, and it moves to **Done**.
+- `Closes #n`: after the merge the issue closes and goes straight to **Done**.
+
+## Which issues go on a board
+
+Only issues of a particular app go on that app's board. The workflow adds them by label, so nobody has to run `gh project` locally. A request shared by all apps gets an issue labelled `repo`, which is not added to Projects. A spec for a shared request has no `app:`.
+
+## Boards for new apps
+
+Each app has a board with the same name (case insensitive). An app is a name in `apps` of `projects.json`, or the name in a spec's `app:`.
+
+The workflow creates a missing board when:
+
+- the app's spec is pushed and the workflow creates and labels the issue;
+- an issue gets a label that is an app name;
+- a PR adds an app to `apps`, or adds the spec of a new app.
+
+If it cannot (missing or expired `PROJECTS_TOKEN`, insufficient token permissions, template board not found...), the job **fails** and comments on the PR asking for the board to be created. A run started by labelling an issue comments on that issue. A branch without a PR only gets the failed run; a PR opened later gets the comment.
+
+To block merging when this job fails, add the `sync` check to the branch protection of `main`.
+
+### What to set by hand after a board is created
+
+A new board is a copy of `template`: it has the fields, Status column, views and workflows of the template board. GitHub **does not copy Auto-add** and the API cannot create it. This workflow adds issues by label, so it is not required. To have Auto-add like the template board: ⋯ → Workflows → **Auto-add to project**, choose the repo, filter `is:issue label:<app name>`, then turn it on.
+
+A new board is private. Change that in the board's Settings if you want it public.
+
+### Creating a board by hand
+
+1. Open the template board, choose ⋯ → **Make a copy**, name it exactly like the app, owner `{{OWNER}}`.
+2. Do the steps in "Adjusting a board".
+3. Open the failed run in the **Actions** tab and press **Re-run failed jobs**.
+
+## Writing specs
+
+The workflow reads specs from `docs/specs/NNNNN-name/spec.md` only (`intent.md`, `plan.md` and `design.md` are ignored). The `write-spec` skill creates them.
+
+```markdown
+---
+app: {{APP}}
+---
+# Feature name
+
+Description...
+
+## Tasks
+- [ ] First task
+- [ ] Second task
+```
+
+- A spec without `app:` is ignored.
+- The first `# ...` line becomes the issue title. Each `- [ ]` line under `## Tasks` becomes a sub-issue. The `write-plan` skill fills in one line per slice.
+- Pushing again creates no duplicates. New lines in `## Tasks` add sub-issues.
+- Renaming a spec file, or rewording a task, creates a new issue; close the old one by hand.
+
+## Setting up `PROJECTS_TOKEN`
+
+The built-in `GITHUB_TOKEN` of Actions cannot access Projects, and fine-grained tokens cannot access the Projects of a personal account. So a **classic token** is needed.
+
+1. Sign in as the account that owns the boards, open <https://github.com/settings/tokens/new?scopes=project,public_repo&description=projects-as-code>
+   (or: avatar → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token (classic)).
+2. Choose an **Expiration**, for example 90 days. Tick exactly the **`project`** and **`public_repo`** scopes (use `repo` for a private repo).
+3. Press **Generate token** and copy it. Do not paste it into a chat, an issue or a file in the repo.
+4. Open <https://github.com/{{OWNER}}/{{REPO}}/settings/secrets/actions/new>
+   (or: repo → Settings → Secrets and variables → Actions → Secrets → New repository secret).
+5. **Name**: `PROJECTS_TOKEN`. **Secret**: paste the token. Press **Add secret**.
+
+`project` creates and edits boards, `public_repo` links a new board to the repo. Without it the board is still created and the job passes, but it does not show in the repo's Projects tab and the log only carries the warning `Could not link board`.
+
+The workflow only links a board when creating it; rerunning does not link it later.
+
+When the token expires the workflow reports error 401: create a new token and update the secret.
+
+## Adjusting a board
+
+For each board:
+
+1. The **Status** field must have `Backlog`, `In progress`, `In review`, `Done` (or edit `projects.json` to match the existing column names).
+2. Under ⋯ → Workflows, turn off **Item added to project**. It sets a default status and may overwrite `Backlog`.
+3. There too, turn off **Auto-add to project**, or set the filter `is:issue label:<app name>`. A wider filter would also add `repo` issues to the board.
+
+## Checking
+
+Open **Actions** → **Projects board** → the latest run. The log lists every board found and its Status options. After adding the secret press **Re-run jobs**. Once the workflow is on `main`, you can start it with **Run workflow**.
+
+## Limits
+
+- Dragging a card on a board does not trigger Actions.
+- `issue_labeled`, `issue_closed` and **Run workflow** only work once the workflow is on `main`.
+- PRs from forks are ignored.
+- The built-in workflows of GitHub Projects cannot be created or edited through the API.

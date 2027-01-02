@@ -2,7 +2,7 @@
 app: <app-name>
 ---
 <!-- The project's copyright header, if it uses one -->
-# NNN Title
+# NNNNN Title
 Status: Draft
 Source: intent.md at commit <sha>
 Standards applied: CLAUDE.md, .claude/rules/, <policy skills>
@@ -17,13 +17,13 @@ Two or three sentences for someone new.
 
 ## Requirements
 
-### REQ-NNN-01 (Must) Short title
+### REQ-NNNNN-01 (Must) Short title
 Source: person, ticket or evidence
-- AC-NNN-01-1 Given ..., when ..., then ...
-- AC-NNN-01-2 Given ..., when ..., then ...
+- AC-NNNNN-01-1 Given ..., when ..., then ...
+- AC-NNNNN-01-2 Given ..., when ..., then ...
 
 ## Quality requirements
-- NFR-NNN-01 95% of requests finish within 500 ms at 20 requests per second. Measured by: ...
+- NFR-NNNNN-01 95% of requests finish within 500 ms at 20 requests per second. Measured by: ...
 
 ## States and errors
 | Situation | What the user sees | What the system does |
@@ -65,7 +65,7 @@ Logs, metrics, alerts, monthly cost, rollout and rollback.
 |---|---|---|
 
 ## Tasks
-<!-- Filled by /write-plan: one unchecked item per slice, such as "- [ ] S1 What a user can do". Each becomes a sub-issue. -->
+<!-- Filled by /write-plan: one unchecked item per slice, such as "- [ ] S00001 What a user can do". Each becomes a sub-issue. -->
 
 ## Change log
 | Date | Change | Reason | Approved by |

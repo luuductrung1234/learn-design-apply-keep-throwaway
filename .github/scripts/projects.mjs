@@ -8,7 +8,7 @@ const env = process.env;
 const api = env.GITHUB_API_URL || 'https://api.github.com';
 const graphqlUrl = env.GITHUB_GRAPHQL_URL || 'https://api.github.com/graphql';
 const repo = env.GITHUB_REPOSITORY;
-// Spec mới: docs/specs/NNN-ten/spec.md. Thư mục đó còn có intent.md, plan.md, không phải spec.
+// Spec mới: docs/specs/NNNNN-ten/spec.md. Thư mục đó còn có intent.md, plan.md, không phải spec.
 // Spec cũ: file .md nằm trực tiếp trong docs/superpowers/specs/.
 const specDir = 'docs/specs';
 const oldSpecDir = 'docs/superpowers/specs';
@@ -119,7 +119,9 @@ const SET = `mutation($project: ID!, $item: ID!, $field: ID!, $option: String!) 
 // App là thư mục có index.html, ngay trong đó hoặc trong public/. Tên không phải app thì không có board.
 const isApp = (name) => !name.startsWith('.') && !config.no_board.includes(name.toLowerCase());
 
+// Khai báo "apps" trong projects.json thì dùng danh sách đó, cho repo có app không nhận ra được qua thư mục.
 async function appFolders() {
+  if (config.apps) return config.apps.filter(isApp);
   const apps = [];
   for (const entry of await readdir('.', { withFileTypes: true })) {
     if (!entry.isDirectory() || !isApp(entry.name)) continue;
@@ -412,6 +414,8 @@ async function newApps(number) {
     }
   }
   const folders = await appFolders();
+  // Repo khai báo "apps": PR sửa projects.json thì đảm bảo mọi app trong danh sách đã có board.
+  if (config.apps && files.some((f) => f.filename === '.github/projects.json')) folders.forEach((app) => apps.add(app));
   for (const { filename, status } of files) {
     if (status === 'removed' || !isSpec(filename)) continue;
     const { app } = await readSpec(filename);

@@ -1,0 +1,155 @@
+---
+name: create-pull-request
+description: Create or update the pull request for the current branch, assign a reviewer, write the description with a checklist, find or create the issue/sub-issue, and add the app label so the workflow puts the issue on that app's GitHub Projects board. Use when a feature or fix is done, or when asked to open a PR.
+---
+
+# Create a pull request
+
+Call GitHub through REST (`gh api`, with `{owner}/{repo}` filled in by `gh`), because cloud sessions cannot use GraphQL. This skill does not touch the Projects board: the `Projects board` workflow does that from the issue's label.
+
+If the repo is public, never put secret keys, personal information or local machine paths into a PR or issue.
+
+## 1. Prepare
+
+1. The current branch must not be `main`. Branches are named as `CLAUDE.md` says.
+2. Run the checks in `CLAUDE.md` for the apps you changed. If any test fails, stop and report; do not create the PR.
+3. Commit all changes of this work, then push the branch.
+4. Read the whole change, not only the last commit:
+   ```bash
+   git fetch origin main
+   git log origin/main..HEAD
+   git diff origin/main...HEAD --stat
+   git diff origin/main...HEAD
+   ```
+5. Decide the scope of the **request** before touching issues or boards. Judge who the request applies to; use the changed files only as a cross-check:
+
+   | Scope | Example | Name used for label and title | Projects board |
+   |---|---|---|---|
+   | Whole repo: applies to every app | working rules, skills, CI, shared code conventions | `repo` | Not on a board |
+   | One app | changing the behaviour of `{{APP}}` | the app name in `.github/projects.json` | The workflow adds it to that app's board |
+
+   - A shared request stays a whole-repo one even if files in each app must change: create one `repo` issue, do not split it by app.
+   - A rule or document in a shared file that is only about one app belongs to that app.
+   - For a request about a few specific apps, do steps 2 and 3 for each app.
+   - Ask the user if you are not sure about the scope.
+6. Look for an open PR of the branch. If there is one, update it instead of creating another:
+   ```bash
+   gh api "repos/{owner}/{repo}/pulls?head=<owner>:<branch>&state=open"
+   ```
+
+## 2. Find the issue or sub-issue
+
+Every issue carries one scope label (an app name or `repo`), and an issue with an app label is on that app's board. So searching the repo's issues is enough to avoid duplicates; you need not read the board.
+
+1. Search by label and keyword, open and closed:
+   ```bash
+   gh api -X GET search/issues -f q='repo:<owner>/<repo> is:issue label:<label> <keywords>'
+   ```
+2. If nothing shows up, read every title under that label, because the same work may be worded differently:
+   ```bash
+   gh api "repos/{owner}/{repo}/issues?labels=<label>&state=all&per_page=100" --paginate --jq '.[] | select(.pull_request | not) | "#\(.number) \(.state) \(.title)"'
+   ```
+3. Look at the sub-issues of related issues: `gh api repos/{owner}/{repo}/issues/<n>/sub_issues`.
+4. Only link an issue that is really about this work. Prefer a specific sub-issue over its parent. Ask the user if you are not sure which it is.
+
+## 3. Create the issue if there is none
+
+1. Find the intent or spec of the work: `git ls-files docs`, then read the related file (specs are in `docs/specs/NNNNN-name/`).
+2. Check that the scope label (app name or `repo`) exists, and create it if not:
+   ```bash
+   gh api repos/{owner}/{repo}/labels/<label> || gh api repos/{owner}/{repo}/labels -f name=<label> -f color=ededed
+   ```
+3. Write the body to a temporary file outside the repo: the problem, the work, the completion criteria, and a link to the intent/spec as `https://github.com/<owner>/<repo>/blob/<commit-sha>/<path>` (a pushed commit). If there is no intent or spec, say so; do not make one up.
+   ```bash
+   gh api repos/{owner}/{repo}/issues -f title='<app>: <work>' -F body=@<file> -f 'labels[]=<label>' --jq '{number,id,html_url}'
+   ```
+4. If a parent issue covers this work, attach the new issue as its sub-issue (`sub_issue_id` is the `id`, not the issue number):
+   ```bash
+   gh api repos/{owner}/{repo}/issues/<parent>/sub_issues -F sub_issue_id=<id>
+   ```
+5. Do not add issues to boards or create boards yourself. The `Projects board` workflow adds an issue when it gets a label matching an app name, and creates the board for a new app. If the workflow comments that a board must be created, tell the user; see `.github/PROJECTS.md`.
+
+## 4. Create the PR
+
+Title: `<app>: <short description>`, in English, like the commit title.
+
+Write the description to a temporary file outside the repo. Follow `pull_request_template.md` if the repo has one. Otherwise:
+
+```markdown
+## Summary
+Why this change exists, and what the user will notice.
+
+## Changes
+Every change in the branch, grouped by app or area. Include rule changes, config and docs.
+
+## Related
+Closes #<n>
+Spec: <link, or "none">
+
+## Verification
+- [ ] Tests for each changed app pass (list the commands and results)
+- [ ] UI checked in a browser, including phone size (or "not applicable")
+- [ ] Spec and app docs updated for changed functional or non-functional requirements (or "not applicable")
+- [ ] Copyright headers kept and added to new files
+- [ ] No secrets or personal data in the diff
+- [ ] Acceptance criteria of the linked issue met
+
+## Not done / risks
+Anything left out, unverified, or worth a closer look.
+```
+
+- Only tick `[x]` for what you really checked in this session. Leave the others empty and give the reason.
+- Add checklist items specific to the feature, describing the behaviour to try.
+- Use `Closes #<n>` when the PR finishes the whole issue. Use `Part of #<n>` for partial work.
+- Keep the attribution line the session asks for (if any) at the end of the description.
+
+```bash
+gh api repos/{owner}/{repo}/pulls -f title='<title>' -f head=<branch> -f base=main -F body=@<file> --jq '{number,html_url,user:.user.login}'
+# Update an existing PR:
+gh api -X PATCH repos/{owner}/{repo}/pulls/<n> -f title='<title>' -F body=@<file>
+```
+
+### Label the PR
+
+Every PR gets the same scope label as its issue. Check and create the label as in step 3.2, then add it. A PR touching several apps gets all their labels:
+
+```bash
+gh api repos/{owner}/{repo}/issues/<n>/labels -f 'labels[]=<label>'
+```
+
+### Delete the branch after merge
+
+GitHub has no per-PR option for this, only a repo setting. Each time you create a PR, check it and turn it on if it is off:
+
+```bash
+gh api repos/{owner}/{repo} --jq .delete_branch_on_merge
+gh api -X PATCH repos/{owner}/{repo} -F delete_branch_on_merge=true --jq .delete_branch_on_merge
+```
+
+If the command is refused, do not work around it. Ask the user to turn it on in Settings > General > Pull Requests > "Automatically delete head branches".
+
+## 5. Assign a reviewer
+
+1. Find people with a role named `Review` (case insensitive):
+   ```bash
+   gh api repos/{owner}/{repo}/collaborators --jq '.[] | select(.role_name|ascii_downcase=="review") | .login'
+   ```
+   If there is none, or the command is refused, use `{{REVIEWER}}`.
+2. Request the review:
+   ```bash
+   gh api repos/{owner}/{repo}/pulls/<n>/requested_reviewers -f 'reviewers[]=<login>'
+   ```
+3. GitHub does not allow requesting a review from the PR author (error 422). Then make that person the assignee and tell the user:
+   ```bash
+   gh api repos/{owner}/{repo}/issues/<n>/assignees -f 'assignees[]=<login>'
+   ```
+
+## 6. Follow it
+
+After creating or updating a PR, use the `follow-up-pr` skill to follow comments and CI.
+
+## 7. Report
+
+Return: the PR link, the issue link, the reviewer or assignee, the scope you decided (whole repo or which app) and the labels of the issue and PR, whether the branch is deleted after merge, and which checklist items are still empty. Say clearly which step could not be done.
+
+Do not merge yourself: merging into `main` may deploy right away.

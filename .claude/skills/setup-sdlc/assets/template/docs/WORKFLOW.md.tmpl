@@ -1,0 +1,65 @@
+<!-- Copyright (c) {{YEAR}} {{HOLDER}}. All rights reserved. See LICENSE in the repository. -->
+
+# Workflow của repo
+
+Đổi quy trình thì sửa sơ đồ trong cùng PR.
+
+## Toàn cảnh
+
+```mermaid
+flowchart TD
+    A([Yêu cầu]) --> B[Claude đọc CLAUDE.md và rules]
+    B --> C{Lối đi?}
+    C -- "chuẩn, rủi ro cao" --> D["capture-intent, write-spec, write-plan, build-slice"]
+    C -- nhanh --> E[Nhánh fix hoặc chore]
+    D --> F[Sửa code, chạy kiểm tra, push]
+    E --> F
+    F --> G[Mở PR bằng create-pull-request]
+    G --> H["CI: Lint, Unit tests, E2E tests, CodeQL, Projects board"]
+    H --> I{Check qua và hết thread?}
+    I -- chưa --> J[follow-up-pr sửa và trả lời]
+    J --> H
+    I -- rồi --> K([Người duyệt review và merge])
+    K --> L["Deploy theo .github/sdlc.json (nếu có)"]
+    K --> M[Issue sang In review hoặc Done]
+```
+
+## Bắt đầu phiên Claude
+
+```mermaid
+flowchart TD
+    S([Phiên bắt đầu]) --> T[check-tokens.mjs báo token sắp hết hạn]
+    T --> O{"Thread của Claude Project, memory còn trống?"}
+    O -- có --> OB[onboard-project]
+    O -- không --> X[Đọc CLAUDE.md, rules, README của app]
+    OB --> X
+```
+
+## Spec thành issue trên board
+
+```mermaid
+sequenceDiagram
+    participant Dev
+    participant GH as GitHub
+    participant WF as Projects board
+    participant BD as GitHub Projects
+    Dev->>GH: push docs/specs/NNNNN-ten/spec.md
+    GH->>WF: sự kiện push
+    WF->>GH: tạo issue cha và sub-issue theo Tasks
+    WF->>BD: tạo board của app nếu chưa có, đặt Backlog
+```
+
+## Trạng thái của issue
+
+```mermaid
+stateDiagram-v2
+    state "In progress" as P
+    state "In review" as R
+    [*] --> Backlog
+    Backlog --> P: mở PR có nhắc issue
+    P --> R: merge PR có Part of hoặc Refs
+    R --> P: mở PR khác nhắc issue
+    P --> Done: merge PR có Closes
+    R --> Done: đóng issue
+    Done --> [*]
+```

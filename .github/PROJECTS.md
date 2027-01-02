@@ -17,6 +17,7 @@ Xóa một khóa trong `rules` là tắt luật đó.
 - `owner`: tài khoản sở hữu board.
 - `template`: board được sao chép khi tạo board cho app mới.
 - `no_board`: nhãn không phải app, không bao giờ có board.
+- `apps` (không bắt buộc): danh sách tên app. Có khóa này thì không dò app theo thư mục.
 - `status`: phải trùng một lựa chọn trong field **Status** của board (không phân biệt hoa thường).
 - `create`: `"issue+sub-issues"` hoặc `"issue"`.
 
@@ -61,7 +62,7 @@ Workflow đọc spec ở hai nơi:
 
 | Nơi | File nào là spec | Dùng cho |
 |---|---|---|
-| `docs/specs/NNN-ten/` | chỉ `spec.md` (`intent.md`, `plan.md`, `design.md` bị bỏ qua) | spec mới, do skill `write-spec` tạo |
+| `docs/specs/NNNNN-ten/` | chỉ `spec.md` (`intent.md`, `plan.md`, `design.md` bị bỏ qua) | spec mới, do skill `write-spec` tạo |
 | `docs/superpowers/specs/` | mọi file `.md` nằm trực tiếp trong đó | spec cũ |
 
 Giữ spec cũ ở chỗ cũ: chuyển file sang chỗ mới thì issue mới được tạo.

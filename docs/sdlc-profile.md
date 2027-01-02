@@ -34,6 +34,7 @@ Rủi ro cao thì "technical approver" cũng là chủ repo.
 
 - Ngôn ngữ của intent, spec, plan: tiếng Việt. Giữ nguyên tiêu đề mục `## Tasks`, mã `REQ-`, `NFR-`, `AC-` và các giá trị status
 - Công nghệ, lệnh chạy và kiểm tra: xem `CLAUDE.md`
-- Intent, spec, plan: `docs/specs/NNN-ten/`. Spec cũ: `docs/superpowers/specs/`, giữ nguyên chỗ
+- Mã tính năng (`NNNNN`, dùng chung cho intent, spec, plan), slice (`S00001`) và ADR đều có 5 chữ số, bắt đầu từ `00001`. Số thứ tự cuối của `REQ-`, `NFR-`, `AC-` giữ nguyên, ví dụ `REQ-00001-01`
+- Intent, spec, plan: `docs/specs/NNNNN-ten/`. Spec cũ: `docs/superpowers/specs/`, giữ nguyên chỗ
 - Issue: workflow `Projects board` tạo từ `spec.md`, xem `.github/PROJECTS.md`
 - Skill chính sách riêng (security, API, UX): chưa có. Áp dụng `CLAUDE.md` và `.claude/rules/`

@@ -1,0 +1,61 @@
+<!-- Copyright (c) {{YEAR}} {{HOLDER}}. All rights reserved. See LICENSE in the repository. -->
+
+# Cấu hình Claude Project
+
+Claude Project không đọc cài đặt của chính nó từ file trong repo. File này ghi lại những gì đang đặt trên claude.ai. Đổi cài đặt thì sửa file này trong cùng lúc.
+
+## Project mới tự nhận gì
+
+Tạo New Project tại https://claude.ai/code/projects (hoặc app desktop), thêm repo GitHub ở mục Context, rồi nhắn bất kỳ việc gì. Thư mục local tải lên Context chỉ là bản sao; muốn làm trên file ở máy thì dùng thread laptop (Work locally).
+
+| Thứ | Cách có |
+|---|---|
+| Ngữ cảnh, quy tắc, skill | Thread tự nạp từ repo |
+| Memory, tác vụ định kỳ | Thread đầu tiên chạy skill `onboard-project` (xem `CLAUDE.md`) |
+| Instructions, model mặc định của thread mới, repo | Người dùng yêu cầu ở chat chung của Project, bằng tin nhắn do `onboard-project` soạn |
+| Model của coordinator, cloud environment, thông báo, Remote Control | Người dùng đặt tay, theo bảng dưới |
+
+Việc đổi instructions và model từ chat chung chưa được thử trên một Project mới.
+
+## Chỉ người dùng đặt được
+
+Project: {{PROJECT_NAME}}, repo `{{OWNER}}/{{REPO}}`. Network, biến môi trường và setup script thuộc cloud environment. Connector và plugin thuộc tài khoản claude.ai. Project memory nằm trong Project.
+
+| Mục | Giá trị | Đường bấm |
+|---|---|---|
+| Model mặc định của thread mới | Mặc định của tài khoản | Yêu cầu ở chat chung, hoặc Project settings > General |
+| Model của coordinator | Mặc định của tài khoản | Project settings > General |
+| Cloud environment | `Default`. STACK: ghi setup script và biến môi trường nếu dự án cần, rồi xoá chữ STACK | Project settings > Environment |
+| Thông báo | Bật cả khi thread làm xong một lượt | App desktop: menu của Project ở thanh bên > Notifications |
+| Chạy trên laptop | Bật Remote Control, chọn Work locally khi giao việc | Terminal: `claude remote-control` trong thư mục repo, hoặc dropdown Remote Control của app desktop |
+
+## Tác vụ định kỳ
+
+| Tên | Lịch | Việc |
+|---|---|---|
+| Không có | | |
+
+## Nằm trong repo
+
+| File | Thread của Project trên cloud |
+|---|---|
+| `CLAUDE.md`, `AGENTS.md`, `.claude/rules/`, `.claude/skills/` | Được nạp |
+| `.claude/settings.json` | `hooks`, quyền và `env` không được áp dụng |
+| `.mcp.json` | Không được nạp |
+
+Nguồn: [Projects: What threads pick up from your repositories](https://code.claude.com/docs/en/claude-projects#what-threads-pick-up-from-your-repositories).
+
+## MCP
+
+`.mcp.json` dùng cho Claude Code trên máy, thread chạy qua Remote Control và phiên cloud ngoài Project. Token đọc từ `.env` (git không theo dõi). Kiểm tra kết nối bằng `/mcp`.
+
+## Project instructions
+
+Nội dung để dán vào **Project settings > General > Project instructions**:
+
+```text
+- Trả lời bằng {{LANGUAGE}}.
+- Làm theo CLAUDE.md, AGENTS.md và .claude/rules/ trong repo.
+- Muốn đổi quy tắc thì sửa trong repo qua pull request.
+- Mặc định chạy mọi thread mới trên laptop của developer, trong thư mục local của repo này. Chỉ dùng cloud khi laptop đang ngủ, mất kết nối hoặc đã thoát app.
+```

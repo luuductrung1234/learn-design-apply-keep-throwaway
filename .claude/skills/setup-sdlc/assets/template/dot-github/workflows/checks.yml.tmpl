@@ -1,0 +1,54 @@
+# Copyright (c) {{YEAR}} {{HOLDER}}. All rights reserved. See LICENSE in the repository.
+# Chạy trên mỗi PR. Lệnh nằm ở .github/sdlc.json. Không đổi tên ba job.
+name: Checks
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # STACK: thêm bước cài toolchain của dự án (setup-python, setup-java, ...), rồi xoá dòng này.
+      - run: node .github/scripts/run.mjs setup lint
+
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # STACK: thêm bước cài toolchain của dự án (setup-python, setup-java, ...), rồi xoá dòng này.
+      - run: node .github/scripts/run.mjs setup unit
+
+  e2e:
+    name: E2E tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # STACK: thêm bước cài toolchain của dự án (setup-python, setup-java, ...), rồi xoá dòng này.
+      - run: node .github/scripts/run.mjs setup build e2e

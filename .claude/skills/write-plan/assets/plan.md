@@ -1,16 +1,16 @@
 <!-- The project's copyright header, if it uses one -->
-# NNN Title: plan
+# NNNNN Title: plan
 Status: Draft / Accepted by ... on ...
 Spec: spec.md at commit <sha>
 
 ## Order of work
 
-### S1 What a user can do afterwards
-- Requirements: REQ-NNN-01
+### S00001 What a user can do afterwards
+- Requirements: REQ-NNNNN-01
 - Files: `src/path/new-or-changed.ts`, `src/whole/folder/`
-- Tests first: AC-NNN-01-1, AC-NNN-01-2
+- Tests first: AC-NNNNN-01-1, AC-NNNNN-01-2
 - Proof: the command, and what a healthy result looks like
-- Can run beside: S3 (no shared files) / none
+- Can run beside: S00003 (no shared files) / none
 - Risk:
 - Status: To do / In progress / Done (#PR)
 

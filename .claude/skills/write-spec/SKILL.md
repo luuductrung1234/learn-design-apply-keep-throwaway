@@ -25,8 +25,8 @@ Apply the project's standards: `CLAUDE.md`, `.claude/rules/` and every policy sk
    - Point out words that conflict with the glossary or the code, or that carry two meanings, and agree on one
    - Write each term down as soon as it is settled, in the person's language
    - Use exactly those words in the spec, interface, API and code
-3. Write requirements as `REQ-NNN-01`, each with a priority (Must, Should, Could, Won't) and at least one criterion `AC-NNN-01-1` that a test can answer yes or no. Describe what, not how.
-4. Give quality requirements (`NFR-NNN-01`) a number and a way to measure it. "Fast" can't be tested.
+3. Write requirements as `REQ-NNNNN-01`, each with a priority (Must, Should, Could, Won't) and at least one criterion `AC-NNNNN-01-1` that a test can answer yes or no. Describe what, not how.
+4. Give quality requirements (`NFR-NNNNN-01`) a number and a way to measure it. "Fast" can't be tested.
 5. When needs conflict, show two or three options with what each side gains and loses. The person decides. Record why.
 
 ## 3. Design

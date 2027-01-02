@@ -1,0 +1,37 @@
+# Copyright (c) {{YEAR}} {{HOLDER}}. All rights reserved. See LICENSE in the repository.
+# Đồng bộ GitHub Projects theo .github/projects.json. Hướng dẫn: .github/PROJECTS.md
+name: Projects board
+
+on:
+  push:
+    branches: ['**']
+    paths: ['docs/specs/*/spec.md', 'docs/superpowers/specs/*.md']
+  pull_request:
+    types: [opened, reopened, edited, ready_for_review, synchronize, closed]
+  issues:
+    types: [labeled, closed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write # comment yêu cầu tạo board
+
+jobs:
+  sync:
+    # PR từ fork không có secret và không được đụng tới board.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    # Chạy lần lượt, kẻo tạo trùng issue hoặc board. queue: max giữ mọi lượt đang chờ.
+    concurrency:
+      group: projects
+      cancel-in-progress: false
+      queue: max
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: node .github/scripts/projects.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PROJECTS_TOKEN: ${{ secrets.PROJECTS_TOKEN }}

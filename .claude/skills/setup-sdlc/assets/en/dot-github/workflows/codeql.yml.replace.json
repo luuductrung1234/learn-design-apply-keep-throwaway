@@ -1,0 +1,10 @@
+[
+  [
+    "# Ngôn ngữ cần quét nằm ở \"codeql\" trong .github/sdlc.json. Danh sách rỗng thì không quét.",
+    "# The languages to scan are in \"codeql\" in .github/sdlc.json. An empty list skips the scan."
+  ],
+  [
+    "# Với build-mode manual: thêm bước cài toolchain phía trên nếu runner chưa có.",
+    "# For build-mode manual: add a toolchain setup step above if the runner lacks it."
+  ]
+]

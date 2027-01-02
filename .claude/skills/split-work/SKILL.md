@@ -23,11 +23,11 @@ Feature: $ARGUMENTS
 Give the person one command per group, to run in separate terminals:
 
 ```bash
-git fetch origin main && git worktree add .claude/worktrees/s2 -b feat/send-invite origin/main && cd .claude/worktrees/s2 && claude
+git fetch origin main && git worktree add .claude/worktrees/s00002 -b feat/send-invite origin/main && cd .claude/worktrees/s00002 && claude
 ```
 
 ```bash
-git fetch origin main && git worktree add .claude/worktrees/s3 -b feat/accept-invite origin/main && cd .claude/worktrees/s3 && claude
+git fetch origin main && git worktree add .claude/worktrees/s00003 -b feat/accept-invite origin/main && cd .claude/worktrees/s00003 && claude
 ```
 
 Name each branch the way `CLAUDE.md` says. Git must ignore `.claude/worktrees/`.

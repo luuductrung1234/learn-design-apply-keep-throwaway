@@ -1,5 +1,5 @@
-# ADR-NNNN: Short decision, such as "Store invite tokens as hashes"
-Status: Proposed / Accepted / Superseded by ADR-NNNN
+# ADR-NNNNN: Short decision, such as "Store invite tokens as hashes"
+Status: Proposed / Accepted / Superseded by ADR-NNNNN
 Date:            Deciders:
 
 ## Context
@@ -15,4 +15,4 @@ We will ...
 ## Consequences
 What gets easier, what gets harder, and what would make us revisit this.
 
-<!-- Save as docs/adr/NNNN-short-name.md. Don't rewrite an accepted ADR. Write a new one that supersedes it. -->
+<!-- Save as docs/adr/NNNNN-short-name.md. Don't rewrite an accepted ADR. Write a new one that supersedes it. -->

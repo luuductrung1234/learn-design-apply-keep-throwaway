@@ -41,14 +41,14 @@ Rules:
 
 ## 3. Write the file
 
-Write to `docs/specs/NNN-short-name/intent.md`, using the next free number, unless the profile says intents live elsewhere. Without a repository, give the person the file.
+Write to `docs/specs/NNNNN-short-name/intent.md`, using the next free number (five digits, starting at `00001`), unless the profile says intents live elsewhere. Without a repository, give the person the file.
 
 Before writing, create the feature's branch the way `CLAUDE.md` says. The intent, spec, plan and code of one feature start on that branch. Follow the project's rules for language, copyright headers and what may be public.
 
 Keep it to about one page, in plain language, keeping the originator's words where they are clear.
 
 ```markdown
-# NNN Title: intent
+# NNNNN Title: intent
 Author:
 Date:
 Status: draft
@@ -99,4 +99,4 @@ Then show the file and ask what you misunderstood. Correct it.
 
 Leave the status as `draft`. Accepting an intent is a person's decision. When the person named in the profile says so, set the status to `accepted` with their name and the date. Then commit and push on the feature's branch. Don't open a pull request for the intent alone unless asked. Don't start the spec or code in the same session.
 
-Next step for the person: once accepted, start a fresh session and run `/write-spec NNN-short-name`.
+Next step for the person: once accepted, start a fresh session and run `/write-spec NNNNN-short-name`.
