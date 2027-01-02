@@ -1,6 +1,6 @@
 ---
 name: setup-sdlc
-description: Thiết lập tương tác toàn bộ quy trình AI SDLC cho một repo mới hoặc trống - GitHub, Issues, Projects board, Actions, unit test, e2e, Claude Code, MCP và Claude Project, cho mọi loại ứng dụng và công nghệ (cloud và laptop). Chỉ chạy khi developer gõ /setup-sdlc.
+description: Thiết lập tương tác toàn bộ quy trình AI SDLC cho một repo mới hoặc trống - GitHub, Issues, Projects board, Actions, unit test, e2e, Claude Code, MCP và Claude Project (hỗ trợ thread chạy trên cloud environment và local laptop), cho mọi loại ứng dụng và công nghệ. Chỉ chạy khi developer gõ /setup-sdlc.
 argument-hint: "[tên repo hoặc bỏ trống]"
 disable-model-invocation: true
 ---
