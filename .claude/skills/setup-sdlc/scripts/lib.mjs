@@ -38,6 +38,8 @@ export function gh(path, { method = 'GET', body } = {}) {
 const walk = (dir, prefix = '') => readdirSync(dir, { withFileTypes: true })
   .flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name), `${prefix}${e.name}/`) : [`${prefix}${e.name}`]));
 
+export const stack = () => json(read('.github/sdlc.json'), {});
+
 export function fill(text, config) {
   const values = {
     OWNER: config.owner, REPO: config.repo, PROJECT_NAME: config.projectName, DESCRIPTION: config.description,
@@ -49,16 +51,12 @@ export function fill(text, config) {
 const SMOKE = 'docs/smoke-spec.md';
 export const smokePath = 'docs/specs/00000-setup-smoke/spec.md';
 
-function targetOf(template, app) {
-  const path = template.replace(/\.tmpl$/, '').replace(/(^|\/)dot-/g, '$1.');
-  if (path.startsWith('starter/')) return `${app}/${path.slice('starter/'.length)}`;
-  return path === 'e2e/starter.spec.mjs' ? `e2e/${app}.spec.mjs` : path;
-}
+const targetOf = (template) => template.replace(/\.tmpl$/, '').replace(/(^|\/)dot-/g, '$1.');
 
 export function templateFiles(config) {
   return walk(templates)
     .filter((file) => file !== `${SMOKE}.tmpl`)
-    .map((file) => ({ target: targetOf(file, config.app), text: () => fill(readFileSync(join(templates, file), 'utf8'), config) }));
+    .map((file) => ({ target: targetOf(file), text: () => fill(readFileSync(join(templates, file), 'utf8'), config) }));
 }
 
 export const smokeSpec = (config) => fill(readFileSync(join(templates, `${SMOKE}.tmpl`), 'utf8'), config);

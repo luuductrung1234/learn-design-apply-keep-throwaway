@@ -17,6 +17,7 @@ Xóa một khóa trong `rules` là tắt luật đó.
 - `owner`: tài khoản sở hữu board.
 - `template`: board được sao chép khi tạo board cho app mới.
 - `no_board`: nhãn không phải app, không bao giờ có board.
+- `apps` (không bắt buộc): danh sách tên app. Có khóa này thì không dò app theo thư mục.
 - `status`: phải trùng một lựa chọn trong field **Status** của board (không phân biệt hoa thường).
 - `create`: `"issue+sub-issues"` hoặc `"issue"`.
 

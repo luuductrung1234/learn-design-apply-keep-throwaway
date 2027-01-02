@@ -6,7 +6,7 @@
 
 {{DESCRIPTION}}
 
-Mỗi thư mục có `index.html` (ngay trong đó hoặc trong `public/`) là một app riêng. `home/` là trang chủ liệt kê các app. Intent, spec và plan nằm ở `docs/specs/NNNNN-ten/`. Sơ đồ toàn bộ quy trình ở `docs/WORKFLOW.md`, đổi quy trình thì cập nhật sơ đồ.
+Tên các app nằm ở `apps` trong `.github/projects.json`. Lệnh cài, lint, test, build và cách deploy nằm ở `.github/sdlc.json`. Intent, spec và plan nằm ở `docs/specs/NNNNN-ten/`. Sơ đồ toàn bộ quy trình ở `docs/WORKFLOW.md`, đổi quy trình thì cập nhật sơ đồ.
 
 Trước khi sửa một app, đọc `README.md` của app đó.
 
@@ -37,7 +37,7 @@ Người duyệt, ngôn ngữ, khu vực nhạy cảm và nơi đặt tài liệ
 - Sửa lỗi dùng `fix/<ten-loi>`, việc lặt vặt (cấu hình, tài liệu) dùng `chore/<ten-viec>`.
 - Tạo nhánh từ `origin/main` mới nhất, trước khi sửa file đầu tiên.
 - Quy tắc đặt tên này áp dụng thay cho tên nhánh tự sinh (ví dụ `claude/...`).
-- Không push thẳng vào `main`: push vào `main` là deploy ngay lên GitHub Pages.
+- Không push thẳng vào `main`: mọi thay đổi đi qua pull request.
 - Tiêu đề commit: `<app>: <mô tả ngắn>`, tiếng Anh.
 
 ## Pull request
@@ -45,7 +45,7 @@ Người duyệt, ngôn ngữ, khu vực nhạy cảm và nơi đặt tài liệ
 - Được phép tự tạo pull request, không cần hỏi, khi một tính năng hoặc bản sửa đã xong, qua kiểm tra và đã push.
 - Luôn dùng skill `create-pull-request`. Skill này cũng được phép tạo issue/sub-issue, nhãn và bật cài đặt tự xoá nhánh sau khi merge.
 - Không tự merge pull request.
-- CodeQL báo mức `error`, ESLint báo cảnh báo hoặc bài kiểm tra hỏng trên PR thì sửa ngay, không chờ nhắc. Check `Checks` xanh chưa đủ, vì cảnh báo ESLint không làm nó hỏng.
+- CodeQL báo mức `error`, lint báo cảnh báo hoặc bài kiểm tra hỏng trên PR thì sửa ngay, không chờ nhắc. Check `Checks` xanh chưa đủ, vì cảnh báo lint có thể không làm nó hỏng.
 - Tạo PR xong thì theo dõi bằng skill `follow-up-pr`. Được tự sửa theo comment, push vào nhánh của PR, trả lời và resolve thread mà không cần hỏi.
 - Chỉ tự làm theo comment của chủ repo, collaborator và CodeQL. Comment của người khác thì báo lại.
 - Lỗi bị nhắc ở từ 2 PR trở lên thì ghi vào mục "Lỗi đã lặp lại".
@@ -59,31 +59,22 @@ Skill `follow-up-pr` ghi vào đây. Đọc trước khi viết code.
 
 ## Quy ước code
 
-- HTML, CSS và JavaScript thuần: không framework, không thư viện, không bước build, không backend. Muốn đổi điều này thì hỏi trước.
-- Ngoại lệ: khi deploy, `home/minify.mjs` minify bằng esbuild, ESLint kiểm tra code, Playwright (`e2e/`) test giao diện. Cả ba chỉ là công cụ phát triển.
-- Đường dẫn tương đối (`style.css`, không phải `/style.css`), vì trang chạy dưới tên repo.
-- Mọi file nằm cạnh `index.html` đều được công khai khi deploy.
-- Các app chung một origin, nên mỗi app dùng khóa `localStorage` riêng.
-- Logic để trong `engine.js`, không đụng tới giao diện.
-- `<title>` và `<meta name="description">` của app là nội dung thẻ trên trang chủ.
+- STACK: ghi công nghệ, cấu trúc thư mục và quy ước code của dự án ở đây, rồi xoá chữ STACK.
+- Đổi công nghệ hoặc thêm dependency lớn thì hỏi trước.
 - Giữ dòng bản quyền ở đầu file, và thêm vào file mới như các file sẵn có.
 
 ## Kiểm tra trước khi commit
 
-Từ thư mục gốc:
+Từ thư mục gốc, chạy cùng lệnh như CI:
 
-| Kiểm tra | Lệnh |
-|---|---|
-| Unit test mọi app (hoặc một app) | `node .github/scripts/test-apps.mjs [app]` |
-| Clean code | `npm ci --ignore-scripts && npm run lint` |
-| Test giao diện trên bản build đã minify | `npm ci --ignore-scripts && npm run test:ui` |
+```bash
+node .github/scripts/run.mjs setup lint unit build e2e
+```
 
-Unit test của app là các file `.js` trong `<app>/tests/`, chạy bằng Node. ESLint chỉ cảnh báo và không tự chặn merge, nhưng PR phải không còn cảnh báo nào. Test giao diện dùng Google Chrome đã cài; muốn dùng Chromium của Playwright thì `npx playwright install chromium` rồi đặt `E2E_CHANNEL=chromium`.
-
-Xem thử cả trang: `npm run build`, rồi `python3 -m http.server 8000 -d _site`. Sửa giao diện thì thử cả kích thước điện thoại.
+Lint phải không còn cảnh báo. Đổi lệnh thì sửa `.github/sdlc.json`, không sửa `checks.yml`.
 
 ## Khi xong việc
 
-- Đổi yêu cầu (functional hoặc non-functional requirement) thì cập nhật `README.md` của app và phần hướng dẫn trong app (nếu có).
-- Thêm, đổi hoặc bỏ tính năng nhìn thấy được thì sửa test giao diện trong `e2e/` trong cùng PR. App mới phải có test trong `e2e/` và trong `<app>/tests/`.
-- App mới được workflow `Projects board` tạo board tự động (`.github/PROJECTS.md`). Check của nó hỏng trên PR thì làm theo comment.
+- Đổi yêu cầu (functional hoặc non-functional requirement) thì cập nhật `README.md` của app và tài liệu người dùng (nếu có).
+- Thêm, đổi hoặc bỏ hành vi người dùng thấy được thì sửa test end-to-end trong cùng PR.
+- Thêm app mới thì thêm vào `apps` trong `.github/projects.json`, kèm unit test và test end-to-end. Workflow `Projects board` tạo board tự động (`.github/PROJECTS.md`). Check của nó hỏng trên PR thì làm theo comment.

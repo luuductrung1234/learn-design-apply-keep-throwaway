@@ -9,7 +9,7 @@
 //   confirm <bước> <mã> <ghi chú>   ghi xác nhận của developer cho mục máy không kiểm tra được
 //   probe-prompt cloud|laptop       câu lệnh để dán vào thread của Claude Project
 import { randomBytes } from 'node:crypto';
-import { catalog, gh, json, loadState, read, render, run, saveState, smokePath, smokeSpec, write } from './lib.mjs';
+import { catalog, gh, json, loadState, read, render, run, saveState, smokePath, smokeSpec, stack, write } from './lib.mjs';
 import { findBoard, statusField, STATUSES, STEPS } from './checks.mjs';
 
 const [command, ...args] = process.argv.slice(2);
@@ -84,16 +84,20 @@ function call(path, method, body, label) {
   return result;
 }
 
-function applySettings() {
-  const base = `repos/${config.owner}/${config.repo}`;
-  call(base, 'PATCH', { has_issues: true, has_projects: true, delete_branch_on_merge: true }, 'cài đặt repo');
-  call(`${base}/actions/permissions`, 'PUT', { enabled: true, allowed_actions: 'all' }, 'bật Actions');
-  call(`${base}/actions/permissions/workflow`, 'PUT', { default_workflow_permissions: 'read', can_approve_pull_request_reviews: false }, 'quyền GITHUB_TOKEN');
+function applyPages(base) {
   const method = gh(`${base}/pages`).ok ? 'PUT' : 'POST';
   call(`${base}/pages`, method, { build_type: 'workflow' }, 'Pages qua Actions');
   call(`${base}/environments/github-pages`, 'PUT', { deployment_branch_policy: { protected_branches: false, custom_branch_policies: true } }, 'environment github-pages');
   const policies = gh(`${base}/environments/github-pages/deployment-branch-policies`).data?.branch_policies ?? [];
   if (!policies.some((p) => p.name === 'main')) call(`${base}/environments/github-pages/deployment-branch-policies`, 'POST', { name: 'main', type: 'branch' }, 'chỉ deploy từ main');
+}
+
+function applySettings() {
+  const base = `repos/${config.owner}/${config.repo}`;
+  call(base, 'PATCH', { has_issues: true, has_projects: true, delete_branch_on_merge: true }, 'cài đặt repo');
+  call(`${base}/actions/permissions`, 'PUT', { enabled: true, allowed_actions: 'all' }, 'bật Actions');
+  call(`${base}/actions/permissions/workflow`, 'PUT', { default_workflow_permissions: 'read', can_approve_pull_request_reviews: false }, 'quyền GITHUB_TOKEN');
+  if (stack().deploy?.type === 'pages') applyPages(base);
   if (!gh(`${base}/labels/repo`).ok) call(`${base}/labels`, 'POST', { name: 'repo', color: 'ededed' }, 'nhãn repo');
   if (config.visibility === 'public') {
     call(base, 'PATCH', { security_and_analysis: { secret_scanning: { status: 'enabled' }, secret_scanning_push_protection: { status: 'enabled' } } }, 'secret scanning');
@@ -130,7 +134,7 @@ function applyRuleset() {
       { type: 'deletion' },
       { type: 'non_fast_forward' },
       { type: 'pull_request', parameters: { required_approving_review_count: 0, dismiss_stale_reviews_on_push: false, require_code_owner_review: false, require_last_push_approval: false, required_review_thread_resolution: true } },
-      { type: 'code_scanning', parameters: { code_scanning_tools: [{ tool: 'CodeQL', alerts_threshold: 'errors', security_alerts_threshold: 'high_or_higher' }] } },
+      ...(stack().codeql?.length ? [{ type: 'code_scanning', parameters: { code_scanning_tools: [{ tool: 'CodeQL', alerts_threshold: 'errors', security_alerts_threshold: 'high_or_higher' }] } }] : []),
     ],
   }, 'ruleset main');
 }

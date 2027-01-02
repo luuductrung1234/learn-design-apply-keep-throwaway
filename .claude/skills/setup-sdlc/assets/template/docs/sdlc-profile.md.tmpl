@@ -8,8 +8,8 @@ Các skill của quy trình SDLC đọc file này.
 
 - Tên: {{REPO}}
 - Làm gì, cho ai: {{DESCRIPTION}}
-- Loại: chạy thật trên GitHub Pages
-- Một "app" (`app:` trong spec): tên thư mục của app, `home` là trang chủ
+- Loại: STACK: ghi loại ứng dụng và nơi chạy, rồi xoá chữ STACK
+- Một "app" (`app:` trong spec): một tên trong `apps` của `.github/projects.json`
 
 ## Người quyết định
 
@@ -17,7 +17,7 @@ Các skill của quy trình SDLC đọc file này.
 |---|---|
 | Nhận intent, duyệt spec, nhận plan | {{REVIEWER}}, nói rõ trong chat |
 | Duyệt và merge PR | {{REVIEWER}} |
-| Phát hành | Merge vào `main` là deploy |
+| Phát hành | Theo "deploy" trong `.github/sdlc.json` |
 
 Rủi ro cao thì "technical approver" cũng là {{REVIEWER}}, đổi dòng này nếu có người khác.
 
@@ -25,7 +25,7 @@ Rủi ro cao thì "technical approver" cũng là {{REVIEWER}}, đổi dòng này
 
 - Secret, token và workflow GitHub Actions có quyền ghi
 - Quyền của repo, ruleset và cấu hình deploy
-- Dữ liệu người dùng đã lưu trong `localStorage` khi đổi định dạng
+- Dữ liệu người dùng đã lưu, khi đổi định dạng hoặc schema
 - Thu thập dữ liệu cá nhân hoặc gọi ra dịch vụ ngoài
 
 ## Quy ước

@@ -42,7 +42,7 @@ Lấy bảng "Chỉ người dùng đặt được" trong `claude-project.md`, �
 Chỉ khi thread chạy trên laptop (biến `CLAUDE_CODE_REMOTE` không phải `true`). Chạy và báo mục thiếu, không đọc nội dung `.env`:
 
 ```bash
-node --version; test -f .env && echo "co .env" || echo "thieu .env"; gh auth status; npm ci --ignore-scripts
+node --version; test -f .env && echo "co .env" || echo "thieu .env"; gh auth status; node .github/scripts/run.mjs setup
 ```
 
 Thiếu `.env` thì người dùng tự `cp .env.example .env` và điền token. Thread cloud thì bỏ qua bước này.

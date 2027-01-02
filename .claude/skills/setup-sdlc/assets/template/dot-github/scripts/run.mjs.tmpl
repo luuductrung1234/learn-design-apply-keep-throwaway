@@ -1,0 +1,22 @@
+// Copyright (c) {{YEAR}} {{HOLDER}}. All rights reserved. See LICENSE in the repository.
+// Chạy lệnh của dự án khai báo ở .github/sdlc.json, giống nhau ở máy và trên CI.
+// Usage (từ thư mục gốc): node .github/scripts/run.mjs <setup|lint|unit|e2e|build> ...
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+
+const { commands = {} } = JSON.parse(readFileSync('.github/sdlc.json', 'utf8'));
+
+for (const name of process.argv.slice(2)) {
+  const command = Object.hasOwn(commands, name) ? commands[name] : '';
+  if (!command) {
+    if (name === 'lint' || name === 'unit') {
+      console.error(`Chưa khai báo lệnh "${name}" trong .github/sdlc.json.`);
+      process.exit(1);
+    }
+    console.log(`Bỏ qua "${name}": không có lệnh.`);
+    continue;
+  }
+  console.log(`> ${command}`);
+  const { status } = spawnSync(command, { shell: true, stdio: 'inherit' });
+  if (status !== 0) process.exit(status ?? 1);
+}

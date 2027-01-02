@@ -28,17 +28,14 @@ const generated = [
   ...skills,
   '.claude/scripts/check-tokens.mjs', '.claude/scripts/github-mcp-headers.sh', '.claude/settings.json',
   '.claude/rules/tokens.md', '.claude/rules/working-agreements.md',
-  '.github/scripts/projects.mjs', '.github/PROJECTS.md',
-  '.github/workflows/projects.yml', '.github/workflows/codeql.yml', '.github/workflows/deploy-pages.yml',
-  'home/build.mjs', 'home/minify.mjs', 'home/home.js', 'home/style.css', 'home/index.html',
-  'e2e/serve.mjs', 'playwright.config.mjs', 'docs/WORKFLOW.md',
-  '.gitignore', '.env.example', 'package.json', 'AGENTS.md', 'LICENSE',
+  '.github/scripts/projects.mjs', '.github/PROJECTS.md', '.github/workflows/projects.yml',
+  '.env.example', 'AGENTS.md', 'LICENSE',
 ];
 
 // File viết tay trong assets/template: ghi lại mã băm của bản gốc để biết khi nào cần xem lại.
 const handwritten = [
-  'CLAUDE.md', 'README.md', 'docs/sdlc-profile.md', '.claude/claude-project.md', '.claude/tokens.json', '.mcp.json',
-  '.github/projects.json', '.github/workflows/checks.yml', 'eslint.config.mjs', 'e2e/fixtures.mjs', 'e2e/home.spec.mjs',
+  'CLAUDE.md', 'README.md', 'docs/sdlc-profile.md', 'docs/WORKFLOW.md', '.claude/claude-project.md', '.claude/tokens.json',
+  '.mcp.json', '.gitignore', '.github/projects.json', '.github/workflows/checks.yml', '.github/workflows/codeql.yml',
 ];
 
 const everywhere = [
@@ -48,22 +45,32 @@ const everywhere = [
   ['Trung Luu', '{{HOLDER}}'],
 ];
 const perFile = {
-  '.claude/skills/create-pull-request/SKILL.md': [['đổi luật chơi của', 'đổi hành vi của'], ['night-sushi-market', '{{APP}}'], ['luuductrung1234', '{{REVIEWER}}']],
-  '.claude/skills/follow-up-pr/SKILL.md': [['night-sushi-market, sửa điểm wasabi', '{{APP}}, sửa lỗi hiển thị']],
-  '.github/PROJECTS.md': [['app: night-sushi-market', 'app: {{APP}}'], ['luuductrung1234', '{{OWNER}}']],
-  'docs/WORKFLOW.md': [['night-sushi-market', '{{REPO}}-template']],
-  'home/index.html': [
-    [/<title>.*<\/title>/, '<title>{{PROJECT_NAME}}</title>'],
-    [/(<meta name="description" content=")[^"]*/, '$1{{DESCRIPTION}}'],
-    [/<h1>.*<\/h1>/, '<h1>{{PROJECT_NAME}}</h1>'],
-    [/<p>Small apps[^<]*<\/p>/, '<p>{{DESCRIPTION}}</p>'],
-    ['https://github.com/luuductrung1234/learn-design-apply-keep-throwaway', 'https://github.com/{{OWNER}}/{{REPO}}'],
+  '.claude/skills/create-pull-request/SKILL.md': [
+    ['tên thư mục của app (`home` cho trang chủ)', 'tên app trong `.github/projects.json`'],
+    ['- [ ] `?v=` bumped where `index.html` uses it (or "not applicable")\n', ''],
+    ['đổi luật chơi của', 'đổi hành vi của'], ['night-sushi-market', '{{APP}}'], ['luuductrung1234', '{{REVIEWER}}']],
+  '.claude/skills/follow-up-pr/SKILL.md': [
+    ['night-sushi-market, sửa điểm wasabi', '{{APP}}, sửa lỗi hiển thị'],
+    ['ESLint báo cảnh báo. Check `Lint` vẫn xanh', 'Lint báo cảnh báo. Check `Lint` có thể vẫn xanh'],
+    ['`npm ci --ignore-scripts && npm run lint`', '`node .github/scripts/run.mjs setup lint`'],
+    ['cảnh báo ESLint', 'cảnh báo lint'],
+    ['`npm run lint` không còn cảnh báo', 'lint không còn cảnh báo'],
+  ],
+  '.claude/skills/onboard-project/SKILL.md': [['npm ci --ignore-scripts', 'node .github/scripts/run.mjs setup']],
+  '.github/PROJECTS.md': [
+    ['App là thư mục có `index.html` (ngay trong đó hoặc trong `public/`), hoặc tên ở `app:` của spec.', 'App là một tên trong `apps` của `projects.json`, hoặc tên ở `app:` của spec.'],
+    ['một issue được gắn nhãn là tên thư mục app', 'một issue được gắn nhãn là tên app'],
+    ['một PR thêm app mới (`index.html` mới, hoặc spec của app chưa có code).', 'một PR thêm app vào `apps`, hoặc thêm spec của app mới.'],
+    ['app: night-sushi-market', 'app: {{APP}}'],
+    ['luuductrung1234', '{{OWNER}}'],
   ],
   LICENSE: [['https://github.com/luuductrung1234', 'https://github.com/{{OWNER}}']],
 };
 // Chuỗi riêng của repo này, không được còn lại trong file mẫu.
 const forbidden = /luuductrung|Trung Luu|night-sushi|shaken-raft|unfound-galaxy|learn-design-apply|Keep or Throwaway|wasabi|luật chơi|người chơi/i;
 
+// File mẫu không được giả định công nghệ của dự án. projects.mjs còn nhánh dò thư mục cho repo mẫu.
+const stackBound = /eslint|GitHub Pages|index\.html|npm (ci|run)|playwright|localStorage|trang chủ/i;
 const read = (path) => readFileSync(join(root, path), 'utf8');
 const hash = (path) => createHash('sha256').update(read(path).replace(/\r/g, '')).digest('hex').slice(0, 16);
 
@@ -80,6 +87,7 @@ for (const path of generated) {
   const target = join(out, templatePath(path));
   const text = render(path);
   if (forbidden.test(text)) problems.push(`${path}: còn chuỗi riêng của repo mẫu. Thêm luật thay thế trong sync.mjs.`);
+  if (!path.endsWith('projects.mjs') && stackBound.test(text)) problems.push(`${path}: còn chữ gắn với công nghệ của repo mẫu. Thêm luật thay thế trong sync.mjs.`);
   if (mode === '--check') {
     if (!existsSync(target) || readFileSync(target, 'utf8') !== text) problems.push(`${path}: file mẫu đã cũ, chạy sync.mjs.`);
   } else {
@@ -92,7 +100,9 @@ const hashes = {};
 for (const path of handwritten) {
   const target = join(out, templatePath(path));
   if (!existsSync(target)) problems.push(`${path}: thiếu file mẫu ${relative(root, target)}.`);
-  else if (forbidden.test(readFileSync(target, 'utf8'))) problems.push(`${path}: file mẫu còn chuỗi riêng của repo mẫu.`);
+  else if (forbidden.test(readFileSync(target, 'utf8')) || stackBound.test(readFileSync(target, 'utf8'))) {
+    problems.push(`${path}: file mẫu còn chuỗi riêng hoặc công nghệ của repo mẫu.`);
+  }
   hashes[path] = mode === '--accept' ? hash(path) : saved[path];
   if (mode !== '--accept' && saved[path] !== hash(path)) {
     problems.push(`${path}: bản gốc đã đổi. Xem lại ${relative(root, target)}, rồi chạy sync.mjs --accept.`);

@@ -17,6 +17,7 @@ Xóa một khóa trong `rules` là tắt luật đó.
 - `owner`: tài khoản sở hữu board.
 - `template`: board được sao chép khi tạo board cho app mới.
 - `no_board`: nhãn không phải app, không bao giờ có board.
+- `apps` (không bắt buộc): danh sách tên app. Có khóa này thì không dò app theo thư mục.
 - `status`: phải trùng một lựa chọn trong field **Status** của board (không phân biệt hoa thường).
 - `create`: `"issue+sub-issues"` hoặc `"issue"`.
 
@@ -31,13 +32,13 @@ Chỉ issue của một app nhất định mới lên board của app đó. Work
 
 ## Board của app mới
 
-Mỗi app có một board cùng tên (không phân biệt hoa thường). App là thư mục có `index.html` (ngay trong đó hoặc trong `public/`), hoặc tên ở `app:` của spec.
+Mỗi app có một board cùng tên (không phân biệt hoa thường). App là một tên trong `apps` của `projects.json`, hoặc tên ở `app:` của spec.
 
 Workflow tạo board còn thiếu khi:
 
 - spec của app được push và workflow tạo issue, gắn nhãn;
-- một issue được gắn nhãn là tên thư mục app;
-- một PR thêm app mới (`index.html` mới, hoặc spec của app chưa có code).
+- một issue được gắn nhãn là tên app;
+- một PR thêm app vào `apps`, hoặc thêm spec của app mới.
 
 Không tạo được (thiếu hoặc hết hạn `PROJECTS_TOKEN`, token thiếu quyền, không thấy board mẫu...) thì job báo **fail** và comment vào PR yêu cầu tạo board. Lượt chạy do gắn nhãn issue thì comment vào issue đó. Nhánh chưa mở PR thì chỉ báo fail; mở PR sau đó sẽ có comment.
 

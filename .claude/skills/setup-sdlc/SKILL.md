@@ -1,6 +1,6 @@
 ---
 name: setup-sdlc
-description: Thiết lập tương tác toàn bộ quy trình AI SDLC cho một repo mới hoặc trống - GitHub, Issues, Projects board, Actions, unit test, e2e, Claude Code, MCP và Claude Project (cloud và laptop). Chỉ chạy khi developer gõ /setup-sdlc.
+description: Thiết lập tương tác toàn bộ quy trình AI SDLC cho một repo mới hoặc trống - GitHub, Issues, Projects board, Actions, unit test, e2e, Claude Code, MCP và Claude Project, cho mọi loại ứng dụng và công nghệ (cloud và laptop). Chỉ chạy khi developer gõ /setup-sdlc.
 argument-hint: "[tên repo hoặc bỏ trống]"
 disable-model-invocation: true
 ---
@@ -35,13 +35,14 @@ Với mỗi bước: giải thích ngắn bước này làm gì, làm, rồi ch�
 | `config` | Xem [Hỏi developer](#hỏi-developer) |
 | `repo` | Chưa có repo thì hỏi rồi `git init -b main`, commit đầu tiên chỉ gồm một `README.md`, `gh repo create <owner>/<repo> --public|--private --source . --push`. Đây là lần duy nhất push thẳng vào `main` |
 | `scaffold` | `git switch -c chore/sdlc-setup`, rồi `setup.mjs render`. File đã có mà khác mẫu thì cho developer xem khác biệt và hỏi: giữ, gộp, hay `render --force <file>`. `README.md` chỉ có một dòng do bước `repo` tạo thì `--force README.md` |
-| `local` | `verify local` cài gói và chạy lint, unit test, e2e. Thiếu Google Chrome thì `npx playwright install chromium` và đặt `E2E_CHANNEL=chromium` |
+| `stack` | Theo [references/stack.md](references/stack.md): hỏi công nghệ, tạo app đầu tiên, lint, unit test, e2e, CI, deploy, rồi khai báo vào `.github/sdlc.json` |
+| `local` | `verify local` chạy các lệnh trong `.github/sdlc.json`. Đọc đầu ra để chắc có bài test thật đã chạy |
 | `token` | Developer tạo token theo [references/tokens.md](references/tokens.md), rồi `cp .env.example .env` và tự điền |
 | `mcp` | Xem [MCP](#mcp) |
 | `claude-code` | Ghi ngày hết hạn của token vào `.claude/tokens.json` (hỏi developer ngày của `PROJECTS_TOKEN`, token này tạo ở đây theo references/tokens.md). Developer mở lại Claude Code trong repo và chấp nhận tin cậy |
-| `github-settings` | Hỏi rồi `apply github-settings`. Lệnh nào bị từ chối thì đưa developer tới Settings tương ứng |
-| `board` | `apply template-board`. Developer tự chạy `gh secret set PROJECTS_TOKEN` và dán token. Tắt hai workflow của board mẫu trên web. Repo không cần Actions variable nào |
-| `first-pr` | Commit (gồm `.claude/sdlc-setup.json`, `package-lock.json`), push `chore/sdlc-setup`, mở PR vào `main`. Đợi check, sửa tới khi xanh, **developer** merge. Đợi deploy xong |
+| `github-settings` | Hỏi rồi `apply github-settings`. Secret và variable mà deploy cần thì developer tự đặt (`gh secret set`, `gh variable set`). Lệnh nào bị từ chối thì đưa developer tới Settings tương ứng |
+| `board` | `apply template-board`. Developer tự chạy `gh secret set PROJECTS_TOKEN` và dán token. Tắt hai workflow của board mẫu trên web |
+| `first-pr` | Commit (gồm `.claude/sdlc-setup.json` và lock file của stack), push `chore/sdlc-setup`, mở PR vào `main`. Đợi check, sửa tới khi xanh, **developer** merge. Đợi deploy xong |
 | `ruleset` | Hỏi rồi `apply ruleset` |
 | `e2e-board` | `git switch -c chore/setup-smoke origin/main`, `apply smoke`, commit, push. Đợi workflow `Projects board`. Đây là bằng chứng `PROJECTS_TOKEN` dùng được và board app do workflow tạo: không tạo board app bằng tay |
 | `claude-project` | Theo [references/claude-project.md](references/claude-project.md) |
@@ -53,13 +54,15 @@ Dùng `setup.mjs catalog` và công cụ hỏi. Lựa chọn `supported: false` 
 
 1. Repo tracker: GitHub (GitLab chưa hỗ trợ).
 2. Task tracker: GitHub Issues, board của từng app bằng GitHub Projects (Jira chưa hỗ trợ).
-3. Hồ sơ: `owner`, `repo`, `visibility` (khuyên `public`: gói Free chỉ có Pages, ruleset, CodeQL cho repo public), `projectName`, `description` (một câu), `holder` (tên trên dòng bản quyền), `app` (app đầu tiên, tên thư mục), `reviewer` (login GitHub duyệt spec và PR), `language` (ví dụ `tiếng Việt`).
+3. Hồ sơ: `owner`, `repo`, `visibility` (khuyên `public`: gói Free chỉ có Pages, ruleset, CodeQL cho repo public), `projectName`, `description` (một câu), `holder` (tên trên dòng bản quyền), `app` (tên app đầu tiên), `reviewer` (login GitHub duyệt spec và PR), `language` (ví dụ `tiếng Việt`).
 
 ```bash
 node "${CLAUDE_SKILL_DIR}/scripts/setup.mjs" config tracker=github tasks=github-issues owner=... repo=... visibility=public "projectName=..." "description=..." "holder=..." app=... reviewer=... "language=tiếng Việt"
 ```
 
-Skill tạo sẵn một loại dự án: nhiều app HTML, CSS, JavaScript thuần trong một repo, deploy GitHub Pages, giấy phép "All rights reserved". Developer cần stack khác thì nói rõ là chưa hỗ trợ trước khi tạo file. Muốn giấy phép khác thì sửa `LICENSE` và dòng đầu file sau bước `scaffold`. Tài liệu và quy tắc tạo ra viết bằng tiếng Việt; `language` chỉ chọn ngôn ngữ Claude trả lời và viết spec.
+Skill dùng được cho mọi loại ứng dụng. Phần lõi (quy trình, skill, board, Claude, MCP) được chép từ mẫu. Phần phụ thuộc công nghệ thì tạo ở bước `stack`, theo lựa chọn của developer. Máy vẫn cần Node.js 22 cho công cụ của quy trình, kể cả khi dự án không dùng JavaScript.
+
+File mẫu dùng giấy phép "All rights reserved"; muốn giấy phép khác thì sửa `LICENSE`, `AGENTS.md` và dòng đầu file sau bước `scaffold`. Tài liệu và quy tắc tạo ra viết bằng tiếng Việt; `language` chỉ chọn ngôn ngữ Claude trả lời và viết spec.
 
 ## MCP
 

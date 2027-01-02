@@ -1,7 +1,8 @@
 {
   "owner": "{{OWNER}}",
   "template": "{{REPO}}-template",
-  "no_board": ["repo", "home", "docs"],
+  "no_board": ["repo", "docs"],
+  "apps": ["{{APP}}"],
   "rules": {
     "spec_added": { "create": "issue+sub-issues", "status": "Backlog" },
     "issue_labeled": { "status": "Backlog" },

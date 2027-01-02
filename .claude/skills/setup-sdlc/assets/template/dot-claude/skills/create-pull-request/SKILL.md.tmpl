@@ -26,7 +26,7 @@ Repo này công khai: không đưa khóa bí mật, thông tin cá nhân hay đ�
    | Phạm vi | Ví dụ | Tên dùng cho nhãn và tiêu đề | Projects board |
    |---|---|---|---|
    | Cả repo: áp dụng chung cho mọi app | quy tắc làm việc, skill, CI, quy ước code chung | `repo` | Không lên board |
-   | Một app nhất định | đổi hành vi của `{{APP}}` | tên thư mục của app (`home` cho trang chủ) | Workflow đưa lên board của app đó |
+   | Một app nhất định | đổi hành vi của `{{APP}}` | tên app trong `.github/projects.json` | Workflow đưa lên board của app đó |
 
    - Yêu cầu chung vẫn là cả repo dù phải sửa file trong từng app: tạo một issue `repo`, không tách theo app.
    - Quy tắc hay tài liệu nằm ở file chung nhưng chỉ nói về một app thì thuộc app đó.
@@ -90,7 +90,6 @@ Spec: <link, or "none">
 - [ ] Tests for each changed app pass (list the commands and results)
 - [ ] UI checked in a browser, including phone size (or "not applicable")
 - [ ] Spec and app docs updated for changed functional or non-functional requirements (or "not applicable")
-- [ ] `?v=` bumped where `index.html` uses it (or "not applicable")
 - [ ] Copyright headers kept and added to new files
 - [ ] No secrets or personal data in the diff
 - [ ] Acceptance criteria of the linked issue met
