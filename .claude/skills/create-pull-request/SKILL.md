@@ -47,7 +47,8 @@ PR chỉ chứa tài liệu của quy trình SDLC trong `docs/specs/` (kèm glos
 | Spec, design, prototype | Sau khi được duyệt **và** chủ repo đồng ý mở PR | `<app>: spec for <feature>` |
 | Plan | Ngay sau khi plan được nhận, không cần hỏi | `<app>: plan for <feature>` |
 
-- **Bỏ qua bước 2 và 3:** không tìm, không tạo issue. Merge PR plan thì workflow `Projects board` tạo issue và sub-issue từ `## Tasks` của spec. Tạo tay ở đây sẽ bị trùng.
+- **Bỏ qua bước 2 và 3:** không tìm, không tạo issue. Spec có `app:` thì merge PR plan, workflow `Projects board` tạo issue và sub-issue từ `## Tasks`. Tạo tay ở đây sẽ bị trùng.
+- **Ngoại lệ, PR plan của phạm vi `repo`** (spec không có `app:`): workflow bỏ qua spec này, nên khi mở PR plan thì tự làm bước 2 và 3: một issue `repo` cho tính năng và mỗi dòng trong `## Tasks` một sub-issue, tiêu đề `repo: <việc>`. Đã có thì dùng lại. Không đưa lên Projects board.
 - Mô tả PR không dùng `Closes`, `Part of` hay `Refs`. Mục `Related` ghi link tới intent, spec, plan.
 - Vẫn gắn nhãn phạm vi, yêu cầu review và theo dõi như mọi PR.
 - PR giai đoạn trước còn mở thì không tạo PR mới: cập nhật tiêu đề và mô tả của PR đó.

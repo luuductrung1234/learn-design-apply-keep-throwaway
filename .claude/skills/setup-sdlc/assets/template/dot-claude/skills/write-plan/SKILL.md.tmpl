@@ -29,7 +29,7 @@ Feature: $ARGUMENTS
 7. **Save** as `plan.md` beside the spec. The person named in the profile accepts it. High-risk plans also need the technical approver. Once accepted, and before any code:
    - add one line per slice under `## Tasks` in `spec.md`: `- [ ] S00001 What a user can do`. Keep the text stable, because changing it creates a new issue
    - commit and push both files on the feature's branch
-8. **Open the plan pull request** with `create-pull-request` (a stage PR), without asking. If an earlier stage PR of this feature is still open, update it so that it covers the plan. Where the project creates issues from specs, merging this PR into the main branch creates the issue and one sub-issue per slice on the app's board. Tell the person, and don't create those issues by hand. The build starts after the merge.
+8. **Open the plan pull request** with `create-pull-request` (a stage PR), without asking. If an earlier stage PR of this feature is still open, update it so that it covers the plan. Where the project creates issues from specs, merging this PR into the main branch creates the issue and one sub-issue per slice on the app's board. Tell the person, and don't create those issues by hand. A spec without `app:` covers the whole repository and is skipped by that workflow: `create-pull-request` creates its `repo` issue and sub-issues itself when it opens the plan PR. The build starts after the merge.
 
 PR review will later compare the diff with this file. If the build departs from the plan, `plan.md` is updated in the same commit.
 

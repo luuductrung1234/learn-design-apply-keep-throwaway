@@ -43,7 +43,7 @@ Người duyệt, ngôn ngữ, khu vực nhạy cảm và nơi đặt tài liệ
 
 - Được phép tự tạo pull request, không cần hỏi, khi một tính năng hoặc bản sửa đã xong, qua kiểm tra và đã push.
 - Sau khi intent được nhận, và sau khi spec (kèm design, prototype) được duyệt: **hỏi** chủ repo có tạo PR không. Không tự tạo.
-- Sau khi plan được nhận: tạo PR plan, không cần hỏi. Merge PR này thì issue và sub-issue được tạo trên board. Chưa merge thì chưa build.
+- Sau khi plan được nhận: tạo PR plan, không cần hỏi. Merge PR này thì issue và sub-issue được tạo trên board. Phạm vi `repo` thì Claude tự tạo issue và sub-issue khi mở PR, không lên board. Chưa merge thì chưa build.
 - Luôn dùng skill `create-pull-request` (`.claude/skills/create-pull-request/`). Skill này cũng được phép tạo issue/sub-issue, nhãn và bật cài đặt tự xoá nhánh sau khi merge.
 - Không tự merge pull request.
 - CodeQL báo mức `error`, ESLint báo cảnh báo hoặc bài kiểm tra hỏng trên PR thì sửa ngay, không chờ nhắc. Check `Checks` xanh chưa đủ, vì cảnh báo ESLint không làm nó hỏng.

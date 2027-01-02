@@ -236,7 +236,7 @@ flowchart TD
     N --> H
 ```
 
-PR intent, spec và plan là PR giai đoạn: không tạo hay đóng issue. PR trước còn mở thì giai đoạn sau cập nhật luôn PR đó; đã merge thì dựng lại nhánh cùng tên từ `origin/main`.
+PR intent, spec và plan là PR giai đoạn: không tạo hay đóng issue. Ngoại lệ: spec không có `app:` (phạm vi `repo`) thì khi mở PR plan, skill `create-pull-request` tạo một issue `repo` và mỗi slice một sub-issue, không lên board. PR trước còn mở thì giai đoạn sau cập nhật luôn PR đó; đã merge thì dựng lại nhánh cùng tên từ `origin/main`.
 
 Mỗi bước nên chạy trong một phiên mới và đọc file của bước trước. `build-slice`, `split-work` và `grill-me-to-capture-intent` chỉ chạy khi chủ repo gõ lệnh.
 

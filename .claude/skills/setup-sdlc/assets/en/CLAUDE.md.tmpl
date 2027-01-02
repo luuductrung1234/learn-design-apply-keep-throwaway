@@ -45,7 +45,7 @@ Approvers, language, sensitive areas and where documents live are in `docs/sdlc-
 
 - You may create a pull request without asking when a feature or fix is done, checked and pushed.
 - After an intent is accepted, and after a spec (with its design and prototype) is approved: **ask** the repo owner whether to open a PR. Never open it without a yes.
-- After a plan is accepted: open the plan PR without asking. Merging it creates the issues and sub-issues on the board. No building before the merge.
+- After a plan is accepted: open the plan PR without asking. Merging it creates the issues and sub-issues on the board. For `repo` scope, Claude creates the issue and sub-issues itself when opening the PR; they do not go on a board. No building before the merge.
 - Always use the `create-pull-request` skill. It may also create issues, sub-issues and labels, and turn on automatic branch deletion after merge.
 - Never merge a pull request yourself.
 - Fix CodeQL `error` findings, lint warnings and failing tests on a PR at once, without being asked. A green `Checks` is not enough, because lint warnings may not fail it.
