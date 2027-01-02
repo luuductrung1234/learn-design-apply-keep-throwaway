@@ -6,11 +6,15 @@
 
 {{DESCRIPTION}}
 
-Mỗi thư mục có `index.html` (ngay trong đó hoặc trong `public/`) là một app riêng. `home/` là trang chủ liệt kê các app. Intent, spec và plan nằm ở `docs/specs/NNN-ten/`. Sơ đồ toàn bộ quy trình ở `docs/WORKFLOW.md`, đổi quy trình thì cập nhật sơ đồ.
+Mỗi thư mục có `index.html` (ngay trong đó hoặc trong `public/`) là một app riêng. `home/` là trang chủ liệt kê các app. Intent, spec và plan nằm ở `docs/specs/NNNNN-ten/`. Sơ đồ toàn bộ quy trình ở `docs/WORKFLOW.md`, đổi quy trình thì cập nhật sơ đồ.
 
 Trước khi sửa một app, đọc `README.md` của app đó.
 
 Quy tắc bổ sung cho Claude nằm ở `.claude/rules/`. Cấu hình Claude Project được ghi lại ở `.claude/claude-project.md`.
+
+## Claude Project mới
+
+Đang là thread của một Claude Project mà project memory còn trống thì dùng skill `onboard-project` trước, rồi mới làm việc được yêu cầu.
 
 ## Quy trình SDLC
 
@@ -60,7 +64,7 @@ Skill `follow-up-pr` ghi vào đây. Đọc trước khi viết code.
 - Đường dẫn tương đối (`style.css`, không phải `/style.css`), vì trang chạy dưới tên repo.
 - Mọi file nằm cạnh `index.html` đều được công khai khi deploy.
 - Các app chung một origin, nên mỗi app dùng khóa `localStorage` riêng.
-- Luật và logic để trong `engine.js`, không đụng tới giao diện.
+- Logic để trong `engine.js`, không đụng tới giao diện.
 - `<title>` và `<meta name="description">` của app là nội dung thẻ trên trang chủ.
 - Giữ dòng bản quyền ở đầu file, và thêm vào file mới như các file sẵn có.
 

@@ -48,8 +48,8 @@ const everywhere = [
   ['Trung Luu', '{{HOLDER}}'],
 ];
 const perFile = {
-  '.claude/skills/create-pull-request/SKILL.md': [['night-sushi-market', '{{APP}}'], ['luuductrung1234', '{{REVIEWER}}']],
-  '.claude/skills/follow-up-pr/SKILL.md': [['night-sushi-market, sửa điểm wasabi', '{{APP}}, sửa lỗi tính điểm']],
+  '.claude/skills/create-pull-request/SKILL.md': [['đổi luật chơi của', 'đổi hành vi của'], ['night-sushi-market', '{{APP}}'], ['luuductrung1234', '{{REVIEWER}}']],
+  '.claude/skills/follow-up-pr/SKILL.md': [['night-sushi-market, sửa điểm wasabi', '{{APP}}, sửa lỗi hiển thị']],
   '.github/PROJECTS.md': [['app: night-sushi-market', 'app: {{APP}}'], ['luuductrung1234', '{{OWNER}}']],
   'docs/WORKFLOW.md': [['night-sushi-market', '{{REPO}}-template']],
   'home/index.html': [
@@ -62,7 +62,7 @@ const perFile = {
   LICENSE: [['https://github.com/luuductrung1234', 'https://github.com/{{OWNER}}']],
 };
 // Chuỗi riêng của repo này, không được còn lại trong file mẫu.
-const forbidden = /luuductrung|Trung Luu|night-sushi|shaken-raft|unfound-galaxy|learn-design-apply|Keep or Throwaway/i;
+const forbidden = /luuductrung|Trung Luu|night-sushi|shaken-raft|unfound-galaxy|learn-design-apply|Keep or Throwaway|wasabi|luật chơi|người chơi/i;
 
 const read = (path) => readFileSync(join(root, path), 'utf8');
 const hash = (path) => createHash('sha256').update(read(path).replace(/\r/g, '')).digest('hex').slice(0, 16);

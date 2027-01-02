@@ -122,7 +122,7 @@ Kiểm tra lại sau mỗi sự kiện CI, comment, và sau mỗi lần push. PR
 - `npm run lint` không còn cảnh báo, CodeQL không còn cảnh báo mức `error`;
 - không còn thread chưa resolve.
 
-Sẵn sàng thì gọi tool `PushNotification` (tool phải nạp trước thì tìm bằng `ToolSearch`), một dòng dưới 200 ký tự: số PR, tên, và việc cần làm, ví dụ `PR #12 sẵn sàng merge: {{APP}}, sửa lỗi tính điểm`. Nhiều PR sẵn sàng cùng lúc thì gộp một thông báo.
+Sẵn sàng thì gọi tool `PushNotification` (tool phải nạp trước thì tìm bằng `ToolSearch`), một dòng dưới 200 ký tự: số PR, tên, và việc cần làm, ví dụ `PR #12 sẵn sàng merge: {{APP}}, sửa lỗi hiển thị`. Nhiều PR sẵn sàng cùng lúc thì gộp một thông báo.
 
 - Mỗi commit đầu nhánh chỉ báo một lần. Có commit mới và PR sẵn sàng lại thì báo lại.
 - Không có tool, hoặc tool trả lời là không gửi được, thì nói trong chat và cho biết push không tới.

@@ -4,11 +4,15 @@
 
 ## Repo này
 
-Mỗi thư mục có `index.html` (ngay trong đó hoặc trong `public/`) là một app riêng. `home/` là trang chủ liệt kê các app. Intent, spec và plan nằm ở `docs/specs/NNN-ten/`; spec cũ nằm ở `docs/superpowers/specs/`. Sơ đồ toàn bộ quy trình ở `docs/WORKFLOW.md`, đổi quy trình thì cập nhật sơ đồ.
+Mỗi thư mục có `index.html` (ngay trong đó hoặc trong `public/`) là một app riêng. `home/` là trang chủ liệt kê các app. Intent, spec và plan nằm ở `docs/specs/NNNNN-ten/`; spec cũ nằm ở `docs/superpowers/specs/`. Sơ đồ toàn bộ quy trình ở `docs/WORKFLOW.md`, đổi quy trình thì cập nhật sơ đồ.
 
 Trước khi sửa một app, đọc `README.md` của app đó.
 
 Quy tắc bổ sung cho Claude nằm ở `.claude/rules/`. Cấu hình Claude Project được ghi lại ở `.claude/claude-project.md`.
+
+## Claude Project mới
+
+Đang là thread của một Claude Project mà project memory còn trống thì dùng skill `onboard-project` trước, rồi mới làm việc được yêu cầu.
 
 ## Quy trình SDLC
 

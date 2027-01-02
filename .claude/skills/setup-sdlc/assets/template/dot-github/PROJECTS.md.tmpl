@@ -61,7 +61,7 @@ Workflow đọc spec ở hai nơi:
 
 | Nơi | File nào là spec | Dùng cho |
 |---|---|---|
-| `docs/specs/NNN-ten/` | chỉ `spec.md` (`intent.md`, `plan.md`, `design.md` bị bỏ qua) | spec mới, do skill `write-spec` tạo |
+| `docs/specs/NNNNN-ten/` | chỉ `spec.md` (`intent.md`, `plan.md`, `design.md` bị bỏ qua) | spec mới, do skill `write-spec` tạo |
 | `docs/superpowers/specs/` | mọi file `.md` nằm trực tiếp trong đó | spec cũ |
 
 Giữ spec cũ ở chỗ cũ: chuyển file sang chỗ mới thì issue mới được tạo.

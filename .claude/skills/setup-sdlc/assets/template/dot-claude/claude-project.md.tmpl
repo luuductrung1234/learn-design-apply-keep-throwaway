@@ -4,6 +4,33 @@
 
 Claude Project không đọc cài đặt của chính nó từ file trong repo. File này ghi lại những gì đang đặt trên claude.ai. Đổi cài đặt thì sửa file này trong cùng lúc.
 
+## Project mới tự nhận gì
+
+Tạo New Project tại https://claude.ai/code/projects (hoặc app desktop), thêm repo GitHub ở mục Context, rồi nhắn bất kỳ việc gì. Thư mục local tải lên Context chỉ là bản sao; muốn làm trên file ở máy thì dùng thread laptop (Work locally).
+
+| Thứ | Cách có |
+|---|---|
+| Ngữ cảnh, quy tắc, skill | Thread tự nạp từ repo |
+| Instructions, memory, tác vụ định kỳ | Thread đầu tiên chạy skill `onboard-project` (xem `CLAUDE.md`) |
+| Model mặc định, cloud environment, thông báo, Remote Control | Người dùng đặt tay, theo bảng dưới |
+
+## Chỉ người dùng đặt được
+
+Project: {{PROJECT_NAME}}, repo `{{OWNER}}/{{REPO}}`. Network, biến môi trường và setup script thuộc cloud environment. Connector và plugin thuộc tài khoản claude.ai. Project memory nằm trong Project.
+
+| Mục | Giá trị | Đường bấm |
+|---|---|---|
+| Model của coordinator và thread | Mặc định của tài khoản | Project settings > General |
+| Cloud environment | `Default`, không cần setup script hay biến môi trường | Project settings > Environment |
+| Thông báo | Bật cả khi thread làm xong một lượt | App desktop: menu của Project ở thanh bên > Notifications |
+| Chạy trên laptop | Bật Remote Control, chọn Work locally khi giao việc | Terminal: `claude remote-control` trong thư mục repo, hoặc dropdown Remote Control của app desktop |
+
+## Tác vụ định kỳ
+
+| Tên | Lịch | Việc |
+|---|---|---|
+| Không có | | |
+
 ## Nằm trong repo
 
 | File | Thread của Project trên cloud |
@@ -17,16 +44,6 @@ Nguồn: [Projects: What threads pick up from your repositories](https://code.cl
 ## MCP
 
 `.mcp.json` dùng cho Claude Code trên máy, thread chạy qua Remote Control và phiên cloud ngoài Project. Token đọc từ `.env` (git không theo dõi). Kiểm tra kết nối bằng `/mcp`.
-
-## Chỉ đặt được trên claude.ai (Project settings)
-
-| Cài đặt | Giá trị |
-|---|---|
-| Tên | {{PROJECT_NAME}} |
-| Repo | `{{OWNER}}/{{REPO}}` |
-| Cloud environment | `Default`, không cần setup script |
-| Tác vụ định kỳ | Không có |
-| Project instructions | Xem bên dưới |
 
 ## Project instructions
 

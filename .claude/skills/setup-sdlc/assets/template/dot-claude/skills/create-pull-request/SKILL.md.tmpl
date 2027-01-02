@@ -26,7 +26,7 @@ Repo này công khai: không đưa khóa bí mật, thông tin cá nhân hay đ�
    | Phạm vi | Ví dụ | Tên dùng cho nhãn và tiêu đề | Projects board |
    |---|---|---|---|
    | Cả repo: áp dụng chung cho mọi app | quy tắc làm việc, skill, CI, quy ước code chung | `repo` | Không lên board |
-   | Một app nhất định | đổi luật chơi của `{{APP}}` | tên thư mục của app (`home` cho trang chủ) | Workflow đưa lên board của app đó |
+   | Một app nhất định | đổi hành vi của `{{APP}}` | tên thư mục của app (`home` cho trang chủ) | Workflow đưa lên board của app đó |
 
    - Yêu cầu chung vẫn là cả repo dù phải sửa file trong từng app: tạo một issue `repo`, không tách theo app.
    - Quy tắc hay tài liệu nằm ở file chung nhưng chỉ nói về một app thì thuộc app đó.
@@ -54,7 +54,7 @@ Mỗi issue mang một nhãn phạm vi (tên app hoặc `repo`), và issue mang 
 
 ## 3. Tạo issue nếu chưa có
 
-1. Tìm intent hoặc spec của công việc: `git ls-files docs`, rồi đọc file có liên quan (spec mới nằm ở `docs/specs/NNN-ten/`, spec cũ ở `docs/superpowers/specs/`).
+1. Tìm intent hoặc spec của công việc: `git ls-files docs`, rồi đọc file có liên quan (spec mới nằm ở `docs/specs/NNNNN-ten/`, spec cũ ở `docs/superpowers/specs/`).
 2. Kiểm tra nhãn phạm vi (tên app hoặc `repo`) đã có chưa, chưa có thì tạo:
    ```bash
    gh api repos/{owner}/{repo}/labels/<nhãn> || gh api repos/{owner}/{repo}/labels -f name=<nhãn> -f color=ededed

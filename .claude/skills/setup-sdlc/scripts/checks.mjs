@@ -120,7 +120,7 @@ function mcp({ config: c }) {
 function claudeCode() {
   const hook = JSON.stringify(json(read('.claude/settings.json'))?.hooks?.SessionStart ?? []);
   const tokens = json(read('.claude/tokens.json'))?.tokens ?? [];
-  const skills = ['capture-intent', 'write-spec', 'write-plan', 'build-slice', 'change-requirement', 'create-pull-request', 'follow-up-pr', 'split-work', 'grill-me-to-capture-intent'];
+  const skills = ['capture-intent', 'write-spec', 'write-plan', 'build-slice', 'change-requirement', 'create-pull-request', 'follow-up-pr', 'split-work', 'grill-me-to-capture-intent', 'onboard-project'];
   const checked = run('node', ['.claude/scripts/check-tokens.mjs']);
   return [
     auto('hook kiểm tra token', hook.includes('check-tokens.mjs')),
@@ -243,7 +243,9 @@ function claudeProject({ config: c }) {
     probe(c, 'laptop'),
     manual('project', `Đã tạo Claude Project tại https://claude.ai/code/projects và thêm repo ${c.owner}/${c.repo}`),
     manual('github-app', 'Claude GitHub App được cấp quyền cho repo này (https://github.com/settings/installations). Token người dùng không đọc được danh sách này.'),
-    manual('instructions', 'Đã dán Project instructions từ .claude/claude-project.md vào Project settings > General. Claude không đọc được cài đặt của Project.'),
+    manual('onboarding', 'Thread đầu tiên của Project đã chạy skill onboard-project và báo cáo mục đã đặt, mục còn chờ.'),
+    manual('instructions', 'Project settings > General > Project instructions khớp khối chữ trong .claude/claude-project.md. Claude không đọc được cài đặt của Project.'),
+    manual('ui-settings', 'Đã đặt model, cloud environment, thông báo và Remote Control theo bảng "Chỉ người dùng đặt được" trong .claude/claude-project.md.'),
   ];
 }
 

@@ -8,7 +8,7 @@ const env = process.env;
 const api = env.GITHUB_API_URL || 'https://api.github.com';
 const graphqlUrl = env.GITHUB_GRAPHQL_URL || 'https://api.github.com/graphql';
 const repo = env.GITHUB_REPOSITORY;
-// Spec mới: docs/specs/NNN-ten/spec.md. Thư mục đó còn có intent.md, plan.md, không phải spec.
+// Spec mới: docs/specs/NNNNN-ten/spec.md. Thư mục đó còn có intent.md, plan.md, không phải spec.
 // Spec cũ: file .md nằm trực tiếp trong docs/superpowers/specs/.
 const specDir = 'docs/specs';
 const oldSpecDir = 'docs/superpowers/specs';

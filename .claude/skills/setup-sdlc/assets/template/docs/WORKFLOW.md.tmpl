@@ -50,6 +50,8 @@ flowchart TD
     W -- không --> Q[Không nhắc gì]
     R --> X[Đọc CLAUDE.md, AGENTS.md, .claude/rules và README của app]
     Q --> X
+    X --> O{"Thread của Claude Project, memory còn trống?"}
+    O -- có --> OB["onboard-project: instructions, memory, tác vụ định kỳ, liệt kê mục phải bấm tay"]
 ```
 
 Claude dùng GitHub qua GitHub MCP ([`.mcp.json`](../.mcp.json), token `GITHUB_PAT` trong `.env`) hoặc `gh`, tuỳ nơi chạy. Xem [`.claude/claude-project.md`](../.claude/claude-project.md).
@@ -110,7 +112,7 @@ sequenceDiagram
     participant GH as GitHub
     participant WF as Projects board
     participant BD as GitHub Projects
-    Dev->>GH: push docs/specs/NNN-ten/spec.md (hoặc spec cũ)
+    Dev->>GH: push docs/specs/NNNNN-ten/spec.md (hoặc spec cũ)
     GH->>WF: sự kiện push
     WF->>WF: đọc app, tiêu đề, mục Tasks
     alt không có app

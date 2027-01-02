@@ -54,7 +54,7 @@ Mỗi issue mang một nhãn phạm vi (tên app hoặc `repo`), và issue mang 
 
 ## 3. Tạo issue nếu chưa có
 
-1. Tìm intent hoặc spec của công việc: `git ls-files docs`, rồi đọc file có liên quan (spec mới nằm ở `docs/specs/NNN-ten/`, spec cũ ở `docs/superpowers/specs/`).
+1. Tìm intent hoặc spec của công việc: `git ls-files docs`, rồi đọc file có liên quan (spec mới nằm ở `docs/specs/NNNNN-ten/`, spec cũ ở `docs/superpowers/specs/`).
 2. Kiểm tra nhãn phạm vi (tên app hoặc `repo`) đã có chưa, chưa có thì tạo:
    ```bash
    gh api repos/{owner}/{repo}/labels/<nhãn> || gh api repos/{owner}/{repo}/labels -f name=<nhãn> -f color=ededed

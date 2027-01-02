@@ -47,7 +47,7 @@ export function fill(text, config) {
 }
 
 const SMOKE = 'docs/smoke-spec.md';
-export const smokePath = 'docs/specs/000-setup-smoke/spec.md';
+export const smokePath = 'docs/specs/00000-setup-smoke/spec.md';
 
 function targetOf(template, app) {
   const path = template.replace(/\.tmpl$/, '').replace(/(^|\/)dot-/g, '$1.');
