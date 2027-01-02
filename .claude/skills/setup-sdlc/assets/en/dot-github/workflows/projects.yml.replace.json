@@ -1,0 +1,18 @@
+[
+  [
+    "# Đồng bộ GitHub Projects theo .github/projects.json. Hướng dẫn: .github/PROJECTS.md",
+    "# Syncs GitHub Projects from .github/projects.json. Guide: .github/PROJECTS.md"
+  ],
+  [
+    "# comment yêu cầu tạo board",
+    "# comment asking for a board to be created"
+  ],
+  [
+    "# PR từ fork không có secret và không được đụng tới board.",
+    "# PRs from forks have no secrets and must not touch boards."
+  ],
+  [
+    "# Chạy lần lượt, kẻo tạo trùng issue hoặc board. queue: max giữ mọi lượt đang chờ.",
+    "# Run one at a time to avoid duplicate issues or boards. queue: max keeps every pending run."
+  ]
+]

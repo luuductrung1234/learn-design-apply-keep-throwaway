@@ -7,7 +7,7 @@ description: Tạo hoặc cập nhật pull request cho nhánh hiện tại, gá
 
 Gọi GitHub bằng REST (`gh api`, với `{owner}/{repo}` để `gh` tự điền), vì phiên cloud không dùng được GraphQL. Skill không đụng tới Projects board: workflow `Projects board` lo việc đó theo nhãn của issue.
 
-Repo này công khai: không đưa khóa bí mật, thông tin cá nhân hay đường dẫn trên máy vào PR và issue.
+Repo công khai thì không đưa khóa bí mật, thông tin cá nhân hay đường dẫn trên máy vào PR và issue.
 
 ## 1. Chuẩn bị
 
@@ -54,7 +54,7 @@ Mỗi issue mang một nhãn phạm vi (tên app hoặc `repo`), và issue mang 
 
 ## 3. Tạo issue nếu chưa có
 
-1. Tìm intent hoặc spec của công việc: `git ls-files docs`, rồi đọc file có liên quan (spec mới nằm ở `docs/specs/NNNNN-ten/`, spec cũ ở `docs/superpowers/specs/`).
+1. Tìm intent hoặc spec của công việc: `git ls-files docs`, rồi đọc file có liên quan (spec nằm ở `docs/specs/NNNNN-ten/`).
 2. Kiểm tra nhãn phạm vi (tên app hoặc `repo`) đã có chưa, chưa có thì tạo:
    ```bash
    gh api repos/{owner}/{repo}/labels/<nhãn> || gh api repos/{owner}/{repo}/labels -f name=<nhãn> -f color=ededed
@@ -152,4 +152,4 @@ Tạo hoặc cập nhật PR xong thì dùng skill `follow-up-pr` để theo dõ
 
 Trả về: link PR, link issue, người review hoặc assignee, phạm vi đã đánh giá (cả repo hay app nào) và nhãn của issue và PR, nhánh có tự xoá sau khi merge không, và mục checklist nào còn trống. Bước nào không làm được thì nói rõ.
 
-Không tự merge: merge vào `main` là deploy ngay.
+Không tự merge: merge vào `main` có thể deploy ngay.

@@ -326,7 +326,10 @@ function handover({ config: c }) {
   ];
 }
 
+const language = ({ config: c }) => [auto('ngôn ngữ / language', ['vi', 'en'].includes(c.language), 'chạy: setup.mjs language vi|en')];
+
 export const STEPS = [
+  ['language', 'Ngôn ngữ / Language', language],
   ['tools', 'Công cụ trên máy', tools],
   ['config', 'Chọn tracker và hồ sơ dự án', config],
   ['repo', 'Repo GitHub', repo],

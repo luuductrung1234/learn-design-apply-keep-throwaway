@@ -1,0 +1,38 @@
+<!-- Copyright (c) {{YEAR}} {{HOLDER}}. All rights reserved. See LICENSE in the repository. -->
+
+# Project profile
+
+The SDLC skills read this file.
+
+## Project
+
+- Name: {{REPO}}
+- What it does, and for whom: {{DESCRIPTION}}
+- Kind: STACK: describe the kind of application and where it runs, then remove the word STACK
+- An "app" (`app:` in a spec): a name in `apps` of `.github/projects.json`
+
+## Who decides
+
+| Decision | Who |
+|---|---|
+| Accept an intent, approve a spec, accept a plan | {{REVIEWER}}, stated in chat |
+| Review and merge PRs | {{REVIEWER}} |
+| Release | As set in "deploy" in `.github/sdlc.json` |
+
+For high risk work the "technical approver" is also {{REVIEWER}}; change this line if someone else holds that role.
+
+## Sensitive areas (always the high-risk lane)
+
+- Secrets, tokens and GitHub Actions workflows with write access
+- Repo permissions, rulesets and deploy configuration
+- Stored user data, when its format or schema changes
+- Collecting personal data or calling external services
+
+## Conventions
+
+- Language of intents, specs and plans: {{LANGUAGE}}. Keep the `## Tasks` heading, the `REQ-`, `NFR-`, `AC-` codes and the status values as they are
+- Technology, run and check commands: see `CLAUDE.md`
+- Feature codes (`NNNNN`, shared by intent, spec and plan), slices (`S00001`) and ADRs have 5 digits, starting at `00001`. The trailing number of `REQ-`, `NFR-`, `AC-` is unchanged, for example `REQ-00001-01`
+- Intent, spec, plan: `docs/specs/NNNNN-name/`
+- Issues: created by the `Projects board` workflow from `spec.md`, see `.github/PROJECTS.md`
+- Dedicated policy skills (security, API, UX): none yet. Apply `CLAUDE.md` and `.claude/rules/`

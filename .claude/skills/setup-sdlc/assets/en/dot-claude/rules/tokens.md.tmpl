@@ -1,0 +1,8 @@
+# Access tokens
+
+The list of tokens and their expiry dates is in `.claude/tokens.json`. That file is public: record only the name, where it is stored and the expiry date, never the value.
+
+- When you add, change or remove a token (`.env`, `.env.example`, a GitHub Actions secret or elsewhere), update the list in the same PR.
+- At the start of each working session, in the first reply, tell the repo owner which tokens have expired, have `warnDays` days or fewer left, or have no known date. If there is none, say nothing.
+- The `SessionStart` hook in `.claude/settings.json` does this. If you see no hook output (for example a cloud Project thread), run `node .claude/scripts/check-tokens.mjs`.
+- Do not create a daily notification or scheduled task for this.

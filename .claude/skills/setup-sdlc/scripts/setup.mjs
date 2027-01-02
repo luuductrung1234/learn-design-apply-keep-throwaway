@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Trung Luu. All rights reserved. See LICENSE in the repository.
 // Trợ lý thiết lập SDLC. Chạy ở thư mục gốc của repo đang thiết lập: node <skill>/scripts/setup.mjs <lệnh>
+//   language vi|en                  chọn ngôn ngữ, việc đầu tiên phải làm
 //   status                          các bước và bước tiếp theo
 //   catalog                         tracker và MCP để chọn
 //   config key=value ...            ghi lựa chọn
@@ -9,7 +10,7 @@
 //   confirm <bước> <mã> <ghi chú>   ghi xác nhận của developer cho mục máy không kiểm tra được
 //   probe-prompt cloud|laptop       câu lệnh để dán vào thread của Claude Project
 import { randomBytes } from 'node:crypto';
-import { catalog, gh, json, loadState, read, render, run, saveState, smokePath, smokeSpec, stack, write } from './lib.mjs';
+import { catalog, gh, json, LANGUAGES, loadState, read, render, run, saveState, smokePath, smokeSpec, stack, write } from './lib.mjs';
 import { findBoard, statusField, STATUSES, STEPS } from './checks.mjs';
 
 const [command, ...args] = process.argv.slice(2);
@@ -19,14 +20,27 @@ const done = (id) => state.steps[id]?.done === true;
 const stop = (message) => { console.log(message); process.exit(1); };
 const stepOf = (id) => STEPS.find((s) => s.id === id) ?? stop(`Không có bước "${id}". Xem: setup.mjs status`);
 
+const CHOOSE = 'Chọn ngôn ngữ trước / Choose a language first: setup.mjs language vi|en';
+
+function setLanguage([code]) {
+  if (!Object.hasOwn(LANGUAGES, code ?? '')) stop(CHOOSE);
+  if (config.language && config.language !== code && done('scaffold')) stop('File đã được tạo bằng ngôn ngữ cũ, không đổi được nữa / Files already exist in the other language.');
+  config.language = code;
+  state.steps.language = { done: true, checkedAt: new Date().toISOString(), confirmed: {} };
+  saveState(state);
+  console.log(`✔ ${LANGUAGES[code]}`);
+}
+
 function status() {
+  if (!config.language) console.log(`${CHOOSE}\n`);
   STEPS.forEach((step, i) => console.log(`${done(step.id) ? '✓' : '○'} ${i + 1}. ${step.id}: ${step.title}`));
   const next = STEPS.find((s) => !done(s.id));
   console.log(next ? `\nBước tiếp theo: ${next.id}` : '\nĐã xong mọi bước.');
 }
 
 function setConfig() {
-  const ALLOWED = ['tracker', 'tasks', 'owner', 'repo', 'visibility', 'projectName', 'description', 'holder', 'year', 'app', 'reviewer', 'language', 'mcps'];
+  if (!config.language) stop(CHOOSE);
+  const ALLOWED = ['tracker', 'tasks', 'owner', 'repo', 'visibility', 'projectName', 'description', 'holder', 'year', 'app', 'reviewer', 'mcps'];
   for (const pair of args) {
     const at = pair.indexOf('=');
     const key = pair.slice(0, at);
@@ -166,6 +180,7 @@ function probePrompt([kind]) {
 }
 
 const commands = {
+  language: () => setLanguage(args),
   status,
   catalog: () => console.log(JSON.stringify(catalog, null, 2)),
   config: setConfig,

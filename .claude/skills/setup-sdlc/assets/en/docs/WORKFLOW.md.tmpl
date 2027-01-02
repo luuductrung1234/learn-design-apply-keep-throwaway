@@ -1,0 +1,65 @@
+<!-- Copyright (c) {{YEAR}} {{HOLDER}}. All rights reserved. See LICENSE in the repository. -->
+
+# Repo workflow
+
+When the workflow changes, update the diagrams in the same PR.
+
+## Overview
+
+```mermaid
+flowchart TD
+    A([Request]) --> B[Claude reads CLAUDE.md and rules]
+    B --> C{Which lane?}
+    C -- "standard, high risk" --> D["capture-intent, write-spec, write-plan, build-slice"]
+    C -- fast --> E[fix or chore branch]
+    D --> F[Change code, run checks, push]
+    E --> F
+    F --> G[Open a PR with create-pull-request]
+    G --> H["CI: Lint, Unit tests, E2E tests, CodeQL, Projects board"]
+    H --> I{Checks pass and no open thread?}
+    I -- no --> J[follow-up-pr fixes and replies]
+    J --> H
+    I -- yes --> K([Approver reviews and merges])
+    K --> L["Deploy as set in .github/sdlc.json (if any)"]
+    K --> M[Issue moves to In review or Done]
+```
+
+## Starting a Claude session
+
+```mermaid
+flowchart TD
+    S([Session starts]) --> T[check-tokens.mjs reports tokens about to expire]
+    T --> O{"Claude Project thread with empty memory?"}
+    O -- yes --> OB[onboard-project]
+    O -- no --> X[Read CLAUDE.md, rules, the app's README]
+    OB --> X
+```
+
+## From spec to issues on the board
+
+```mermaid
+sequenceDiagram
+    participant Dev
+    participant GH as GitHub
+    participant WF as Projects board
+    participant BD as GitHub Projects
+    Dev->>GH: push docs/specs/NNNNN-name/spec.md
+    GH->>WF: push event
+    WF->>GH: create the parent issue and one sub-issue per task
+    WF->>BD: create the app's board if missing, set Backlog
+```
+
+## Issue status
+
+```mermaid
+stateDiagram-v2
+    state "In progress" as P
+    state "In review" as R
+    [*] --> Backlog
+    Backlog --> P: PR mentioning the issue is opened
+    P --> R: PR with Part of or Refs is merged
+    R --> P: another PR mentioning the issue is opened
+    P --> Done: PR with Closes is merged
+    R --> Done: issue is closed
+    Done --> [*]
+```

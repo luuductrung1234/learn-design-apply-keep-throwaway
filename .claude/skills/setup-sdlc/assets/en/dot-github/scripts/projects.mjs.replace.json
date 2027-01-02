@@ -1,0 +1,242 @@
+[
+  [
+    "Thực thi các luật trong .github/projects.json lên GitHub Projects. Chạy bởi .github/workflows/projects.yml.",
+    "Applies the rules in .github/projects.json to GitHub Projects. Run by .github/workflows/projects.yml."
+  ],
+  [
+    "App mới chưa có board thì tạo board; không tạo được thì báo lỗi và comment yêu cầu tạo tay.",
+    "A new app without a board gets one; if that fails, report it and comment asking for a manual one."
+  ],
+  [
+    "Issue và nhãn dùng GITHUB_TOKEN. Board dùng PROJECTS_TOKEN, vì GITHUB_TOKEN không truy cập được Projects.",
+    "Issues and labels use GITHUB_TOKEN. Boards use PROJECTS_TOKEN, because GITHUB_TOKEN cannot access Projects."
+  ],
+  [
+    "Spec mới: docs/specs/NNNNN-ten/spec.md. Thư mục đó còn có intent.md, plan.md, không phải spec.",
+    "Specs: docs/specs/NNNNN-name/spec.md. That folder also holds intent.md and plan.md, which are not specs."
+  ],
+  [
+    "Spec cũ: file .md nằm trực tiếp trong docs/superpowers/specs/.",
+    "Older specs: .md files directly in docs/superpowers/specs/."
+  ],
+  [
+    "Bản sao giữ field, cột Status, view và workflow của board mẫu, trừ Auto-add.",
+    "A copy keeps the template board's fields, Status column, views and workflows, except Auto-add."
+  ],
+  [
+    "Thêm một mục đã có trên board thì GitHub trả về chính mục đó.",
+    "Adding an item already on the board makes GitHub return that item."
+  ],
+  [
+    "App là thư mục có index.html, ngay trong đó hoặc trong public/. Tên không phải app thì không có board.",
+    "An app is a folder with index.html, directly or in public/. A name that is not an app gets no board."
+  ],
+  [
+    "Khai báo \"apps\" trong projects.json thì dùng danh sách đó, cho repo có app không nhận ra được qua thư mục.",
+    "When projects.json declares \"apps\", that list is used, for repos whose apps cannot be told from folders."
+  ],
+  [
+    "Tên app lấy từ thư mục và từ \"app:\" của spec, vì spec thường có trước code.",
+    "App names come from folders and from specs' \"app:\", because a spec usually exists before the code."
+  ],
+  [
+    "// board đang mở của owner",
+    "// the owner's open boards"
+  ],
+  [
+    "Chưa có secret PROJECTS_TOKEN.",
+    "The PROJECTS_TOKEN secret is missing."
+  ],
+  [
+    "Board dùng được thì thêm vào boards. Thiếu field hoặc cột Status thì báo lỗi.",
+    "A usable board goes into boards. A missing Status field or option is an error."
+  ],
+  [
+    "Board \"${name}\" không có field Status dạng chọn một.",
+    "Board \"${name}\" has no single-select Status field."
+  ],
+  [
+    "Board \"${name}\": Status gồm ${names}.",
+    "Board \"${name}\": Status has ${names}."
+  ],
+  [
+    "Board \"${name}\" thiếu Status \"${status}\". Đang có: ${names}.",
+    "Board \"${name}\" lacks Status \"${status}\". It has: ${names}."
+  ],
+  [
+    "Bỏ qua phần board. Xem .github/PROJECTS.md.",
+    "Skipping boards. See .github/PROJECTS.md."
+  ],
+  [
+    "Không đọc được board: ${error.message}",
+    "Could not read boards: ${error.message}"
+  ],
+  [
+    "không thấy board mẫu \"${config.template}\"",
+    "template board \"${config.template}\" not found"
+  ],
+  [
+    "Đã tạo board \"${name}\" từ mẫu \"${config.template}\": ${project.url}",
+    "Created board \"${name}\" from template \"${config.template}\": ${project.url}"
+  ],
+  [
+    "Liên kết chỉ để board hiện ở tab Projects của repo, nên hỏng cũng không sao.",
+    "Linking only makes the board show in the repo's Projects tab, so a failure is harmless."
+  ],
+  [
+    "Chưa liên kết được board \"${name}\" với repo: ${error.message}",
+    "Could not link board \"${name}\" to the repo: ${error.message}"
+  ],
+  [
+    "// mỗi app chỉ thử tạo và báo một lần trong một lượt chạy",
+    "// each app is tried and reported once per run"
+  ],
+  [
+    "Trả về board của app, tạo nếu chưa có. Không có được thì báo lỗi và comment vào PR hoặc issue.",
+    "Returns the app's board, creating it if missing. If there is none, report it and comment on the PR or issue."
+  ],
+  [
+    "Không tạo được board: ${error.message}",
+    "Could not create the board: ${error.message}"
+  ],
+  [
+    "App \"${name}\" chưa có board. ${reason}",
+    "App \"${name}\" has no board. ${reason}"
+  ],
+  [
+    "#tạo-board-bằng-tay",
+    "#creating-a-board-by-hand"
+  ],
+  [
+    "### Cần tạo board cho app",
+    "### A board is needed for app"
+  ],
+  [
+    "Workflow **Projects board** không tự tạo được board này.",
+    "The **Projects board** workflow could not create this board."
+  ],
+  [
+    "Hãy tạo board tên \\`${name}\\` của \\`${config.owner}\\` theo [hướng dẫn](${guide}), rồi chạy lại job đã hỏng (**Re-run failed jobs**).",
+    "Please create a board named \\`${name}\\` owned by \\`${config.owner}\\` following [the guide](${guide}), then run the failed job again (**Re-run failed jobs**)."
+  ],
+  [
+    "Không có PR nào để comment yêu cầu tạo board \"${name}\".",
+    "No PR to comment on asking for board \"${name}\"."
+  ],
+  [
+    "Comment vào #${number} yêu cầu tạo board \"${name}\".",
+    "Commented on #${number} asking for board \"${name}\"."
+  ],
+  [
+    "Không comment được vào #${number}: ${error.message}",
+    "Could not comment on #${number}: ${error.message}"
+  ],
+  [
+    "PR của lượt chạy này. Khi push thì tìm PR đang mở của nhánh.",
+    "The PRs of this run. On push, find the branch's open PR."
+  ],
+  [
+    "Không tìm được PR của nhánh: ${error.message}",
+    "Could not find the branch's PR: ${error.message}"
+  ],
+  [
+    "// loadBoards đã báo lỗi",
+    "// loadBoards already reported it"
+  ],
+  [
+    "trên board \"${board.name}\".",
+    "on board \"${board.name}\"."
+  ],
+  [
+    "Đổi status trên các board đang chứa issue. Chưa nằm trên board nào thì chọn board theo nhãn trùng tên.",
+    "Changes the status on the boards holding the issue. If on none, pick the board by matching label."
+  ],
+  [
+    "#${issue.number} không thuộc board nào trong cấu hình.",
+    "#${issue.number} is on no configured board."
+  ],
+  [
+    "Spec → issue và sub-issue",
+    "Spec → issue and sub-issues"
+  ],
+  [
+    "Tạo #${issue.number} \"${issue.title}\".",
+    "Created #${issue.number} \"${issue.title}\"."
+  ],
+  [
+    "Issue mới, hoặc chưa có status (ví dụ lần trước thiếu token), thì đặt status ban đầu.",
+    "A new issue, or one without status (for example the token was missing before), gets the initial status."
+  ],
+  [
+    "Bỏ qua ${path}: không có \"app:\" ở đầu file.",
+    "Skipping ${path}: no \"app:\" at the top."
+  ],
+  [
+    "// 422: nhãn đã có",
+    "// 422: the label exists"
+  ],
+  [
+    "Tạo tự động từ spec: [${path}](${url})",
+    "Created from spec: [${path}](${url})"
+  ],
+  [
+    "Không đọc được board thì chỉ báo lỗi với app vừa có issue đầu tiên, vì app cũ có thể đã có board.",
+    "When boards cannot be read, only report apps getting their first issue; older apps may already have one."
+  ],
+  [
+    "Việc trong spec [${path}](${url}), thuộc #${parent.number}.",
+    "Task in spec [${path}](${url}), part of #${parent.number}."
+  ],
+  [
+    "Không gắn được #${child.number} làm sub-issue của #${parent.number}: ${error.message}",
+    "Could not attach #${child.number} as a sub-issue of #${parent.number}: ${error.message}"
+  ],
+  [
+    "Pull request và issue",
+    "Pull requests and issues"
+  ],
+  [
+    "\"Closes #1\" đóng issue khi merge. \"Part of #1\" và \"Refs #1\" chỉ liên kết.",
+    "\"Closes #1\" closes the issue on merge. \"Part of #1\" and \"Refs #1\" only link it."
+  ],
+  [
+    "Các nhánh đầu của regex nuốt comment và code, để \"#1\" trong đó không được tính.",
+    "The first regex alternatives swallow comments and code, so a \"#1\" inside them does not count."
+  ],
+  [
+    "App mới mà PR đem vào: thư mục có index.html được thêm, hoặc spec của app chưa có code.",
+    "New apps a PR brings: an added folder with index.html, or the spec of an app with no code yet."
+  ],
+  [
+    "Chuyển index.html trong cùng một app thì không phải app mới.",
+    "Moving index.html within one app is not a new app."
+  ],
+  [
+    "Repo khai báo \"apps\": PR sửa projects.json thì đảm bảo mọi app trong danh sách đã có board.",
+    "Repo with \"apps\": a PR editing projects.json makes sure every listed app has a board."
+  ],
+  [
+    "Push thêm commit chỉ để kiểm tra board, không đổi status của issue.",
+    "Pushing more commits only checks the boards; issue status is unchanged."
+  ],
+  [
+    "Khi merge, issue được \"Closes\" sẽ đóng và do luật issue_closed xử lý, nên không đụng tới ở đây.",
+    "On merge, \"Closes\" issues close and the issue_closed rule handles them, so they are left alone here."
+  ],
+  [
+    "Không có issue nào cần đổi status.",
+    "No issue needs a status change."
+  ],
+  [
+    "Không thấy issue #${number}.",
+    "Issue #${number} not found."
+  ],
+  [
+    "---------- Chạy ----------",
+    "---------- Run ----------"
+  ],
+  [
+    "Nhãn là tên app thì issue lên board của app đó. Nhãn khác, ví dụ \"repo\" hay \"bug\", bỏ qua.",
+    "A label that is an app name puts the issue on that board. Other labels, such as \"repo\" or \"bug\", are ignored."
+  ]
+]

@@ -1,0 +1,66 @@
+[
+  [
+    "Cảnh báo access token sắp hết hạn theo .claude/tokens.json. Không có gì cần báo thì không in gì.",
+    "Warns about access tokens about to expire, from .claude/tokens.json. Prints nothing when there is nothing to report."
+  ],
+  [
+    "Không bao giờ in giá trị token. Giá trị chỉ được gửi tới api.github.com để đọc ngày hết hạn.",
+    "Never prints a token value. A value is only sent to api.github.com to read its expiry date."
+  ],
+  [
+    "Ngày hết hạn đọc từ GitHub: 'YYYY-MM-DD', 'never', 'rejected', hoặc null nếu không hỏi được.",
+    "Expiry date read from GitHub: 'YYYY-MM-DD', 'never', 'rejected', or null if it could not be asked."
+  ],
+  [
+    "GitHub từ chối token (hết hạn hoặc bị thu hồi). Tạo lại tại",
+    "GitHub rejected the token (expired or revoked). Create a new one at"
+  ],
+  [
+    "ghi \"expires\": \"${live}\" vào .claude/tokens.json.",
+    "write \"expires\": \"${live}\" into .claude/tokens.json."
+  ],
+  [
+    "chưa biết ngày hết hạn. Xem tại ${renew} rồi ghi vào .claude/tokens.json",
+    "expiry date unknown. Look it up at ${renew} and write it into .claude/tokens.json"
+  ],
+  [
+    "đã hết hạn ngày ${date}",
+    "expired on ${date}"
+  ],
+  [
+    "hết hạn ngày ${date} (còn ${days} ngày)",
+    "expires on ${date} (${days} days left)"
+  ],
+  [
+    "Tạo lại tại ${renew}",
+    "Create a new one at ${renew}"
+  ],
+  [
+    "Token mới mà quên khai báo.",
+    "A new token that was not declared."
+  ],
+  [
+    "không có workflow",
+    "no workflows"
+  ],
+  [
+    "chưa khai báo trong .claude/tokens.json.",
+    "not declared in .claude/tokens.json."
+  ],
+  [
+    "Kiểm tra token: báo cho chủ repo các mục sau trong câu trả lời đầu tiên.",
+    "Token check: tell the repo owner the following in your first reply."
+  ],
+  [
+    "Lỗi của việc kiểm tra không được chặn phiên làm việc.",
+    "A failure of this check must not block the session."
+  ],
+  [
+    "Kiểm tra token không chạy được: ${error.name}. Xem .claude/tokens.json.",
+    "Token check could not run: ${error.name}. See .claude/tokens.json."
+  ],
+  [
+    " hoặc \"never\"",
+    " or \"never\""
+  ]
+]

@@ -1,0 +1,22 @@
+<!-- Copyright (c) {{YEAR}} {{HOLDER}}. All rights reserved. See LICENSE in the repository. -->
+
+# Getting started
+
+## Stakeholders
+
+| You want to | Do this |
+|---|---|
+| Suggest a feature or report a bug | Open an [issue](https://github.com/{{OWNER}}/{{REPO}}/issues/new). Describe the problem and the result you expect; you do not need to say how |
+| See progress | The board named after the app in [GitHub Projects](https://github.com/{{OWNER}}?tab=projects) (a private board needs access granted by its manager) |
+| Try it | The `deploy.url` address in [`.github/sdlc.json`](../.github/sdlc.json), if the project is deployed |
+
+Cards move through `Backlog` → `In progress` → `In review` → `Done`.
+
+## Developers
+
+1. Clone the repo, install Node.js 22 (used by the workflow tooling), then run `node .github/scripts/run.mjs setup`.
+2. Run `cp .env.example .env` and fill in `GITHUB_PAT` (your own token). Never paste a token into a chat.
+3. Open Claude Code in the repo, accept the folder trust and the MCP servers, and check them with `/mcp`.
+4. Say what you want done. A new feature goes `/capture-intent` → `/write-spec` → `/write-plan` → `/build-slice`. For bug fixes and small tasks, just ask.
+
+Approvers and sensitive areas are listed in [sdlc-profile.md](sdlc-profile.md).

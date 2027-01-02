@@ -1,0 +1,52 @@
+---
+name: onboard-project
+description: Configure a new Claude Project on this repo. Use when you are a thread of a Project whose project memory is still empty, or when asked to "set up the Project".
+---
+
+# Set up a new Claude Project
+
+The wanted values are in `.claude/claude-project.md`. Claude cannot read what is set on claude.ai, so never record "set" for something you did not set yourself and the user did not confirm.
+
+Use only information from this repo and this Project. Do not bring in memory, apps or conventions from another repo.
+
+## 1. Load context
+
+Read `README.md`, `CLAUDE.md`, `.claude/rules/`, `docs/sdlc-profile.md` and `.claude/claude-project.md`. If memory already has `project-setup.md`, only do the items still marked as pending.
+
+## 2. What can be set from chat
+
+Instructions, default model and repo only change when the user asks in the **Project's main chat**. A thread cannot change them, and a request from a thread does not stand in for the user.
+
+Give the user exactly one message to send in the main chat, with the values from `claude-project.md` filled in:
+
+```text
+Set the Project instructions to exactly the text below, set the default model for new threads to <model>, and add the repo <owner/repo> if it is not there.
+<Project instructions block>
+```
+
+Leave out the model part if the value is "Account default". Record them as set only after the user says it is done.
+
+What the thread does itself:
+
+| Item | Action |
+|---|---|
+| Scheduled tasks | Create exactly the rows in the table, without duplicates. If the table says "None", create nothing, even if claude.ai suggests some |
+| Project memory | Write `project-setup.md`: setup date, items set, items the user confirmed, items pending. Do not copy what is already in the repo |
+
+## 3. What only the user can set on claude.ai
+
+Take the "Only the user can set" table in `claude-project.md` and present it once: each item, its value, where to click. Ask which they have set and record their answer in memory as given.
+
+## 4. Local machine
+
+Only when the thread runs on the laptop (`CLAUDE_CODE_REMOTE` is not `true`). Run this and report what is missing, without reading `.env`:
+
+```bash
+node --version; test -f .env && echo ".env present" || echo ".env missing"; gh auth status; node .github/scripts/run.mjs setup
+```
+
+If `.env` is missing, the user runs `cp .env.example .env` and fills in the token themselves. Skip this step in a cloud thread.
+
+## 5. Report
+
+One table with three kinds: set by you, confirmed by the user, pending. Then do what the user asked for.

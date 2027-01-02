@@ -1,0 +1,10 @@
+[
+  [
+    "# Chạy trên mỗi PR. Lệnh nằm ở .github/sdlc.json. Không đổi tên ba job.",
+    "# Runs on every PR. The commands are in .github/sdlc.json. Do not rename the three jobs."
+  ],
+  [
+    "# STACK: thêm bước cài toolchain của dự án (setup-python, setup-java, ...), rồi xoá dòng này.",
+    "# STACK: add the step that installs the project's toolchain (setup-python, setup-java, ...), then delete this line."
+  ]
+]

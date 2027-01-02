@@ -1,0 +1,61 @@
+<!-- Copyright (c) {{YEAR}} {{HOLDER}}. All rights reserved. See LICENSE in the repository. -->
+
+# Claude Project settings
+
+A Claude Project does not read its own settings from files in the repo. This file records what is set on claude.ai. When you change a setting, change this file at the same time.
+
+## What a new Project picks up by itself
+
+Create a New Project at https://claude.ai/code/projects (or in the desktop app), add the GitHub repo under Context, then send any task. A local folder uploaded to Context is only a copy; to work on the files on your machine, use a laptop thread (Work locally).
+
+| Item | How it gets there |
+|---|---|
+| Context, rules, skills | Threads load them from the repo |
+| Memory, scheduled tasks | The first thread runs the `onboard-project` skill (see `CLAUDE.md`) |
+| Instructions, default model for new threads, repo | The user asks in the Project's main chat, with the message `onboard-project` writes |
+| Coordinator model, cloud environment, notifications, Remote Control | The user sets them by hand, as in the table below |
+
+Changing instructions and model from the main chat has not been tried on a new Project.
+
+## Only the user can set
+
+Project: {{PROJECT_NAME}}, repo `{{OWNER}}/{{REPO}}`. Network, environment variables and setup script belong to the cloud environment. Connectors and plugins belong to the claude.ai account. Project memory lives in the Project.
+
+| Item | Value | Where to click |
+|---|---|---|
+| Default model for new threads | Account default | Ask in the main chat, or Project settings > General |
+| Coordinator model | Account default | Project settings > General |
+| Cloud environment | `Default`. STACK: record the setup script and environment variables if the project needs them, then remove the word STACK | Project settings > Environment |
+| Notifications | On, including when a thread finishes a turn | Desktop app: the Project's sidebar menu > Notifications |
+| Run on the laptop | Turn on Remote Control and choose Work locally when assigning work | Terminal: `claude remote-control` in the repo folder, or the Remote Control dropdown in the desktop app |
+
+## Scheduled tasks
+
+| Name | Schedule | Task |
+|---|---|---|
+| None | | |
+
+## Kept in the repo
+
+| File | Project thread in the cloud |
+|---|---|
+| `CLAUDE.md`, `AGENTS.md`, `.claude/rules/`, `.claude/skills/` | Loaded |
+| `.claude/settings.json` | `hooks`, permissions and `env` are not applied |
+| `.mcp.json` | Not loaded |
+
+Source: [Projects: What threads pick up from your repositories](https://code.claude.com/docs/en/claude-projects#what-threads-pick-up-from-your-repositories).
+
+## MCP
+
+`.mcp.json` serves Claude Code on a machine, threads running over Remote Control and cloud sessions outside a Project. Tokens are read from `.env` (not tracked by git). Check connections with `/mcp`.
+
+## Project instructions
+
+Paste this into **Project settings > General > Project instructions**:
+
+```text
+- Reply in {{LANGUAGE}}.
+- Follow CLAUDE.md, AGENTS.md and .claude/rules/ in the repo.
+- To change a rule, edit it in the repo through a pull request.
+- By default run every new thread on the developer's laptop, in the local folder of this repo. Use the cloud only when the laptop is asleep, disconnected or the app is closed.
+```

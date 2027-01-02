@@ -7,7 +7,17 @@ disable-model-invocation: true
 
 # Thiết lập AI SDLC cho một repo
 
-Dẫn developer đi từ thư mục trống tới lúc họ và stakeholder bắt đầu dự án được. Nói bằng ngôn ngữ developer đang dùng, mỗi lần một bước.
+Dẫn developer đi từ thư mục trống tới lúc họ và stakeholder bắt đầu dự án được, mỗi lần một bước.
+
+## Ngôn ngữ / Language
+
+**Việc đầu tiên, trước mọi lệnh khác:** nếu `.claude/sdlc-setup.json` chưa có `config.language`, hỏi bằng công cụ hỏi, viết cả hai thứ tiếng: "Bạn muốn dùng ngôn ngữ nào? / Which language do you want to use?" với hai lựa chọn `Tiếng Việt` và `English`. Không tự chọn theo ngôn ngữ developer đang gõ. Rồi ghi:
+
+```bash
+node "${CLAUDE_SKILL_DIR}/scripts/setup.mjs" language vi   # hoặc en
+```
+
+Từ đó mọi câu hỏi, giải thích và báo cáo dùng ngôn ngữ đã chọn. File hướng dẫn và đầu ra của script viết bằng tiếng Việt: chọn English thì dịch khi nói với developer. Quy tắc, tài liệu, skill và thông báo của workflow trong repo mới được tạo bằng ngôn ngữ đã chọn. Đổi ngôn ngữ sau bước `scaffold` thì không được.
 
 Mọi lệnh chạy ở thư mục gốc của repo đang thiết lập:
 
@@ -31,6 +41,7 @@ Với mỗi bước: giải thích ngắn bước này làm gì, làm, rồi ch�
 
 | id | Làm gì |
 |---|---|
+| `language` | Xem [Ngôn ngữ](#ngôn-ngữ--language) |
 | `tools` | Chạy `verify tools`. Cài hoặc đăng nhập thứ còn thiếu. Scope của `gh` thêm bằng `gh auth refresh -h github.com -s project,workflow` |
 | `config` | Xem [Hỏi developer](#hỏi-developer) |
 | `repo` | Chưa có repo thì hỏi rồi `git init -b main`, commit đầu tiên chỉ gồm một `README.md`, `gh repo create <owner>/<repo> --public|--private --source . --push`. Đây là lần duy nhất push thẳng vào `main` |
@@ -54,15 +65,15 @@ Dùng `setup.mjs catalog` và công cụ hỏi. Lựa chọn `supported: false` 
 
 1. Repo tracker: GitHub (GitLab chưa hỗ trợ).
 2. Task tracker: GitHub Issues, board của từng app bằng GitHub Projects (Jira chưa hỗ trợ).
-3. Hồ sơ: `owner`, `repo`, `visibility` (khuyên `public`: gói Free chỉ có Pages, ruleset, CodeQL cho repo public), `projectName`, `description` (một câu), `holder` (tên trên dòng bản quyền), `app` (tên app đầu tiên), `reviewer` (login GitHub duyệt spec và PR), `language` (ví dụ `tiếng Việt`).
+3. Hồ sơ: `owner`, `repo`, `visibility` (khuyên `public`: gói Free chỉ có Pages, ruleset, CodeQL cho repo public), `projectName`, `description` (một câu), `holder` (tên trên dòng bản quyền), `app` (tên app đầu tiên), `reviewer` (login GitHub duyệt spec và PR).
 
 ```bash
-node "${CLAUDE_SKILL_DIR}/scripts/setup.mjs" config tracker=github tasks=github-issues owner=... repo=... visibility=public "projectName=..." "description=..." "holder=..." app=... reviewer=... "language=tiếng Việt"
+node "${CLAUDE_SKILL_DIR}/scripts/setup.mjs" config tracker=github tasks=github-issues owner=... repo=... visibility=public "projectName=..." "description=..." "holder=..." app=... reviewer=...
 ```
 
 Skill dùng được cho mọi loại ứng dụng. Phần lõi (quy trình, skill, board, Claude, MCP) được chép từ mẫu. Phần phụ thuộc công nghệ thì tạo ở bước `stack`, theo lựa chọn của developer. Máy vẫn cần Node.js 22 cho công cụ của quy trình, kể cả khi dự án không dùng JavaScript.
 
-File mẫu dùng giấy phép "All rights reserved"; muốn giấy phép khác thì sửa `LICENSE`, `AGENTS.md` và dòng đầu file sau bước `scaffold`. Tài liệu và quy tắc tạo ra viết bằng tiếng Việt; `language` chỉ chọn ngôn ngữ Claude trả lời và viết spec.
+File mẫu dùng giấy phép "All rights reserved"; muốn giấy phép khác thì sửa `LICENSE`, `AGENTS.md` và dòng đầu file sau bước `scaffold`.
 
 ## MCP
 

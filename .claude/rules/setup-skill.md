@@ -8,3 +8,4 @@
 - Cài đặt chỉ có trên web (GitHub, claude.ai) thì sync không thấy: sửa `scripts/checks.mjs`, `scripts/setup.mjs` và `SKILL.md` bằng tay.
 - Thêm MCP thì thêm vào `catalog.json`.
 - Check `Setup skill` trong workflow `Checks` hỏng khi file mẫu lệch.
+- Skill tạo dự án bằng tiếng Việt hoặc tiếng Anh. Đổi một file mẫu thì đổi cả bản tiếng Anh trong `.claude/skills/setup-sdlc/assets/en/`; `sync.mjs --check` báo lỗi nếu quên.

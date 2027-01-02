@@ -45,12 +45,17 @@ const everywhere = [
   ['Trung Luu', '{{HOLDER}}'],
 ];
 const perFile = {
+  '.claude/rules/working-agreements.md': [[' (spec cũ trong `docs/superpowers/specs/`)', '']],
   '.claude/skills/create-pull-request/SKILL.md': [
+    ['spec mới nằm ở `docs/specs/NNNNN-ten/`, spec cũ ở `docs/superpowers/specs/`', 'spec nằm ở `docs/specs/NNNNN-ten/`'],
+    ['Repo này công khai: không đưa', 'Repo công khai thì không đưa'],
+    ['merge vào `main` là deploy ngay', 'merge vào `main` có thể deploy ngay'],
     ['tên thư mục của app (`home` cho trang chủ)', 'tên app trong `.github/projects.json`'],
     ['- [ ] `?v=` bumped where `index.html` uses it (or "not applicable")\n', ''],
     ['đổi luật chơi của', 'đổi hành vi của'], ['night-sushi-market', '{{APP}}'], ['luuductrung1234', '{{REVIEWER}}']],
   '.claude/skills/follow-up-pr/SKILL.md': [
     ['night-sushi-market, sửa điểm wasabi', '{{APP}}, sửa lỗi hiển thị'],
+    ['Repo này công khai, ai cũng comment được.', 'Người khác cũng có thể comment vào repo.'],
     ['ESLint báo cảnh báo. Check `Lint` vẫn xanh', 'Lint báo cảnh báo. Check `Lint` có thể vẫn xanh'],
     ['`npm ci --ignore-scripts && npm run lint`', '`node .github/scripts/run.mjs setup lint`'],
     ['cảnh báo ESLint', 'cảnh báo lint'],
@@ -61,6 +66,7 @@ const perFile = {
     ['App là thư mục có `index.html` (ngay trong đó hoặc trong `public/`), hoặc tên ở `app:` của spec.', 'App là một tên trong `apps` của `projects.json`, hoặc tên ở `app:` của spec.'],
     ['một issue được gắn nhãn là tên thư mục app', 'một issue được gắn nhãn là tên app'],
     ['một PR thêm app mới (`index.html` mới, hoặc spec của app chưa có code).', 'một PR thêm app vào `apps`, hoặc thêm spec của app mới.'],
+    [/Workflow đọc spec ở hai nơi:[\s\S]*?thì issue mới được tạo\./, 'Workflow chỉ đọc spec ở `docs/specs/NNNNN-ten/spec.md` (`intent.md`, `plan.md` và `design.md` bị bỏ qua), do skill `write-spec` tạo.'],
     ['app: night-sushi-market', 'app: {{APP}}'],
     ['luuductrung1234', '{{OWNER}}'],
   ],
@@ -107,6 +113,44 @@ for (const path of handwritten) {
   if (mode !== '--accept' && saved[path] !== hash(path)) {
     problems.push(`${path}: bản gốc đã đổi. Xem lại ${relative(root, target)}, rồi chạy sync.mjs --accept.`);
   }
+}
+// Bản tiếng Anh. File nguyên: ghi mã băm của bản tiếng Việt để biết khi nào phải dịch lại. Bảng thay chuỗi: chuỗi gốc phải còn.
+const vietnamese = /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹáàãéèíìóòõúùý]/i;
+const english = join(skill, 'assets', 'en');
+const list = (dir, prefix = '') => readdirSync(dir, { withFileTypes: true })
+  .flatMap((e) => (e.isDirectory() ? list(join(dir, e.name), `${prefix}${e.name}/`) : [`${prefix}${e.name}`]));
+const placeholders = (text) => [...new Set(text.match(/\{\{[A-Z_]+\}\}/g))].sort().join(' ');
+
+function translate(file, source) {
+  const full = join(english, file);
+  if (existsSync(full)) {
+    const key = `en:${file}`;
+    const now = createHash('sha256').update(source).digest('hex').slice(0, 16);
+    hashes[key] = mode === '--accept' ? now : saved[key];
+    if (mode !== '--accept' && saved[key] !== now) problems.push(`${file}: bản tiếng Việt đã đổi. Dịch lại assets/en/${file}, rồi chạy sync.mjs --accept.`);
+    return readFileSync(full, 'utf8');
+  }
+  const table = join(english, file.replace(/\.tmpl$/, '.replace.json'));
+  if (!existsSync(table)) return null;
+  return JSON.parse(readFileSync(table, 'utf8')).reduce((text, [from, to]) => {
+    if (!text.includes(from)) problems.push(`${file}: bảng tiếng Anh còn chuỗi không có trong bản gốc: ${from}`);
+    return text.replaceAll(from, () => to);
+  }, source);
+}
+
+const templates = list(out);
+for (const file of templates) {
+  const source = readFileSync(join(out, file), 'utf8').replace(/\r/g, '');
+  if (!vietnamese.test(source)) continue;
+  const text = translate(file, source);
+  if (text === null) { problems.push(`${file}: chưa có bản tiếng Anh trong assets/en.`); continue; }
+  if (vietnamese.test(text)) problems.push(`${file}: bản tiếng Anh còn tiếng Việt.`);
+  if (placeholders(text) !== placeholders(source)) problems.push(`${file}: bản tiếng Anh khác chỗ điền {{...}} so với bản gốc.`);
+  if (forbidden.test(text) || (!file.includes('projects.mjs') && stackBound.test(text))) problems.push(`${file}: bản tiếng Anh còn chuỗi riêng hoặc công nghệ của repo mẫu.`);
+}
+for (const file of list(english)) {
+  const source = file.replace(/\.replace\.json$/, '.tmpl');
+  if (!templates.includes(source)) problems.push(`assets/en/${file}: không còn bản gốc.`);
 }
 if (mode === '--accept') writeFileSync(manifest, `${JSON.stringify(hashes, null, 2)}\n`);
 

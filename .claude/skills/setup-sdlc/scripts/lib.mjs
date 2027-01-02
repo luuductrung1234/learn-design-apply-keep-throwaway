@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 
 export const skill = join(dirname(fileURLToPath(import.meta.url)), '..');
 const templates = join(skill, 'assets', 'template');
+const english = join(skill, 'assets', 'en');
+export const LANGUAGES = { vi: 'tiếng Việt', en: 'English' };
 export const catalog = JSON.parse(readFileSync(join(skill, 'catalog.json'), 'utf8'));
 const STATE = '.claude/sdlc-setup.json';
 
@@ -43,7 +45,7 @@ export const stack = () => json(read('.github/sdlc.json'), {});
 export function fill(text, config) {
   const values = {
     OWNER: config.owner, REPO: config.repo, PROJECT_NAME: config.projectName, DESCRIPTION: config.description,
-    HOLDER: config.holder, YEAR: config.year, APP: config.app, REVIEWER: config.reviewer, LANGUAGE: config.language,
+    HOLDER: config.holder, YEAR: config.year, APP: config.app, REVIEWER: config.reviewer, LANGUAGE: LANGUAGES[config.language],
   };
   return text.replace(/\{\{([A-Z_]+)\}\}/g, (whole, key) => values[key] ?? whole);
 }
@@ -53,13 +55,23 @@ export const smokePath = 'docs/specs/00000-setup-smoke/spec.md';
 
 const targetOf = (template) => template.replace(/\.tmpl$/, '').replace(/(^|\/)dot-/g, '$1.');
 
+// Bản tiếng Anh chỉ chứa phần khác bản gốc: nguyên file, hoặc bảng thay chuỗi cho file code.
+function templateText(file, config) {
+  const base = readFileSync(join(templates, file), 'utf8');
+  if (config.language !== 'en') return base;
+  const full = join(english, file);
+  if (existsSync(full)) return readFileSync(full, 'utf8');
+  const table = json(read(join(english, file.replace(/\.tmpl$/, '.replace.json'))), []);
+  return table.reduce((text, [from, to]) => text.replaceAll(from, () => to), base);
+}
+
 export function templateFiles(config) {
   return walk(templates)
     .filter((file) => file !== `${SMOKE}.tmpl`)
-    .map((file) => ({ target: targetOf(file), text: () => fill(readFileSync(join(templates, file), 'utf8'), config) }));
+    .map((file) => ({ target: targetOf(file), text: () => fill(templateText(file, config), config) }));
 }
 
-export const smokeSpec = (config) => fill(readFileSync(join(templates, `${SMOKE}.tmpl`), 'utf8'), config);
+export const smokeSpec = (config) => fill(templateText(`${SMOKE}.tmpl`, config), config);
 
 /** Không ghi đè file đã có, trừ khi được nêu tên trong force. */
 export function render(config, force = []) {

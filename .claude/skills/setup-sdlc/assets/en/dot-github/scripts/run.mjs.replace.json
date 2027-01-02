@@ -1,0 +1,18 @@
+[
+  [
+    "Chạy lệnh của dự án khai báo ở .github/sdlc.json, giống nhau ở máy và trên CI.",
+    "Runs the project commands declared in .github/sdlc.json, the same locally and in CI."
+  ],
+  [
+    "Usage (từ thư mục gốc):",
+    "Usage (from the root folder):"
+  ],
+  [
+    "Chưa khai báo lệnh \"${name}\" trong .github/sdlc.json.",
+    "The \"${name}\" command is not declared in .github/sdlc.json."
+  ],
+  [
+    "Bỏ qua \"${name}\": không có lệnh.",
+    "Skipping \"${name}\": no command."
+  ]
+]
