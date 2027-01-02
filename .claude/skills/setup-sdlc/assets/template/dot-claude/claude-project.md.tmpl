@@ -11,8 +11,11 @@ Tạo New Project tại https://claude.ai/code/projects (hoặc app desktop), th
 | Thứ | Cách có |
 |---|---|
 | Ngữ cảnh, quy tắc, skill | Thread tự nạp từ repo |
-| Instructions, memory, tác vụ định kỳ | Thread đầu tiên chạy skill `onboard-project` (xem `CLAUDE.md`) |
-| Model mặc định, cloud environment, thông báo, Remote Control | Người dùng đặt tay, theo bảng dưới |
+| Memory, tác vụ định kỳ | Thread đầu tiên chạy skill `onboard-project` (xem `CLAUDE.md`) |
+| Instructions, model mặc định của thread mới, repo | Người dùng yêu cầu ở chat chung của Project, bằng tin nhắn do `onboard-project` soạn |
+| Model của coordinator, cloud environment, thông báo, Remote Control | Người dùng đặt tay, theo bảng dưới |
+
+Việc đổi instructions và model từ chat chung chưa được thử trên một Project mới.
 
 ## Chỉ người dùng đặt được
 
@@ -20,7 +23,8 @@ Project: {{PROJECT_NAME}}, repo `{{OWNER}}/{{REPO}}`. Network, biến môi trư�
 
 | Mục | Giá trị | Đường bấm |
 |---|---|---|
-| Model của coordinator và thread | Mặc định của tài khoản | Project settings > General |
+| Model mặc định của thread mới | Mặc định của tài khoản | Yêu cầu ở chat chung, hoặc Project settings > General |
+| Model của coordinator | Mặc định của tài khoản | Project settings > General |
 | Cloud environment | `Default`, không cần setup script hay biến môi trường | Project settings > Environment |
 | Thông báo | Bật cả khi thread làm xong một lượt | App desktop: menu của Project ở thanh bên > Notifications |
 | Chạy trên laptop | Bật Remote Control, chọn Work locally khi giao việc | Terminal: `claude remote-control` trong thư mục repo, hoặc dropdown Remote Control của app desktop |

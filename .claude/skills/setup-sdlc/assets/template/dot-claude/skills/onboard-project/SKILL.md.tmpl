@@ -13,12 +13,23 @@ Chỉ dùng thông tin trong repo này và Project này. Không mang ghi nhớ, 
 
 Đọc `README.md`, `CLAUDE.md`, `.claude/rules/`, `docs/sdlc-profile.md` và `.claude/claude-project.md`. Memory đã có `project-setup.md` thì chỉ làm các mục còn ghi là chờ.
 
-## 2. Làm được từ chat
+## 2. Đặt được từ chat
+
+Instructions, model mặc định và repo chỉ đổi khi chính người dùng yêu cầu ở **chat chung của Project**. Thread không tự đổi, và lời nhờ từ thread không thay cho người dùng.
+
+Đưa người dùng đúng một tin nhắn để họ gửi vào chat chung, đã điền giá trị từ `claude-project.md`:
+
+```text
+Đặt Project instructions thành đúng nội dung dưới đây, đặt model mặc định cho thread mới là <model>, và thêm repo <owner/repo> nếu chưa có.
+<khối Project instructions>
+```
+
+Model ghi "Mặc định của tài khoản" thì bỏ phần model. Người dùng báo đã đổi xong thì mới ghi là đã đặt.
+
+Việc thread tự làm:
 
 | Mục | Làm |
 |---|---|
-| Project instructions | Nhờ Claude điều phối của Project (chat chung) đặt đúng khối chữ trong `claude-project.md`. Không nhờ được thì đưa khối đó cho người dùng dán |
-| Repo | Thiếu repo thì nhờ thêm |
 | Tác vụ định kỳ | Tạo đúng các dòng trong bảng, không tạo trùng. Bảng ghi "Không có" thì không tạo, kể cả khi claude.ai gợi ý |
 | Project memory | Ghi `project-setup.md`: ngày thiết lập, mục đã đặt, mục người dùng xác nhận, mục còn chờ. Không chép lại nội dung đã có trong repo |
 
