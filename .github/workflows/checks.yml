@@ -1,0 +1,51 @@
+# Copyright (c) 2026 Trung Luu. All rights reserved. See LICENSE in the repository.
+# Chạy trên mỗi PR: ESLint (chỉ cảnh báo) và bài kiểm tra của từng app.
+name: Checks
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # setup-node also turns ESLint's output into annotations on the pull request.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      # Warnings do not fail the job. A syntax error does.
+      - run: npm run lint
+
+  test:
+    name: Test (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: night-sushi-market
+            run: node tests/rules.js && node tests/balance.js 300
+          - app: shaken-raft-v1
+            run: node tests/balance.js
+          - app: shaken-raft-v2
+            run: node tests/balance.js && node tests/puzzles.js
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: ${{ matrix.run }}
+        working-directory: ${{ matrix.app }}

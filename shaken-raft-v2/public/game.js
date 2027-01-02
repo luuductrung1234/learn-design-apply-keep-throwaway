@@ -68,21 +68,29 @@ function floor(s) {
   }
 }
 const toBreak = s => 5 - s.n % 5; // còn mấy nước nữa đến đợt vỡ kế tiếp
-function paint() {
-  const ms = sel === null ? [] : movesFrom(g, sel), lim = limitAt(g.n, g.r);
-  $('grid').classList.toggle('blue', g.turn < 0); $('men').classList.toggle('two', mode === 'two');
-  cells.forEach((c, i) => {
-    const m = ms.find(m => m.to === i), nx = m && play(g, m), p = g.b[i];
-    c.classList.toggle('last', !!last && (last.from === i || last.to === i)); c.classList.toggle('sel', sel === i); c.classList.toggle('tip', tip === i);
-    c.classList.toggle('go', !!m); c.classList.toggle('hit', !!(m && m.cap));
-    c.classList.toggle('slip', !!(nx && nx.slide)); c.classList.toggle('doom', !!(nx && nx.over === -g.turn));
-    c.setAttribute('aria-label', `Hàng ${row(i / 7 | 0) + 1}, cột ${i % 7 + 1}: ${p ? NAME[Math.abs(p)] + (p > 0 ? ' đỏ' : ' xanh') : ['trống', 'đá ngầm', 'lỗ thủng'][g.x[i]]}${g.crack.includes(i) ? ', đang nứt' : ''}${m ? ', đi được' : ''}${nx && nx.slide ? ', bè sẽ trượt' : ''}${nx && nx.over === -g.turn ? ', đi vào là thua' : ''}`);
-  });
-  lean(g, lim);
-  document.body.dataset.storm = Math.max(0, 5 - lim);
-  $('seaT').textContent = `${lim > 4 ? 'Biển êm' : lim > 3 ? 'Biển động' : lim > 2 ? 'Bão lớn' : 'Siêu bão'}: một phía đủ ${lim} vạch là bè trượt.`;
-  $('brkT').textContent = !g.r.breaks || g.over !== null ? '' : g.crack.length ? `${g.crack.length} ô đang nứt, sẽ vỡ sau ${toBreak(g)} nước nữa.` : g.n >= 17 && g.n < 25 ? `Còn ${25 - g.n} nước nữa bè bắt đầu nứt.` : '';
-  $('log').innerHTML = log.map(l => `<li class="${l.p > 0 ? 'r' : 'b'}"><span>${l.t}</span></li>`).join('');
+const GROUND = ['trống', 'đá ngầm', 'lỗ thủng'];
+const toggle = (el, classes) => { for (const [name, on] of Object.entries(classes)) el.classList.toggle(name, on); };
+function cellLabel(i, m, nx) { // đọc cho trình đọc màn hình
+  const p = g.b[i], has = p ? NAME[Math.abs(p)] + (p > 0 ? ' đỏ' : ' xanh') : GROUND[g.x[i]];
+  const more = [g.crack.includes(i) && 'đang nứt', m && 'đi được', nx && nx.slide && 'bè sẽ trượt', nx && nx.over === -g.turn && 'đi vào là thua'];
+  return `Hàng ${row(i / 7 | 0) + 1}, cột ${i % 7 + 1}: ${[has, ...more.filter(Boolean)].join(', ')}`;
+}
+function paintCell(c, i, ms) {
+  const m = ms.find(m => m.to === i), nx = m && play(g, m);
+  toggle(c, { last: !!last && (last.from === i || last.to === i), sel: sel === i, tip: tip === i, go: !!m, hit: !!(m && m.cap), slip: !!(nx && nx.slide), doom: !!(nx && nx.over === -g.turn) });
+  c.setAttribute('aria-label', cellLabel(i, m, nx));
+}
+const seaName = lim => lim > 4 ? 'Biển êm' : lim > 3 ? 'Biển động' : lim > 2 ? 'Bão lớn' : 'Siêu bão';
+function breakText() {
+  if (!g.r.breaks || g.over !== null) return '';
+  if (g.crack.length) return `${g.crack.length} ô đang nứt, sẽ vỡ sau ${toBreak(g)} nước nữa.`;
+  return g.n >= 17 && g.n < 25 ? `Còn ${25 - g.n} nước nữa bè bắt đầu nứt.` : '';
+}
+function statText() {
+  if (mode === 'puz') return streak() ? `Chuỗi giải câu hôm nay: ${streak()} ngày.` : '';
+  return `Luật: ${modName(live)}.${mode === 'ai' && stat.w + stat.l + stat.d ? ` Bạn thắng ${stat.w}, máy thắng ${stat.l}, hòa ${stat.d}.` : ''}`;
+}
+function paintControls() {
   for (const k of ['ai', 'two', 'puz']) $('m-' + k).setAttribute('aria-pressed', k === mode);
   LEVELS.forEach((_, k) => $('lv' + k).setAttribute('aria-pressed', k === level));
   $('lv').hidden = mode !== 'ai'; $('puzBar').hidden = mode !== 'puz';
@@ -91,9 +99,19 @@ function paint() {
   $('new').textContent = mode === 'puz' ? 'Làm lại' : 'Ván mới';
   $('hint').disabled = busy || g.over !== null || !!(puz && puz.fail);
   $('undo').disabled = busy || !hist.length;
-  $('stat').textContent = mode === 'puz' ? (streak() ? `Chuỗi giải câu hôm nay: ${streak()} ngày.` : '')
-    : `Luật: ${modName(live)}.${mode === 'ai' && stat.w + stat.l + stat.d ? ` Bạn thắng ${stat.w}, máy thắng ${stat.l}, hòa ${stat.d}.` : ''}`;
+  $('stat').textContent = statText();
   $('end').hidden = seen || busy || (g.over === null && !(puz && puz.fail));
+}
+function paint() {
+  const ms = sel === null ? [] : movesFrom(g, sel), lim = limitAt(g.n, g.r);
+  $('grid').classList.toggle('blue', g.turn < 0); $('men').classList.toggle('two', mode === 'two');
+  cells.forEach((c, i) => paintCell(c, i, ms));
+  lean(g, lim);
+  document.body.dataset.storm = Math.max(0, 5 - lim);
+  $('seaT').textContent = `${seaName(lim)}: một phía đủ ${lim} vạch là bè trượt.`;
+  $('brkT').textContent = breakText();
+  showLog();
+  paintControls();
   save();
 }
 const say = t => { $('say').textContent = t; };
@@ -113,6 +131,29 @@ function restyle() {
 function pops(diff) { // số +3 hoặc −1 hiện ngay cạnh thước nghiêng
   for (const [id, d] of diff) { const e = document.createElement('div'); e.className = `pop ${id}${d < 0 ? ' minus' : ''}`; e.textContent = d > 0 ? `+${d}` : `−${-d}`; $('stage').append(e); setTimeout(() => e.remove(), 1700); }
 }
+const showLog = () => { $('log').innerHTML = log.map(l => `<li class="${l.p > 0 ? 'r' : 'b'}"><span>${l.t}</span></li>`).join(''); };
+const fallen = f => { const r = f.filter(p => p > 0).length, b = f.length - r; return [r && `${r} quân đỏ`, b && `${b} quân xanh`].filter(Boolean).join(' và '); }; // f: các quân đã rơi
+function moveLine(p, m, diff) {
+  return { p, t: `${who(p)}: ${NAME[Math.abs(p)]} đi ${heading(m)}, <b>${diff.map(([k, d]) => `${SIDES[k]} ${d > 0 ? '+' : '−'}${Math.abs(d)}`).join(', ')}</b>.${m.cap ? ` Ăn ${NAME[Math.abs(m.cap)]}.` : ''}` };
+}
+function slideMen(s) {
+  const old = men; men = Array(49).fill(null);
+  for (const [i, y, x, fell] of s.path) { put(old[i], y, x); if (fell) old[i].classList.add('sink'); else men[y * 7 + x] = old[i]; }
+}
+function slideNote(s) {
+  const f = s.fell.map(i => s.before[i]), to = [s.dr * me() < 0 ? 'lên' : s.dr * me() > 0 ? 'xuống' : '', s.dc < 0 ? 'sang trái' : s.dc > 0 ? 'sang phải' : ''].filter(Boolean).join(' và ');
+  return ` Bè trượt ${to}, ${f.length ? `rơi ${fallen(f)}` : 'không ai rơi'}.`;
+}
+function breakRaft(nx) { // ô nứt vỡ ra, quân trên đó chìm
+  for (const [i] of nx.broke.fell) { const e = men[i]; if (e) e.classList.add('sink'); men[i] = null; }
+  floor({ ...nx, crack: [] }); $('raft').classList.add('jolt'); setTimeout(() => $('raft').classList.remove('jolt'), 450);
+}
+const breakNote = ({ cells, fell }) => ` Bè vỡ ${cells.length} ô${fell.length ? `, rơi ${fallen(fell.map(q => q[1]))}` : ''}.`;
+function settleMove(nx, m) { // nước đi diễn xong: nhận thế cờ mới
+  g = nx; delete g.peak;
+  g.how = g.over === null ? '' : g.over === 0 ? 'quiet' : m.cap && Math.abs(m.cap) === 1 ? 'cap' : 'sea'; delete g.slide; delete g.broke;
+  if (g.over === null && !allMoves(g).length) { g.over = -g.turn; g.how = 'stuck'; }
+}
 async function step(m) { // trả về false nếu ván đã đổi giữa chừng
   const id = gen, p = g.b[m.from], nx = advance(g, m), lim = limitAt(g.n, g.r), a = parts(g), z = parts(nx.peak);
   const diff = Object.keys(SIDES).map(k => [k, z[k] - a[k]]).filter(d => d[1]).sort((x, y) => x[1] - y[1]);
@@ -120,45 +161,41 @@ async function step(m) { // trả về false nếu ván đã đổi giữa chừ
   const e = men[m.from], hit = men[m.to]; men[m.from] = null; men[m.to] = e; e.style.zIndex = 2; put(e, m.to / 7 | 0, m.to % 7);
   if (hit) hit.classList.add('gone');
   cells.forEach((c, i) => { c.classList.remove('go', 'hit', 'slip', 'doom', 'sel', 'tip'); c.classList.toggle('last', i === m.from || i === m.to); });
-  const line = { p, t: `${who(p)}: ${NAME[Math.abs(p)]} đi ${heading(m)}, <b>${diff.map(([k, d]) => `${SIDES[k]} ${d > 0 ? '+' : '−'}${Math.abs(d)}`).join(', ')}</b>.${m.cap ? ` Ăn ${NAME[Math.abs(m.cap)]}.` : ''}` };
+  const line = moveLine(p, m, diff);
   log = [...log, line].slice(-2);
-  const show = () => { $('log').innerHTML = log.map(l => `<li class="${l.p > 0 ? 'r' : 'b'}"><span>${l.t}</span></li>`).join(''); };
-  show(); await wait(360); if (id !== gen) return false;
+  showLog(); await wait(360); if (id !== gen) return false;
   lean(nx.peak, lim); pops(diff);
   await wait(nx.slide ? 800 : 650); if (id !== gen) return false;
   if (nx.slide) {
-    const s = nx.slide, old = men; men = Array(49).fill(null);
-    for (const [i, y, x, fell] of s.path) { put(old[i], y, x); if (fell) old[i].classList.add('sink'); else men[y * 7 + x] = old[i]; }
-    const f = s.fell.map(i => s.before[i]), r = f.filter(p => p > 0).length, b = f.length - r, to = [s.dr * me() < 0 ? 'lên' : s.dr * me() > 0 ? 'xuống' : '', s.dc < 0 ? 'sang trái' : s.dc > 0 ? 'sang phải' : ''].filter(Boolean).join(' và ');
-    line.t += ` Bè trượt ${to}, ${f.length ? `rơi ${[r && `${r} quân đỏ`, b && `${b} quân xanh`].filter(Boolean).join(' và ')}` : 'không ai rơi'}.`;
-    last = null; show(); await wait(800); if (id !== gen) return false;
+    slideMen(nx.slide); line.t += slideNote(nx.slide);
+    last = null; showLog(); await wait(800); if (id !== gen) return false;
   }
   if (nx.broke) {
-    const f = nx.broke.fell; for (const [i] of f) { const e = men[i]; if (e) e.classList.add('sink'); men[i] = null; }
-    floor({ ...nx, crack: [] }); $('raft').classList.add('jolt'); setTimeout(() => $('raft').classList.remove('jolt'), 450);
-    const r = f.filter(q => q[1] > 0).length, b = f.length - r;
-    line.t += ` Bè vỡ ${nx.broke.cells.length} ô${f.length ? `, rơi ${[r && `${r} quân đỏ`, b && `${b} quân xanh`].filter(Boolean).join(' và ')}` : ''}.`;
-    show(); await wait(750); if (id !== gen) return false;
+    breakRaft(nx); line.t += breakNote(nx.broke);
+    showLog(); await wait(750); if (id !== gen) return false;
   }
-  g = nx; delete g.peak;
-  g.how = g.over === null ? '' : g.over === 0 ? 'quiet' : m.cap && Math.abs(m.cap) === 1 ? 'cap' : 'sea'; delete g.slide; delete g.broke;
-  if (g.over === null && !allMoves(g).length) { g.over = -g.turn; g.how = 'stuck'; }
+  settleMove(nx, m);
   build(); return true;
 }
+function finishPuzzle(w) {
+  if (w !== 1) { puz.fail = true; $('endT').textContent = 'Chưa đúng'; $('endP').textContent = w === -1 ? `Máy đã hạ ${NAME[1]} đỏ. Thử nước đầu khác nhé.` : 'Máy thoát được rồi. Thử nước khác nhé.'; $('again').textContent = 'Thử lại'; return; }
+  let extra = '';
+  if (puz.daily && solved.day !== puz.day && puz.day === today()) { solved = { day: puz.day, streak: solved.day === puz.day - 1 ? solved.streak + 1 : 1 }; }
+  if (puz.daily) extra = ` Chuỗi hiện tại: ${streak()} ngày. Mai có câu mới.`;
+  $('endT').textContent = 'Giải xong!'; $('endP').textContent = `${NAME[1]} xanh đã ${g.how === 'cap' ? 'bị ăn' : 'rơi xuống biển'}.${extra}`; $('again').textContent = 'Câu ngẫu nhiên';
+}
+function endReason(w) {
+  const lost = w > 0 ? 'xanh' : 'đỏ';
+  if (g.how === 'quiet') return '40 nước liền không có quân nào bị ăn hay bị rơi.';
+  if (g.how === 'stuck') return `Quân ${lost} không còn nước nào để đi.`;
+  return `${NAME[1]} ${lost} đã ${g.how === 'cap' ? 'bị ăn' : 'rơi xuống biển'} sau ${g.n} nước.`;
+}
 function finish() {
-  const n = g.n, w = g.over, lost = w > 0 ? 'xanh' : 'đỏ';
-  if (mode === 'puz') {
-    if (w === 1) {
-      let extra = '';
-      if (puz.daily && solved.day !== puz.day && puz.day === today()) { solved = { day: puz.day, streak: solved.day === puz.day - 1 ? solved.streak + 1 : 1 }; }
-      if (puz.daily) extra = ` Chuỗi hiện tại: ${streak()} ngày. Mai có câu mới.`;
-      $('endT').textContent = 'Giải xong!'; $('endP').textContent = `${NAME[1]} xanh đã ${g.how === 'cap' ? 'bị ăn' : 'rơi xuống biển'}.${extra}`; $('again').textContent = 'Câu ngẫu nhiên';
-    } else { puz.fail = true; $('endT').textContent = 'Chưa đúng'; $('endP').textContent = w === -1 ? `Máy đã hạ ${NAME[1]} đỏ. Thử nước đầu khác nhé.` : 'Máy thoát được rồi. Thử nước khác nhé.'; $('again').textContent = 'Thử lại'; }
-    return;
-  }
+  const w = g.over;
+  if (mode === 'puz') return finishPuzzle(w);
   if (mode === 'ai') stat[w * side > 0 ? 'w' : w ? 'l' : 'd']++;
   $('endT').textContent = !w ? 'Hòa' : mode === 'two' ? `Quân ${w > 0 ? 'đỏ' : 'xanh'} thắng!` : w * me() > 0 ? 'Bạn thắng!' : 'Máy thắng';
-  $('endP').textContent = g.how === 'quiet' ? '40 nước liền không có quân nào bị ăn hay bị rơi.' : g.how === 'stuck' ? `Quân ${lost} không còn nước nào để đi.` : `${NAME[1]} ${lost} đã ${g.how === 'cap' ? 'bị ăn' : 'rơi xuống biển'} sau ${n} nước.`;
+  $('endP').textContent = endReason(w);
   $('again').textContent = 'Chơi ván mới';
 }
 async function think(id) { // nghĩ từng chút để trang không bị đứng

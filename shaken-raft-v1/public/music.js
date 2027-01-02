@@ -36,11 +36,11 @@
     hall.buffer = buffer(ROOM, d => { for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3; }, 2); hall.connect(mix);
     const channel = (vol, wet, pan = 0) => { const g = gain(vol, mix); g.connect(gain(wet, hall)); if (!pan || !ctx.createStereoPanner) return g; const p = ctx.createStereoPanner(); p.pan.value = pan; p.connect(g); return p; };
     const osc = (type, f, t, end, to) => { const o = ctx.createOscillator(); o.type = type; o.frequency.value = f; o.connect(to); o.start(t); o.stop(end); return o; };
-    const env = (t, vol, attack, hold, fall, to) => { const g = gain(0, to), p = g.gain; p.setValueAtTime(0, t); p.linearRampToValueAtTime(vol, t + attack); p.setValueAtTime(vol, t + attack + hold); p.setTargetAtTime(0, t + attack + hold, fall / 4); return g; };
+    const env = (t, vol, [attack, hold, fall], to) => { const g = gain(0, to), p = g.gain; p.setValueAtTime(0, t); p.linearRampToValueAtTime(vol, t + attack); p.setValueAtTime(vol, t + attack + hold); p.setTargetAtTime(0, t + attack + hold, fall / 4); return g; };
     const noise = buffer(3, d => { for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; });
     const hiss = (t, end, to) => { const s = ctx.createBufferSource(); s.buffer = noise; s.loop = true; s.connect(to); s.start(t, Math.random() * 2); if (end) s.stop(end); };
     const strings = {}; // dây gảy (Karplus-Strong): dây bị kéo lệch thành hình tam giác rồi rung và tắt dần, nhớ lại theo từng cao độ
-    function pluck(t, m, vol, to, ring, crisp) {
+    function pluck(t, m, vol, to, [ring, crisp]) {
       const n = Math.round(rate / hz(m) - .5), s = ctx.createBufferSource();
       s.buffer = strings[m] = strings[m] || buffer(ring, d => {
         let mean = 0, top = 0; const keep = 10 ** (-3 / (hz(m) * ring)), at = n * .2;
@@ -54,14 +54,14 @@
     const sea = filter('lowpass', 480, channel(.08, .1)), swell = gain(.6, sea); hiss(ctx.currentTime, 0, swell); // sóng vỗ, cứ khoảng 9 giây một đợt
     const tide = ctx.createOscillator(); tide.frequency.value = .11; tide.connect(gain(.4, swell.gain)); tide.start();
     const play = {
-      tranh: (t, m, len, v) => pluck(t, m, v, tranh, 2.8, .5),
+      tranh: (t, m, len, v) => pluck(t, m, v, tranh, [2.8, .5]),
       sao(t, m, len, v) {
-        const f = hz(m), end = t + len + .5, g = env(t, v, .09, Math.max(.05, len - .15), .3, sao), o = osc('sine', f, t, end, g), wave = env(t, f * .007, Math.min(.5, len * .6), len, .2, o.frequency);
+        const f = hz(m), end = t + len + .5, g = env(t, v, [.09, Math.max(.05, len - .15), .3], sao), o = osc('sine', f, t, end, g), wave = env(t, f * .007, [Math.min(.5, len * .6), len, .2], o.frequency);
         o.frequency.setValueAtTime(f * .975, t); o.frequency.setTargetAtTime(f, t, .04); osc('sine', 5.2, t, end, wave); osc('sine', f * 2, t, end, gain(.16, g)); osc('sine', f * 3, t, end, gain(.05, g)); // luyến nhẹ vào nốt
         hiss(t, end, filter('bandpass', f * 2, gain(.07, g), 3)); // hơi thổi
       },
-      pad(t, m, len, v) { const g = env(t, v, .8, Math.max(.1, len - .8), 1.2, pad), end = t + len + 1.4; osc('triangle', hz(m) * 1.002, t, end, g); osc('triangle', hz(m) * .998, t, end, g); },
-      bass(t, m, len, v) { const g = env(t, v, .04, len * .4, len, bass), end = t + len + .8; osc('sine', hz(m), t, end, g); osc('triangle', hz(m), t, end, gain(.2, g)); },
+      pad(t, m, len, v) { const g = env(t, v, [.8, Math.max(.1, len - .8), 1.2], pad), end = t + len + 1.4; osc('triangle', hz(m) * 1.002, t, end, g); osc('triangle', hz(m) * .998, t, end, g); },
+      bass(t, m, len, v) { const g = env(t, v, [.04, len * .4, len], bass), end = t + len + .8; osc('sine', hz(m), t, end, g); osc('triangle', hz(m), t, end, gain(.2, g)); },
     };
     return { master, play: (e, t) => play[e.inst](t, e.m, e.len * 60 / BPM, e.vol) };
   }

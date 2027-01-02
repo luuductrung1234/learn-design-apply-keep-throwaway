@@ -24,6 +24,7 @@ Quy tắc bổ sung cho Claude nằm ở `.claude/rules/`. Cấu hình Claude Pr
 - Được phép tự tạo pull request, không cần hỏi, khi một tính năng hoặc bản sửa đã xong, qua kiểm tra và đã push.
 - Luôn dùng skill `create-pull-request` (`.claude/skills/create-pull-request/`). Skill này cũng được phép tạo issue/sub-issue, nhãn và bật cài đặt tự xoá nhánh sau khi merge.
 - Không tự merge pull request.
+- CodeQL báo mức `error`, ESLint báo cảnh báo hoặc bài kiểm tra hỏng trên PR thì sửa ngay, không chờ nhắc. Check `Checks` xanh chưa đủ, vì cảnh báo ESLint không làm nó hỏng.
 - Tạo PR xong thì theo dõi bằng skill `follow-up-pr` (`.claude/skills/follow-up-pr/`). Được tự sửa theo comment, push vào nhánh của PR, trả lời và resolve thread mà không cần hỏi.
 - Chỉ tự làm theo comment của chủ repo, collaborator và CodeQL. Comment của người khác thì báo lại.
 - Lỗi bị nhắc ở từ 2 PR trở lên thì ghi vào mục "Lỗi đã lặp lại".
@@ -38,7 +39,7 @@ Skill `follow-up-pr` ghi vào đây. Đọc trước khi viết code.
 ## Quy ước code
 
 - HTML, CSS và JavaScript thuần: không framework, không thư viện, không bước build, không backend. Muốn đổi điều này thì hỏi trước.
-- Ngoại lệ duy nhất: khi deploy, `home/minify.mjs` minify `.js` và `.css` trong `_site/` bằng esbuild (dependency duy nhất, chỉ dùng lúc build). Code không được dựa vào tên hàm hay biến cục bộ lúc chạy (`fn.name`, `Function.toString()`).
+- Ngoại lệ: khi deploy, `home/minify.mjs` minify `.js` và `.css` trong `_site/` bằng esbuild (chỉ dùng lúc build), và ESLint (`eslint.config.mjs`) kiểm tra code. Cả hai chỉ là công cụ phát triển. Code không được dựa vào tên hàm hay biến cục bộ lúc chạy (`fn.name`, `Function.toString()`).
 - Đường dẫn tương đối (`style.css`, không phải `/style.css`), vì trang chạy dưới tên repo.
 - Mọi file nằm cạnh `index.html` đều được công khai khi deploy.
 - Các app chung một origin, nên mỗi app dùng khóa `localStorage` riêng.
@@ -58,6 +59,10 @@ Chạy trong thư mục của app vừa sửa:
 | `shaken-raft-v2` | `node tests/balance.js`, `node tests/puzzles.js` |
 | `unfound-galaxy` | chưa có bài kiểm tra |
 
+Workflow `Checks` chạy lại các bài này trên mỗi PR, nên đổi bảng thì sửa cả `.github/workflows/checks.yml`.
+
+Kiểm tra clean code (từ thư mục gốc): `npm ci --ignore-scripts && npm run lint`. ESLint chỉ cảnh báo và không tự chặn merge, nhưng PR phải không còn cảnh báo nào (xem mục "Pull request").
+
 Sửa giao diện thì mở app trên trình duyệt và thử cả kích thước điện thoại. Xem thử cả trang (từ thư mục gốc):
 
 ```bash
@@ -70,5 +75,5 @@ Sửa `home/` hoặc dùng cú pháp JavaScript, CSS mới thì xem thử cả b
 ## Khi xong việc
 
 - Đổi yêu cầu (functional hoặc non-functional requirement) thì cập nhật `README.md` của app và phần hướng dẫn trong app (nếu có). App là game thì cập nhật thêm `HUONG-DAN-CHOI.md`.
-- Thêm app mới hoặc bài kiểm tra mới thì cập nhật file này.
+- Thêm app mới hoặc bài kiểm tra mới thì cập nhật file này và `.github/workflows/checks.yml`. App mới nằm ngoài các thư mục sẵn có thì thêm vào `apps` trong `eslint.config.mjs`.
 - App mới được workflow `Projects board` tạo board tự động (`.github/PROJECTS.md`). Check của nó hỏng trên PR thì làm theo comment.

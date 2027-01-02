@@ -45,41 +45,51 @@
   // Chợ có đủ cho lần lấy này không. Lấy một cặp cùng loại thì chợ phải còn ít nhất RULES.alikeFrom cái loại đó.
   const inStock = (s, take) => take.every((n, i) => n <= s.supply[i] && (n < 2 || s.supply[i] >= RULES.alikeFrom));
 
+  // Lý do không được trả lại back khi đang có tok, hoặc null.
+  function backProblem(tok, back) {
+    const extra = Math.max(0, sum(tok) - RULES.tokens);
+    if (sum(back) !== extra) return extra ? `Cần trả lại đúng ${extra} nguyên liệu.` : 'Chưa vượt giới hạn nên không cần trả lại.';
+    return back.some((n, i) => n > tok[i]) ? 'Không đủ nguyên liệu để trả lại.' : null;
+  }
+
+  function takeProblem(s, take) {
+    if (!whole(take, 5) || !sum(take)) return 'Hãy chọn ít nhất 1 nguyên liệu.';
+    if (sum(take) > RULES.take) return `Chỉ lấy tối đa ${RULES.take} nguyên liệu.`;
+    if (take.some(n => n > RULES.alike)) return `Chỉ lấy tối đa ${RULES.alike} nguyên liệu giống nhau.`;
+    if (mixedPair(take)) return `Đã lấy ${RULES.alike} cái cùng loại thì không lấy thêm loại khác.`;
+    if (take.some((n, i) => n > s.supply[i])) return 'Chợ không còn đủ nguyên liệu này.';
+    if (!inStock(s, take)) return `Chợ phải còn ít nhất ${RULES.alikeFrom} cái thì mới được lấy ${RULES.alike} cái cùng loại.`;
+    return null;
+  }
+
+  function buyProblem(s, p, m, back) {
+    const t = target(s, m); if (!t) return 'Không có món ở ô này.';
+    if (sum(back)) return 'Nấu món thì không cần trả lại nguyên liệu.';
+    if (!canBuy(p, t.id, t.row)) return 'Chưa đủ nguyên liệu để được cấp phép.';
+    if (!m.pay) return null;
+    const need = priceFor(p, t.id, t.row);
+    if (!whole(m.pay, 6) || m.pay.some((n, i) => n > p.tok[i] || (i < 5 && n > need[i])) || sum(m.pay) !== sum(need)) return 'Nguyên liệu nộp chưa đúng.';
+    return null;
+  }
+
+  // Lý do riêng của từng loại nước đi.
+  const PROBLEMS = {
+    collect: (s, p, m, back) => takeProblem(s, m.take) || backProblem(p.tok.map((n, i) => n + (m.take[i] || 0)), back),
+    hold(s, p, m, back) {
+      if (m.from === 'held' || !target(s, m)) return 'Không có món ở ô này.';
+      if (p.held.length >= RULES.hold) return `Chỉ giữ tối đa ${RULES.hold} giấy phép.`;
+      return backProblem(p.tok.map((n, i) => n + (i === WASABI && s.supply[WASABI] ? 1 : 0)), back);
+    },
+    buy: buyProblem,
+    pass: s => actions(s).length ? 'Vẫn còn nước đi khác.' : null,
+  };
+
   // Trả về lý do không hợp lệ, hoặc null nếu đi được.
   function problem(s, m) {
     if (s.over) return 'Ván đã kết thúc.';
     const p = s.players[s.turn], back = m.back || zeros(6);
     if (!whole(back, 6)) return 'Số nguyên liệu trả lại chưa đúng.';
-    const checkBack = tok => {
-      const extra = Math.max(0, sum(tok) - RULES.tokens);
-      if (sum(back) !== extra) return extra ? `Cần trả lại đúng ${extra} nguyên liệu.` : 'Chưa vượt giới hạn nên không cần trả lại.';
-      return back.some((n, i) => n > tok[i]) ? 'Không đủ nguyên liệu để trả lại.' : null;
-    };
-    if (m.type === 'collect') {
-      if (!whole(m.take, 5) || !sum(m.take)) return 'Hãy chọn ít nhất 1 nguyên liệu.';
-      if (sum(m.take) > RULES.take) return `Chỉ lấy tối đa ${RULES.take} nguyên liệu.`;
-      if (m.take.some(n => n > RULES.alike)) return `Chỉ lấy tối đa ${RULES.alike} nguyên liệu giống nhau.`;
-      if (mixedPair(m.take)) return `Đã lấy ${RULES.alike} cái cùng loại thì không lấy thêm loại khác.`;
-      if (m.take.some((n, i) => n > s.supply[i])) return 'Chợ không còn đủ nguyên liệu này.';
-      if (!inStock(s, m.take)) return `Chợ phải còn ít nhất ${RULES.alikeFrom} cái thì mới được lấy ${RULES.alike} cái cùng loại.`;
-      return checkBack(p.tok.map((n, i) => n + (m.take[i] || 0)));
-    }
-    if (m.type === 'hold') {
-      if (m.from === 'held' || !target(s, m)) return 'Không có món ở ô này.';
-      if (p.held.length >= RULES.hold) return `Chỉ giữ tối đa ${RULES.hold} giấy phép.`;
-      return checkBack(p.tok.map((n, i) => n + (i === WASABI && s.supply[WASABI] ? 1 : 0)));
-    }
-    if (m.type === 'buy') {
-      const t = target(s, m); if (!t) return 'Không có món ở ô này.';
-      if (sum(back)) return 'Nấu món thì không cần trả lại nguyên liệu.';
-      if (!canBuy(p, t.id, t.row)) return 'Chưa đủ nguyên liệu để được cấp phép.';
-      if (!m.pay) return null;
-      const need = priceFor(p, t.id, t.row);
-      if (!whole(m.pay, 6) || m.pay.some((n, i) => n > p.tok[i] || (i < 5 && n > need[i])) || sum(m.pay) !== sum(need)) return 'Nguyên liệu nộp chưa đúng.';
-      return null;
-    }
-    if (m.type === 'pass') return actions(s).length ? 'Vẫn còn nước đi khác.' : null;
-    return 'Nước đi không hợp lệ.';
+    return Object.hasOwn(PROBLEMS, m.type) ? PROBLEMS[m.type](s, p, m, back) : 'Nước đi không hợp lệ.';
   }
 
   const meets = (p, id) => { const v = VISITORS[id]; return v.ing.every((n, i) => p.bonus[i] >= n) && v.counter.every((n, c) => !n || p.dishes.filter(d => DISHES[d].counter === c).length >= n); };

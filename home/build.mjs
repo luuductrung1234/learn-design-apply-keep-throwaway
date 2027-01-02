@@ -70,7 +70,7 @@ for (const { source, folder } of apps) {
   });
 }
 
-const manifest = apps.map(({ source, ...app }) => app);
+const manifest = apps.map((app) => ({ ...app, source: undefined })); // JSON.stringify bỏ trường undefined
 await writeFile(join(out, 'apps.json'), JSON.stringify(manifest, null, 2) + '\n');
 
 console.log(`Built _site/ with ${apps.length} app(s): ${apps.map((a) => a.folder).join(', ')}`);

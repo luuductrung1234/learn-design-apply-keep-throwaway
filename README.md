@@ -38,6 +38,16 @@ Put it in its own folder with an `index.html` (directly, or in a `public/` subfo
 - Everything next to that `index.html` is published. Apps that need their own build step (React, Vite, ...) need that step added to the workflow first.
 - All apps share one origin, so give each app its own `localStorage` keys.
 
+## Checks on pull requests
+
+- [CodeQL](.github/workflows/codeql.yml) scans for security and code quality problems (`security-and-quality` queries).
+- [Checks](.github/workflows/checks.yml) runs [ESLint](eslint.config.mjs) and each app's tests. ESLint only warns, so its findings do not block a merge by themselves; they still have to be fixed before merging.
+
+```bash
+npm ci --ignore-scripts
+npm run lint
+```
+
 ## Copyright
 
 Copyright (c) 2026 Trung Luu. All rights reserved.

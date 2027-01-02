@@ -82,17 +82,22 @@ const RARITY = { common: 'Thường', rare: 'Hiếm', epic: 'Sử thi', mutant: 
 
 const fxText = f => `${WHEN[f.t][0]}${f.c ? `, ${IF[f.c][0]}` : ''}: ${f.m ? MUTANT[f.m][0] : DO[f.a].say(f.n, WHO[f.x])}.`.replace(/§/g, f.e === undefined ? '' : EL[f.e].name);
 const fxValue = f => (f.m ? MUTANT[f.m][1] : DO[f.a].to[f.x] * (f.n || 1)) * (f.m && f.t === 'play' ? 1 : WHEN[f.t][1]) * (f.c ? IF[f.c][1] : 1);
+// Mỗi dòng là một kiểu câu vô nghĩa. gone: lúc hiệu ứng chạy thì quân đã mất.
+const NONSENSE = [
+  (f, gone) => f.x === 'self' && (gone || (f.t === 'play' && !f.c)),            // tự cộng cho mình khi vừa ra hoặc đã mất
+  f => (f.a === 'power' || f.a === 'again') && !OWN_TURN.includes(f.t),         // chỉ có ích trong lượt mình
+  f => f.a === 'heal' && f.t === 'play' && f.x === 'self',
+  f => f.a === 'draw' && (f.t === 'pick' || f.t === 'end' && f.n > 1),          // tránh vòng lặp
+  (f, gone) => f.c === 'strong' && gone,
+  (f, gone) => f.c === 'alone' && (gone || ['ar', 'as', 'aa', 'ak'].includes(f.x) || f.c === 'kin' || ['kin', 'ally', 'loss'].includes(f.t)),
+  f => f.x === 'ek' && f.c === 'foekin',
+  f => f.c === 'first' && !['play', 'ally', 'kin'].includes(f.t),
+  f => f.c === 'spent' && !OWN_TURN.includes(f.t),
+  f => f.a === 'dmg' && f.x === 'both' && f.c === 'low',
+];
 function makesSense(f) { // loại các câu vô nghĩa
   const gone = f.t === 'death' || f.t === 'burn';
-  if (f.x === 'self' && (gone || (f.t === 'play' && !f.c))) return false;            // tự cộng cho mình khi vừa ra hoặc đã mất
-  if ((f.a === 'power' || f.a === 'again') && !OWN_TURN.includes(f.t)) return false; // chỉ có ích trong lượt mình
-  if (f.a === 'heal' && f.t === 'play' && f.x === 'self') return false;
-  if (f.a === 'draw' && (f.t === 'pick' || f.t === 'end' && f.n > 1)) return false;  // tránh vòng lặp
-  if (f.c === 'strong' && gone) return false; if (f.c === 'alone' && (gone || ['ar', 'as', 'aa', 'ak'].includes(f.x) || f.c === 'kin' || f.t === 'kin' || f.t === 'ally' || f.t === 'loss')) return false;
-  if (f.x === 'ek' && f.c === 'foekin') return false;
-  if (f.c === 'first' && !['play', 'ally', 'kin'].includes(f.t)) return false; if (f.c === 'spent' && !OWN_TURN.includes(f.t)) return false;
-  if (f.a === 'dmg' && f.x === 'both' && f.c === 'low') return false;
-  return true;
+  return !NONSENSE.some(bad => bad(f, gone));
 }
 function rollFx(r, el, mutant) {
   for (;;) {
@@ -113,20 +118,37 @@ const mark = f => f ? f.m || f.a : 'none';
 
 /* ---------- Tạo lá ---------- */
 const points = cost => 2.05 * cost + 1.3; // tổng giá trị một lá có giá cost
+// Bốc giá, hiệu ứng và từ khóa. Thứ tự gọi r() quyết định lá bài của mỗi mã, đừng đổi.
+function rollParts(r, el, kind) {
+  const cost = r.weigh([[0, .3], [1, 1.5], [2, 3], [3, 3], [4, 2.6], [5, 2], [6, 1.5], [7, 1], [8, .7]]), fx = [], keys = [];
+  const nFx = kind === 'epic' || kind === 'mutant' ? 2 : 1, nKey = kind === 'common' ? +(r() < .45) : kind === 'rare' ? r.int(1, 2) : +(r() < .45);
+  if (kind === 'mutant') fx.push(rollFx(r, el, true));
+  while (fx.length < nFx) { const f = rollFx(r, el); if (!fx.some(o => o.t === f.t && o.a === f.a)) fx.push(f); }
+  while (keys.length < nKey) { const k = r.of(Object.keys(KEY)); if (!keys.includes(k)) keys.push(k); }
+  return { cost, fx, keys };
+}
+function rollNeed(r, kind, { cost, fx, keys }) {
+  if (pricesOf(cost)) return r.of(pricesOf(cost));
+  const plain = kind === 'common' && !keys.length && !fx[0].c; // lá nào cũng có ít nhất hai nét riêng
+  return r() < (plain ? .85 : .25) ? r.of(LIGHT) : null;
+}
+// Phần giá trị còn lại cho công và thủ. null là bộ này không cân được, phải bốc lại.
+function budget(kind, { cost, fx, keys }, need) {
+  const strong = fx.some(f => fxValue(f) >= 5), relief = !need ? 0 : NEED[need][1] * (strong ? 2 : cost < 5 ? 1 : 0); // từ giá 5, trả giá là bắt buộc nên không được bù điểm, trừ khi lá có hiệu ứng cực mạnh
+  const left = points(cost) + relief - fx.reduce((s, f) => s + fxValue(f), 0) - keys.reduce((s, k) => s + KEY[k][2] * (.55 + .13 * cost), 0);
+  if (left < 1 || left < cost * .55 || left < floorOf(cost)) return null;
+  const weak = kind !== 'mutant' && fx.some(f => fxValue(f) < .25);
+  return weak || (cost < 5 && strong) ? null : left; // hiệu ứng cực mạnh chỉ có ở lá phải trả giá đắt
+}
+const NEEDS_ATK = ['twin', 'acid', 'drain', 'rush'];
 function makeCard(code = newCode(), force) {
   const r = dice(code), rare = r.weigh([['common', 50], ['rare', 26], ['epic', 14], ['mutant', 10]]), kind = force || rare, el = r.int(0, 4);
-  for (let tries = 0; ; tries++) {
-    const cost = r.weigh([[0, .3], [1, 1.5], [2, 3], [3, 3], [4, 2.6], [5, 2], [6, 1.5], [7, 1], [8, .7]]), fx = [], keys = [];
-    const nFx = kind === 'epic' || kind === 'mutant' ? 2 : 1, nKey = kind === 'common' ? +(r() < .45) : kind === 'rare' ? r.int(1, 2) : +(r() < .45);
-    if (kind === 'mutant') fx.push(rollFx(r, el, true));
-    while (fx.length < nFx) { const f = rollFx(r, el); if (!fx.some(o => o.t === f.t && o.a === f.a)) fx.push(f); }
-    while (keys.length < nKey) { const k = r.of(Object.keys(KEY)); if (!keys.includes(k)) keys.push(k); }
-    const plain = kind === 'common' && !nKey && !fx[0].c, need = pricesOf(cost) ? r.of(pricesOf(cost)) : r() < (plain ? .85 : .25) ? r.of(LIGHT) : null; // lá nào cũng có ít nhất hai nét riêng
-    const strong = fx.some(f => fxValue(f) >= 5), relief = !need ? 0 : NEED[need][1] * (strong ? 2 : cost < 5 ? 1 : 0); // từ giá 5, trả giá là bắt buộc nên không được bù điểm, trừ khi lá có hiệu ứng cực mạnh
-    const left = points(cost) + relief - fx.reduce((s, f) => s + fxValue(f), 0) - keys.reduce((s, k) => s + KEY[k][2] * (.55 + .13 * cost), 0);
-    if (left < 1 || left < cost * .55 || left < floorOf(cost) || (kind !== 'mutant' && fx.some(f => fxValue(f) < .25)) || (cost < 5 && strong)) continue; // hiệu ứng cực mạnh chỉ có ở lá phải trả giá đắt
+  for (;;) {
+    const parts = rollParts(r, el, kind), need = rollNeed(r, kind, parts), left = budget(kind, parts, need);
+    if (left === null) continue;
+    const { cost, fx, keys } = parts;
     const sum = Math.max(1, Math.round(left)), atk = Math.max(0, Math.min(sum - 1, Math.round(sum * (.22 + r() * .5)))), def = sum - atk;
-    if (atk === 0 && (keys.includes('twin') || keys.includes('acid') || keys.includes('drain') || keys.includes('rush'))) continue;
+    if (atk === 0 && keys.some(k => NEEDS_ATK.includes(k))) continue;
     const look = traits(r, { el, fx, keys, atk, def, cost, rarity: kind });
     const words = [r.of(BODY[look.plan]), r.of(TONE[keys[0] || 'none'].concat(r() < .5 ? TONE.none : [])), r.of(DEED[mark(fx[0])])]; // thân tàu + tính chất + việc nó hay làm
     return { code, name: words.join(' '), words, els: [el], rarity: kind, cost, atk, def, keys, fx, need, look };
