@@ -26,6 +26,7 @@ app: shaken-raft-v2
 - `engine.js` nhận cỡ bàn 7 hoặc 9 theo độ dài mảng quân. Luật của chế độ nằm trong `BATTLE`. Ván bàn thường chơi y hệt trước (đối chiếu 240 ván cùng hạt giống ngẫu nhiên).
 - Máy chơi xét tiếp các nước ăn quân ở cuối độ sâu tính trước. Không có bước này thì 40% số ván ở độ sâu 2 kết thúc hòa.
 - `game.js` dựng lại lưới theo cỡ bàn. Công tắc **Đại Chiến** nằm trong Cài đặt, áp dụng từ ván mới.
+- Test giao diện của chế độ nằm ở `e2e/shaken-raft-v2-battle.spec.mjs`, chạy ở cỡ máy tính và điện thoại.
 
 ## Cân bằng
 
