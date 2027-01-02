@@ -4,11 +4,26 @@
 
 ## Repo này
 
-Mỗi thư mục có `index.html` (ngay trong đó hoặc trong `public/`) là một app riêng. `home/` là trang chủ liệt kê các app. Tài liệu thiết kế nằm ở `docs/superpowers/specs/`. Sơ đồ toàn bộ quy trình ở `docs/WORKFLOW.md`, đổi quy trình thì cập nhật sơ đồ.
+Mỗi thư mục có `index.html` (ngay trong đó hoặc trong `public/`) là một app riêng. `home/` là trang chủ liệt kê các app. Intent, spec và plan nằm ở `docs/specs/NNN-ten/`; spec cũ nằm ở `docs/superpowers/specs/`. Sơ đồ toàn bộ quy trình ở `docs/WORKFLOW.md`, đổi quy trình thì cập nhật sơ đồ.
 
 Trước khi sửa một app, đọc `README.md` của app đó.
 
 Quy tắc bổ sung cho Claude nằm ở `.claude/rules/`. Cấu hình Claude Project được ghi lại ở `.claude/claude-project.md`.
+
+## Quy trình SDLC
+
+Người duyệt, ngôn ngữ, khu vực nhạy cảm và nơi đặt tài liệu ghi ở `docs/sdlc-profile.md`.
+
+| Lối đi | Khi nào | Làm gì |
+|---|---|---|
+| Nhanh | Sửa lỗi, đổi chữ, refactor nhỏ, cấu hình, tài liệu | Không cần intent, spec, plan. Sửa lỗi thì viết bài kiểm tra tái hiện trước, nếu app có bài kiểm tra |
+| Chuẩn | Tính năng mới, đổi luật chơi hoặc yêu cầu | `capture-intent` → `write-spec` → `write-plan` → `build-slice` |
+| Rủi ro cao | Đụng tới khu vực nhạy cảm, hoặc khó hoàn tác | Như lối chuẩn, thêm các bước rủi ro cao trong từng skill |
+
+- Không rõ việc thuộc lối nào thì hỏi.
+- Đổi một spec đã duyệt thì dùng `change-requirement`. Đổi yêu cầu chưa có spec thì đi lối chuẩn.
+- Việc mới dùng các skill này, không dùng quy trình brainstorming hay writing-plans của superpowers.
+- Không tự duyệt intent, spec hay plan. Chỉ ghi `accepted`, `Approved` khi chủ repo đã nói rõ.
 
 ## Quy tắc Git
 

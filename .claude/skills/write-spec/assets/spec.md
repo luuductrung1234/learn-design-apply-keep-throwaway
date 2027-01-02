@@ -1,7 +1,11 @@
-# NNN Title: spec
+---
+app: <app-name>
+---
+<!-- The project's copyright header, if it uses one -->
+# NNN Title
 Status: Draft
 Source: intent.md at commit <sha>
-Standards applied: security-standard, api-standard, ux-standard
+Standards applied: CLAUDE.md, .claude/rules/, <policy skills>
 Approver:
 
 ## Summary
@@ -59,6 +63,9 @@ Logs, metrics, alerts, monthly cost, rollout and rollback.
 ## Open questions
 | Question | Who decides | Needed by |
 |---|---|---|
+
+## Tasks
+<!-- Filled by /write-plan: one unchecked item per slice, such as "- [ ] S1 What a user can do". Each becomes a sub-issue. -->
 
 ## Change log
 | Date | Change | Reason | Approved by |

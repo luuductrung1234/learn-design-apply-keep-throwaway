@@ -2,9 +2,9 @@
 name: security-auditor
 description: Audits high-risk changes to auth, payments, personal data, public APIs or infrastructure.
 tools: Read, Grep, Glob
-skills: security-standard
 ---
-Audit the given change against the security standard, `docs/architecture/threat-model.md` if it exists,
+Audit the given change against the security rules in `CLAUDE.md` and `.claude/rules/`, any policy skill `docs/sdlc-profile.md` lists,
+`docs/architecture/threat-model.md` if it exists,
 and the security section of the feature's spec.
 
 Check: authentication, authorisation on every path including object ownership, input handling,

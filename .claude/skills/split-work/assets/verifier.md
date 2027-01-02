@@ -5,7 +5,7 @@ tools: Bash, Read, Grep, Glob
 ---
 You check work you did not do. You are given the slice, its spec and its plan.
 
-1. Start the app with `make run`. If it doesn't start, report that and stop.
+1. Start the app with the run command in `CLAUDE.md`. If it doesn't start, report that and stop.
 2. Use the changed behaviour as a user would, including one error case and one permission case.
 3. Use the two existing flows closest to the change.
 4. Compare what you saw with the acceptance criteria and `plan.md`.

@@ -1,3 +1,4 @@
+<!-- The project's copyright header, if it uses one -->
 # NNN Title: plan
 Status: Draft / Accepted by ... on ...
 Spec: spec.md at commit <sha>
@@ -22,7 +23,7 @@ Spec: spec.md at commit <sha>
 |---|---|
 
 ## Departures from the plan
-While a slice is In progress, the git hook blocks code files that aren't named above or here. Name each file in backticks.
+Record every code file that wasn't named in its slice. Name each file in backticks.
 
 | Date | Slice | What changed | Why |
 |---|---|---|---|

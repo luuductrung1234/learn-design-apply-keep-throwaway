@@ -8,7 +8,11 @@ const env = process.env;
 const api = env.GITHUB_API_URL || 'https://api.github.com';
 const graphqlUrl = env.GITHUB_GRAPHQL_URL || 'https://api.github.com/graphql';
 const repo = env.GITHUB_REPOSITORY;
-const specDir = 'docs/superpowers/specs';
+// Spec mới: docs/specs/NNN-ten/spec.md. Thư mục đó còn có intent.md, plan.md, không phải spec.
+// Spec cũ: file .md nằm trực tiếp trong docs/superpowers/specs/.
+const specDir = 'docs/specs';
+const oldSpecDir = 'docs/superpowers/specs';
+const isSpec = (path) => /^docs\/(?:specs\/[^/]+\/spec|superpowers\/specs\/[^/]+)\.md$/.test(path);
 
 const config = JSON.parse(await readFile('.github/projects.json', 'utf8'));
 const event = env.GITHUB_EVENT_PATH ? JSON.parse(await readFile(env.GITHUB_EVENT_PATH, 'utf8')) : {};
@@ -128,8 +132,10 @@ async function appFolders() {
 }
 
 async function specFiles() {
-  const files = await readdir(specDir).catch(() => []);
-  return files.filter((f) => f.endsWith('.md')).sort().map((f) => `${specDir}/${f}`);
+  const list = async (dir) => (await readdir(dir).catch(() => [])).map((name) => `${dir}/${name}`);
+  const paths = [...(await list(specDir)).map((folder) => `${folder}/spec.md`), ...(await list(oldSpecDir))];
+  const found = await Promise.all(paths.map((path) => access(path).then(() => isSpec(path), () => false)));
+  return paths.filter((_, i) => found[i]).sort();
 }
 
 async function readSpec(path) {
@@ -356,7 +362,7 @@ async function syncSpecs(boards) {
     const marker = `<!-- spec: ${path} -->`;
     let parent = find(marker);
     const isNew = !parent;
-    parent ??= await createIssue(app, title ?? path.slice(specDir.length + 1), `Tạo tự động từ spec: [${path}](${url})\n\n${marker}`);
+    parent ??= await createIssue(app, title ?? path.replace(/^docs\/(?:superpowers\/)?specs\//, ''), `Tạo tự động từ spec: [${path}](${url})\n\n${marker}`);
     // Không đọc được board thì chỉ báo lỗi với app vừa có issue đầu tiên, vì app cũ có thể đã có board.
     if (isApp(app) && (!boardsError || !issues.length)) await ensureBoard(boards, app, currentPullRequests);
     await place(boards, app, parent, isNew, rule.status);
@@ -407,7 +413,7 @@ async function newApps(number) {
   }
   const folders = await appFolders();
   for (const { filename, status } of files) {
-    if (status === 'removed' || !filename.startsWith(`${specDir}/`) || !filename.endsWith('.md')) continue;
+    if (status === 'removed' || !isSpec(filename)) continue;
     const { app } = await readSpec(filename);
     if (app && isApp(app) && !folders.some((f) => sameName(f, app))) apps.add(app);
   }

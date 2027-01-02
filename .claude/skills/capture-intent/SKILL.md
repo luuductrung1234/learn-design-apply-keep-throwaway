@@ -16,7 +16,7 @@ Turn a raw idea into a short, reviewed `intent.md`. It records the problem and t
 | A ticket or issue | Reading it, then asking only about what is missing |
 | An incident, alert or scan finding | Reading the evidence, then stating the anomaly and its effect on users |
 
-If a repository is available, read `docs/sdlc-profile.md`, `docs/product/` and the existing folders in `docs/specs/` first. Tell the person if a similar intent already exists.
+If a repository is available, read `docs/sdlc-profile.md`, `docs/product/` (if it exists), the existing folders in `docs/specs/` and any older spec location the profile names first. Tell the person if a similar intent already exists.
 
 If the idea is very vague, costly or high-risk, tell the person that `/grill-me-to-capture-intent` gives it a deeper interview, and let them choose.
 
@@ -42,6 +42,8 @@ Rules:
 ## 3. Write the file
 
 Write to `docs/specs/NNN-short-name/intent.md`, using the next free number, unless the profile says intents live elsewhere. Without a repository, give the person the file.
+
+Before writing, create the feature's branch the way `CLAUDE.md` says. The intent, spec, plan and code of one feature start on that branch. Follow the project's rules for language, copyright headers and what may be public.
 
 Keep it to about one page, in plain language, keeping the originator's words where they are clear.
 
@@ -95,6 +97,6 @@ Before showing it, confirm that:
 
 Then show the file and ask what you misunderstood. Correct it.
 
-Leave the status as `draft`. Accepting an intent is a person's decision, recorded by merging it with the status `accepted`. Commit or open a pull request only when asked. Don't start the spec or code in the same session.
+Leave the status as `draft`. Accepting an intent is a person's decision. When the person named in the profile says so, set the status to `accepted` with their name and the date. Then commit and push on the feature's branch. Don't open a pull request for the intent alone unless asked. Don't start the spec or code in the same session.
 
 Next step for the person: once accepted, start a fresh session and run `/write-spec NNN-short-name`.

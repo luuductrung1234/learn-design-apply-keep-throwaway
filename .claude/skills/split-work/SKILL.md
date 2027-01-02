@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 Feature: $ARGUMENTS
 
-**Before starting:** `CLAUDE.md` and a working `make check` must exist. Otherwise each session needs constant attention and nothing is saved.
+**Before starting:** `CLAUDE.md` must list check and test commands that pass, and the accepted spec and plan must be on the main branch. If they aren't, open a pull request for them and wait for the person to merge it. Otherwise each session needs constant attention and nothing is saved.
 
 ## 1. Split
 
@@ -23,17 +23,21 @@ Feature: $ARGUMENTS
 Give the person one command per group, to run in separate terminals:
 
 ```bash
-claude --worktree s2-send-invite
-claude --worktree s3-accept-invite
+git fetch origin main && git worktree add .claude/worktrees/s2 -b feat/send-invite origin/main && cd .claude/worktrees/s2 && claude
 ```
+
+```bash
+git fetch origin main && git worktree add .claude/worktrees/s3 -b feat/accept-invite origin/main && cd .claude/worktrees/s3 && claude
+```
+
+Name each branch the way `CLAUDE.md` says. Git must ignore `.claude/worktrees/`.
 
 Then in each session: `/build-slice <feature folder> <slice>`.
 
 - Start with two or three. The limit is how much one person can review properly, not how many can run.
-- A worktree is a fresh checkout. List needed ignored files, such as `.env`, in `.worktreeinclude`, and run `make setup` in each. Give each session its own port and database.
+- A worktree is a fresh checkout. Copy the ignored files it needs, such as `.env`, and run the project's install command in each. Give each session its own port and database.
 - Allow safe commands in `.claude/settings.json`, so sessions don't stop to ask.
 - Merge one at a time. After each merge, the others update from main and rerun their checks.
-- For one mechanical change across many files, `/batch` does the splitting for you.
 
 ## 3. Turn repeated jobs into subagents
 

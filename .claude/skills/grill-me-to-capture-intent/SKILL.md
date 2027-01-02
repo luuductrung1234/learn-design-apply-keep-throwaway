@@ -15,7 +15,7 @@ The result is the same `intent.md` that `/capture-intent` writes. The difference
 
 Facts are your job. Decisions are the person's.
 
-Read `docs/sdlc-profile.md`, `docs/product/`, similar folders in `docs/specs/`, the ADRs, and the code or tickets the idea touches. Use a subagent for wide searches. Never ask something you could find yourself. If you find a similar intent, say so before starting.
+Read `docs/sdlc-profile.md`, `docs/product/` and the ADRs if they exist, similar folders in `docs/specs/` and any older spec location the profile names, and the code or tickets the idea touches. Use a subagent for wide searches. Never ask something you could find yourself. If you find a similar intent, say so before starting.
 
 ## 2. Map the decisions
 

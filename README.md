@@ -3,6 +3,19 @@ Applying modern AI SDLC in software development, I learn + design + apply new st
 
 The whole workflow, from request to deployment, is drawn in [docs/WORKFLOW.md](docs/WORKFLOW.md) (Vietnamese).
 
+## Using this repo as a template
+
+The workflow is meant to be copied into new repositories:
+
+| Copy | Then change |
+|---|---|
+| `.claude/skills/`, `.claude/rules/`, `.claude/settings.json`, `.claude/scripts/` | `.claude/tokens.json` |
+| `CLAUDE.md` | Repository layout, check commands, code conventions, "Lỗi đã lặp lại" |
+| `docs/sdlc-profile.md`, `docs/WORKFLOW.md` | Every field of the profile |
+| `.github/workflows/`, `.github/scripts/`, `.github/projects.json`, `.github/PROJECTS.md` | Owner, template board, the checks and deployment of the new stack |
+
+`create-pull-request` still names this owner as the fallback reviewer.
+
 ## Home Page and deployment
 
 Live site: https://luuductrung1234.github.io/learn-design-apply-keep-throwaway/
