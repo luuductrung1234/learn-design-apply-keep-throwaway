@@ -77,8 +77,9 @@ Chạy trong thư mục của app vừa sửa:
 | `shaken-raft-v1` | `node tests/balance.js` |
 | `shaken-raft-v2` | `node tests/balance.js`, `node tests/puzzles.js`, `node tests/battle.js` |
 | `unfound-galaxy` | chưa có bài kiểm tra |
+| `.claude/skills/setup-sdlc` | `node scripts/sync.mjs --check`, `node scripts/test-package.mjs` |
 
-Workflow `Checks` chạy lại các bài này trên mỗi PR, nên đổi bảng thì sửa cả `.github/workflows/checks.yml`.
+Workflow `Checks` chạy lại các bài này trên mỗi PR, nên đổi bảng thì sửa cả `.github/workflows/checks.yml` (skill `setup-sdlc` chạy ở `package.yml`).
 
 Sửa quy trình, skill, cấu hình, workflow hoặc test thì chạy thêm `node .claude/skills/setup-sdlc/scripts/sync.mjs --check` (từ thư mục gốc). Xem `.claude/rules/setup-skill.md`.
 
