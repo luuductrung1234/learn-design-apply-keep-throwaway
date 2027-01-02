@@ -5,7 +5,7 @@ name: Projects board
 on:
   push:
     branches: ['**']
-    paths: ['docs/superpowers/specs/**']
+    paths: ['docs/specs/*/spec.md', 'docs/superpowers/specs/*.md']
   pull_request:
     types: [opened, reopened, edited, ready_for_review, synchronize, closed]
   issues:

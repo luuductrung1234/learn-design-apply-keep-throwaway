@@ -6,7 +6,7 @@ Sửa [`projects.json`](projects.json) để đổi cách board hoạt động. 
 
 | Khóa | Khi nào | Làm gì |
 |---|---|---|
-| `spec_added` | Push file trong `docs/superpowers/specs/`, ở bất kỳ nhánh nào | Tạo issue và sub-issue, đặt status ban đầu |
+| `spec_added` | Push spec, ở bất kỳ nhánh nào (xem [Viết spec](#viết-spec)) | Tạo issue và sub-issue, đặt status ban đầu |
 | `issue_labeled` | Issue được gắn nhãn trùng tên board | Thêm issue vào board đó, đặt status ban đầu nếu chưa có |
 | `pr_opened` | Mở hoặc sửa PR có nhắc tới issue | Đổi status của issue đó |
 | `pr_merged` | Merge PR có `Part of #n` hoặc `Refs #n` | Đổi status của issue đó |
@@ -57,6 +57,15 @@ Board mới ở chế độ private. Muốn công khai thì đổi trong Setting
 
 ## Viết spec
 
+Workflow đọc spec ở hai nơi:
+
+| Nơi | File nào là spec | Dùng cho |
+|---|---|---|
+| `docs/specs/NNN-ten/` | chỉ `spec.md` (`intent.md`, `plan.md`, `design.md` bị bỏ qua) | spec mới, do skill `write-spec` tạo |
+| `docs/superpowers/specs/` | mọi file `.md` nằm trực tiếp trong đó | spec cũ |
+
+Giữ spec cũ ở chỗ cũ: chuyển file sang chỗ mới thì issue mới được tạo.
+
 ```markdown
 ---
 app: night-sushi-market
@@ -71,7 +80,7 @@ Mô tả...
 ```
 
 - Spec không có `app:` thì bị bỏ qua.
-- Dòng `# ...` đầu tiên làm tên issue. Mỗi dòng `- [ ]` dưới `## Tasks` thành một sub-issue.
+- Dòng `# ...` đầu tiên làm tên issue. Mỗi dòng `- [ ]` dưới `## Tasks` thành một sub-issue. Với spec mới, skill `write-plan` điền mỗi slice một dòng.
 - Push lại không tạo trùng. Thêm việc mới vào `## Tasks` thì có thêm sub-issue.
 - Đổi tên file spec, hoặc sửa chữ của một việc, thì issue mới được tạo và issue cũ phải đóng tay.
 

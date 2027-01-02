@@ -14,17 +14,18 @@ Nguồn: [`CLAUDE.md`](../CLAUDE.md), [`.claude/`](../.claude/), [`.github/workf
 6. [Board cho app mới](#6-board-cho-app-mới)
 7. [Review, merge và deploy](#7-review-merge-và-deploy)
 8. [Trạng thái của issue](#8-trạng-thái-của-issue)
+9. [Từ ý tưởng tới slice](#9-từ-ý-tưởng-tới-slice)
 
 ## 1. Toàn cảnh
 
 ```mermaid
 flowchart TD
     A([Chủ repo nêu yêu cầu]) --> B[Claude mở phiên, đọc CLAUDE.md và rules]
-    B --> C{Có spec?}
-    C -- có --> D[Push spec: workflow tạo issue, sub-issue, board]
-    C -- không --> E[Nhánh feat, fix hoặc chore từ origin/main]
-    D --> E
-    E --> F[Sửa code, chạy kiểm tra, commit, push]
+    B --> C{Lối đi?}
+    C -- "chuẩn, rủi ro cao" --> D["Nhánh feat, intent, spec, plan (sơ đồ 9). Push spec thì workflow tạo issue"]
+    C -- nhanh --> E[Nhánh feat, fix hoặc chore từ origin/main]
+    D --> F[Sửa code, chạy kiểm tra, commit, push]
+    E --> F
     F --> G[Mở PR bằng skill create-pull-request]
     G --> H[CI: build trang, CodeQL, Checks, Projects board]
     H --> I{Check qua và hết thread?}
@@ -109,7 +110,7 @@ sequenceDiagram
     participant GH as GitHub
     participant WF as Projects board
     participant BD as GitHub Projects
-    Dev->>GH: push docs/superpowers/specs/x.md
+    Dev->>GH: push docs/specs/NNN-ten/spec.md (hoặc spec cũ)
     GH->>WF: sự kiện push
     WF->>WF: đọc app, tiêu đề, mục Tasks
     alt không có app
@@ -194,3 +195,32 @@ stateDiagram-v2
     Backlog --> Done: đóng issue
     Done --> [*]
 ```
+
+## 9. Từ ý tưởng tới slice
+
+Dùng cho lối chuẩn và rủi ro cao. Lối nhanh bỏ qua sơ đồ này, xem mục "Quy trình SDLC" trong [`CLAUDE.md`](../CLAUDE.md).
+
+```mermaid
+flowchart TD
+    A([Ý tưởng]) --> B["capture-intent (hoặc grill-me-to-capture-intent): intent.md"]
+    B --> C{Chủ repo nhận?}
+    C -- chưa --> B
+    C -- rồi --> D["write-spec: spec.md"]
+    D --> E{Chủ repo duyệt?}
+    E -- chưa --> D
+    E -- rồi --> F["write-plan: plan.md, điền Tasks trong spec"]
+    F --> G{Chủ repo nhận plan?}
+    G -- chưa --> F
+    G -- rồi --> H["build-slice: test trước, code, chứng minh"]
+    H --> I[PR theo sơ đồ 3 và 7]
+    I --> J{Còn slice?}
+    J -- "có, làm lần lượt" --> H
+    J -- "có, nhiều slice độc lập" --> K["split-work: mỗi nhóm một worktree"]
+    K --> H
+    J -- hết --> L([Spec: Implemented])
+    M([Đổi yêu cầu sau khi duyệt]) --> N["change-requirement: spec, plan, test, code"]
+    N --> H
+```
+
+Mỗi bước nên chạy trong một phiên mới và đọc file của bước trước. `build-slice`, `split-work` và `grill-me-to-capture-intent` chỉ chạy khi chủ repo gõ lệnh.
+
